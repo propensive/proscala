@@ -27,7 +27,15 @@ type that has instances of `X`, as in
       val x: Option[T | Bar] = Some(value)
 
 `@unchecked` on a member, on the union, or on the definition it appears in
-accepts a union as it is.
+accepts a union as it is. On an alias for a union it accepts an abstract
+type as the alias's argument, wherever the alias is applied.
+
+`@scala.annotation.internal.distinct`, new in proscala-library, marks a
+method whose signature forms a union with a type parameter, or one such
+type parameter or type member. Each reference to the method is then checked
+with the types it is given there, which is where a collision that generic
+code could not see comes about: `probe[Optional[Int], Unset]` for
+`def probe[value, absent](...): value | absent`.
 
 Developed with LLM assistance (Claude).
 

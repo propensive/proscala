@@ -734,7 +734,7 @@ Scala releases**: `scala-library`, `scala3-library_3`, `scala3-interfaces`,
 fork's own: `proscala-library_3` and `proscala-library_sjs1_3`, the
 **supplementary library** holding the standard-library additions
 (`scala.Literate`, `scala.Spreadable`, `scala.Gatherable`, `scala.caps.SharedUnscoped`,
-`scala.annotation.internal.diagnostic`)
+`scala.annotation.internal.diagnostic`, `scala.annotation.internal.distinct`)
 from `library-proscala/src` in the tree (added by patches), built into their own jar so
 `scala-library` stays byte-identical to upstream's from the same sources.
 Consumers add it beside a `scala3-library`, and the compiler finds its classes

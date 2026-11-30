@@ -26,7 +26,14 @@ classes or of literals, or have a bound which keeps the members apart, or are
 marked `@unchecked`, or are of a type parameter and a class which no caller
 can name.
 
-Without `-Zdistinct-unions`, as on an unpatched compiler, both files compile
-silently. (`erased`'s match is the only place upstream could have said
+`Marked.scala` has a method marked `@scala.annotation.internal.distinct`, whose
+union is accepted in its generic signature and checked where it is called:
+
+```
+scalac -Zdistinct-unions -d out Marked.scala       # one warning, at the second call
+```
+
+Without `-Zdistinct-unions`, as on an unpatched compiler, all three compile
+silently (upstream has no `@distinct`, so `test.sh` gives it a stand-in). (`erased`'s match is the only place upstream could have said
 anything, and it says nothing there either: `List[?]` is a checkable test. It
 is the programmer who cannot write the test they wanted.)

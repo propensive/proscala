@@ -366,7 +366,7 @@ object CheckDistinctUnions:
      *  of groups, at the position of the later one.
      */
     private def checkGroups(groups: List[(List[Type], SrcPos)], accept: Kind => Boolean,
-        sameHead: Boolean = true)(using Context): Unit =
+        sameHead: Boolean = true, absorbs: Boolean = false)(using Context): Unit =
       var rest = groups
       while rest.nonEmpty do
         val (atoms1, _) = rest.head
@@ -375,7 +375,7 @@ object CheckDistinctUnions:
             atoms1.iterator.flatMap: atom1 =>
               atoms2.iterator.flatMap: atom2 =>
                 if !sameHead && heads(atom1).exists(heads(atom2).contains) then None
-                else overlap(atom1, atom2, absorbs = false).filter(o => accept(o.kind)).map((atom1, atom2, _))
+                else overlap(atom1, atom2, absorbs).filter(o => accept(o.kind)).map((atom1, atom2, _))
             .nextOption()
           for (atom1, atom2, overlap) <- found do warn(atom1, atom2, overlap, pos)
         rest = rest.tail
@@ -423,6 +423,126 @@ object CheckDistinctUnions:
             .nextOption()
           for (atom1, atom2, overlap) <- found do warn(atom1, atom2, overlap, positions(param))
 
+    // ---- references to methods marked `@distinct` ---------------------------
+
+    private var distinctAnnot: Symbol | Null = null
+
+    private def distinctAnnotation(using Context): Symbol =
+      if distinctAnnot == null then
+        distinctAnnot = getClassIfDefined("scala.annotation.internal.distinct")
+      distinctAnnot.nn
+
+    private val markedCache = mutable.HashMap[Symbol, Boolean]()
+
+    private def isDistinct(sym: Symbol)(using Context): Boolean =
+      sym.hasAnnotation(distinctAnnotation)
+
+    /** Is the method `sym` marked, or a method which it overrides? An override
+     *  answers for what it overrides: it is the override which a reference
+     *  names, once the receiver is known precisely.
+     */
+    private def isDistinctMethod(sym: Symbol)(using Context): Boolean =
+      isDistinct(sym) || sym.owner.isClass && sym.allOverriddenSymbols.exists(isDistinct)
+
+    /** Is `sym` a method marked `@distinct`, or with a type parameter of its own
+     *  or of its class which is?
+     */
+    private def isMarked(sym: Symbol)(using Context): Boolean =
+      sym.exists && sym.is(Method) && distinctAnnotation.exists
+      && markedCache.getOrElseUpdate(sym,
+        isDistinctMethod(sym)
+        || sym.paramSymss.exists(_.exists(param => param.isType && isDistinct(param)))
+        || sym.owner.isClass && sym.owner.typeParams.exists(isDistinct)
+        || sym.owner.isClass && sym.owner.info.decls.exists(decl => decl.isType && isDistinct(decl)))
+
+    /** The type arguments which `tree`, an application of a method, gives it:
+     *  one list for each clause of type parameters.
+     */
+    private def typeArgs(tree: Tree): List[List[Type]] = tree match
+      case TypeApply(fun, args) => typeArgs(fun) :+ args.map(_.tpe)
+      case Apply(fun, _) => typeArgs(fun)
+      case _ => Nil
+
+    private def reference(tree: Tree): Tree = tree match
+      case TypeApply(fun, _) => reference(fun)
+      case Apply(fun, _) => reference(fun)
+      case _ => tree
+
+    /** Check the unions in the signature of a method marked `@distinct`, with
+     *  the types which this reference to it gives its type parameters and those
+     *  of its class. Only what those types bring about is reported: a member
+     *  which is still abstract is the business of whoever instantiates it.
+     */
+    private def checkMarked(tree: Tree, pos: SrcPos)(using Context): Unit =
+      val sym = tree.symbol
+      val prefix = reference(tree).tpe match
+        case ref: NamedType => ref.prefix
+        case _ => NoPrefix
+      val all = isDistinctMethod(sym)
+      var args = typeArgs(tree)
+      var polys: List[(PolyType, List[Type])] = Nil
+      var declared: List[Type] = Nil
+      var complete = true
+
+      def collect(info: Type): Unit = info match
+        case info: PolyType =>
+          args match
+            case clause :: rest if clause.hasSameLengthAs(info.paramRefs) =>
+              polys = (info, clause) :: polys
+              args = rest
+            case _ => complete = false
+          collect(info.resType)
+        case info: MethodType =>
+          declared = info.paramInfos ::: declared
+          collect(info.resType)
+        case info: ExprType => collect(info.resType)
+        case info => declared = info :: declared
+      collect(sym.info)
+
+      def paramSym(ref: TypeParamRef): Symbol =
+        sym.paramSymss.flatten.find(param => param.isType && param.name == ref.paramName).getOrElse(NoSymbol)
+
+      /** Does `tp` mention a type parameter which is to be checked here? */
+      def relevant(tp: Type): Boolean = tp.existsPart:
+        case ref: TypeParamRef => polys.exists(_._1 eq ref.binder) && (all || isDistinct(paramSym(ref)))
+        case ref: TypeRef =>
+          val param = ref.symbol
+          if param.is(TypeParam) then param.owner.isClass && (all || isDistinct(param))
+          else // a type member of the method's class, which the prefix may define
+            !param.isClass && ref.prefix.isInstanceOf[ThisType] && (all || isDistinct(param))
+        case _ => false
+
+      def supplied(tp: Type): Type =
+        val substituted = polys.foldLeft(tp): (tp, poly) =>
+          tp.substParams(poly._1, poly._2)
+        if prefix.exists && sym.owner.isClass then substituted.asSeenFrom(prefix, sym.owner) else substituted
+
+      val accept = (kind: Kind) => kind != Kind.Abstract
+
+      val traverser = new TypeTraverser:
+        def traverse(tp: Type): Unit = tp match
+          case tp: OrType =>
+            val parts = members(tp)
+            if parts.exists(relevant) then
+              val groups = parts.map(part => (atoms(supplied(part)), pos))
+              // a pair is reported if the types given could have made it
+              var rest = parts.zip(groups)
+              while rest.nonEmpty do
+                val (part1, group1) = rest.head
+                for (part2, group2) <- rest.tail if relevant(part1) || relevant(part2) do
+                  checkGroups(group1 :: group2 :: Nil, accept, absorbs = true)
+                rest = rest.tail
+            parts.foreach(traverse)
+          case tp @ AppliedType(tycon, targs) =>
+            for (lambda, parts) <- unionAlias(tycon) if targs.exists(relevant) do
+              checkApplied(lambda, parts, targs.map(supplied), targs.map(_ => pos), accept)
+            traverseChildren(tp)
+          case tp: AnnotatedType => traverse(tp.parent)
+          case _ => traverseChildren(tp)
+
+      declared.foreach(traverser.traverse)
+    end checkMarked
+
     // ---- inferred types -----------------------------------------------------
 
     /** Check the unions in an inferred type, for what was not to be seen where
@@ -469,7 +589,22 @@ object CheckDistinctUnions:
       case tree: MemberDef if tree.symbol.hasAnnotation(defn.UncheckedAnnot) => ()
       case tree: Annotated if isUnchecked(tree.tpe) => ()
       case tree: Annotated if tree.isType => traverse(tree.arg) // not a capture set
-      case tree: Inlined if !tree.call.isEmpty => ()
+      case tree: Inlined if !tree.call.isEmpty =>
+        // Inlined code was checked where it was written, but for its references
+        // to methods marked `@distinct`, which now have the types of this call.
+        if distinctAnnotation.exists then
+          val pos = tree.srcPos
+          val inInlined = new TreeTraverser:
+            def traverse(tree: Tree)(using Context): Unit = tree match
+              case tree: TypeApply if isMarked(tree.fun.symbol) =>
+                checkMarked(tree, pos)
+                traverseChildren(tree)
+              case tree: RefTree if tree.isTerm && isMarked(tree.symbol) =>
+                checkMarked(tree, pos)
+                traverseChildren(tree)
+              case _ => traverseChildren(tree)
+          inInlined.traverse(tree.expansion)
+          tree.bindings.foreach(inInlined.traverse)
       case tree: AppliedTypeTree if isUnion(tree) =>
         val parts = leaves(tree)
         checkGroups(parts.map(part => (atoms(part.tpe), part.srcPos)), _ => true)
@@ -487,7 +622,11 @@ object CheckDistinctUnions:
           checkInferred(tree.tpt.tpe, tree.namePos)
         traverseChildren(tree)
       case tree @ TypeApply(fun, args) =>
+        if isMarked(fun.symbol) then checkMarked(tree, reference(tree).srcPos)
         for arg <- args if arg.isInstanceOf[InferredTypeTree] do checkInferred(arg.tpe, tree.srcPos)
+        traverseChildren(tree)
+      case tree: RefTree if tree.isTerm && isMarked(tree.symbol) =>
+        checkMarked(tree, tree.srcPos)
         traverseChildren(tree)
       case _ => traverseChildren(tree)
   end Checker

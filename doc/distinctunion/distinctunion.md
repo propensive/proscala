@@ -37,15 +37,6 @@ two are one value. `Optional[Optional[Text]]` is likewise just `Optional[Text]`.
 With `-Zdistinct-unions`, `repro/Indistinct.scala` reports one warning for
 each reason there is, and `repro/Distinct.scala` none.
 
-```
--- Warning: Indistinct.scala:20:24
-20 |  def next(): element | Unset
-   |                        ^^^^^
-   |element and Opaques.Unset cannot be told apart at runtime as members of a
-   |union: element is abstract, and could be instantiated to a type with values
-   |of Opaques.Unset
-```
-
 ## The solution
 
 A phase after typer, `CheckDistinctUnions`, looks at each union where it is
@@ -56,12 +47,11 @@ formed:
   becomes a member is compared with the other members, before the union is
   simplified, which is the only moment at which `Optional[Optional[A]]` can be
   seen to collapse;
-- where one is **inferred**, for a definition's type or a type argument, but
-  only for what could not be seen where its parts were written. An abstract
-  member is reported only in a union which inference made on the spot; two
-  types of one class are not, since inference did not choose to combine them
-  but failed to merge them; nor is an `Optional[Optional[A]]`, which is what a
-  method that maps an `Optional` has when it is given a function returning one.
+- where one is **inferred**, but only for what could not be seen where its
+  parts were written: not an abstract member unless inference made the union
+  on the spot, not two types of one class, which inference merely failed to
+  merge, and not an `Optional[Optional[A]]`, which is what a method that maps
+  an `Optional` has when it is given a function returning one.
 
 Two members are distinct if a type test *or an equality check* separates every
 value of one from every value of the other. Each is reduced to what its values
@@ -103,16 +93,14 @@ def foo[T](value: T): Unit =
 ```
 
 A call `foo[Bar](Bar())` or `foo[Any](…)` inside `foo` takes the exemption
-away. The same rule accepts a private sentinel, `medium | Done.type` with
-`private object Done`. It is a rule about types, with two limits: a `Bar`
-passed as a type argument to generic code elsewhere which calls back into
-`foo`, and a `Bar` which escapes as a value of a supertype and is handed to
-`foo[Any]` by a stranger.
+away. The same rule accepts `medium | Done.type` with `private object Done`.
+It is a rule about types, with two limits: a `Bar` passed as a type argument
+to generic code elsewhere which calls back into `foo`, and a `Bar` which
+escapes as a value of a supertype and comes back through `foo[Any]`.
 
 ### Accepting a union as it is
 
-Most unions with an abstract type are meant: `Optional[T]` in generic code
-usually only asks whether its value is absent. A bound which leaves the other
+Most unions with an abstract type are meant. A bound which leaves the other
 member out (`T <: AnyRef`, for `Unset`) needs nothing more; otherwise
 `@unchecked` accepts the union, on a member or the whole type
 (`(T | Foo) @unchecked`), or on the parameter, method or class it appears in.
@@ -120,4 +108,31 @@ member out (`T <: AnyRef`, for `Unset`) needs nothing more; otherwise
 On an alias for a union, `@unchecked type Optional[value] = Unset | value`, it
 accepts an abstract type as the argument wherever the alias is applied. A type
 which is known to collide is reported all the same: `Optional[Exhausted]`, or
-a written `Optional[Optional[A]]`. Without the flag the phase does not run.
+a written `Optional[Optional[A]]`.
+
+### Checking where the types are chosen
+
+Generic code so accepted has only passed the question on: its union is sound
+or not according to the types it is later given. `@distinct`, from
+`proscala-library`, marks a method for which that matters, and each reference
+to it is then checked with the types it is given there:
+
+```scala
+import scala.annotation.internal.distinct
+
+@distinct def probe[key, value](map: Map[key, value], index: key): Optional[value]
+
+probe(Map(1 -> "one"), 1)                   // Optional[String]
+probe(Map(1 -> (Unset: Optional[Int])), 1)  // warning: Optional[Optional[Int]] collapses
+```
+
+On a method it checks every type parameter of the method, and every type
+parameter and type member of its class, as the reference's prefix defines them;
+on one type parameter or type member, that one alone. A reference which gives
+an abstract type is not reported: it has passed the question on again. A
+method which overrides a marked one is checked as it is, and a reference inside
+a `transparent inline` method is checked where that method is called, with the
+types it has there: so Soundness's `map.at(key)`, which expands to a call of
+the `probe` of the instance it finds, is reported for a map of `Optional`s.
+
+Without the flag the phase does not run, and the annotation does nothing.
