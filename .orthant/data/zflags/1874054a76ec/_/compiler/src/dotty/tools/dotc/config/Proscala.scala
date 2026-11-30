@@ -23,6 +23,8 @@ object Proscala:
       "Capture-check the bodies of closures inlined from compiled code.")
     case DiagnosticGivens extends Feature("diagnostic-givens", "searchdiag",
       "Report an @internal.diagnostic given's own errors as the message of a failed implicit search.")
+    case DistinctUnions extends Feature("distinct-unions", "distinctunion",
+      "Warn where a union is formed of types whose values cannot be told apart at runtime.")
     case FrozenPure extends Feature("frozen-pure", "frozenpure",
       "Classify a stateful type with an explicit empty capture set as pure under capture checking.")
     case GatherableVarargs extends Feature("gatherable-varargs", "gatherable",

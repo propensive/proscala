@@ -240,8 +240,8 @@ unaltered; the rest are put right in a tree and exported.
 
 The bounds give the streams different patch sets:
 
-    stream 3.9    62 patches   carries blocktypeapply, castbox, depset, parenarrow, splicealias, samstateful, staleread, virtualdir
-    stream 3.10   77 patches   adds adaptpath, anonascribe, anonspec, anykindcap, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, refinealias, structuralarg, tastyspecialize, unioncaps; drops those eight, and nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
+    stream 3.9    63 patches   carries blocktypeapply, castbox, depset, parenarrow, splicealias, samstateful, staleread, virtualdir
+    stream 3.10   78 patches   adds adaptpath, anonascribe, anonspec, anykindcap, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, refinealias, structuralarg, tastyspecialize, unioncaps; drops those eight, and nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
 
 (The counts exclude `zflags`.)
 
@@ -491,7 +491,8 @@ its `release/<name>/`. For each patch the tree carries, it runs:
   `*-custom-args/captures`, explicit nulls for `explicit-nulls/*`, …) and the
   file's own `//> using options`; files named `*_1`, `*_2`, … compile in
   separate runs, in order. A `pos` test must compile; a `neg` test must report
-  errors on exactly the lines marked `// error`.
+  errors on exactly the lines marked `// error`; a `warn` test must compile,
+  with warnings on exactly the lines marked `// warn`.
 
 `--stock <version>` runs every `without_feature` against upstream's published
 compiler instead (fetched with `cs`), which must show the bug: it proves that a
@@ -733,7 +734,7 @@ Scala releases**: `scala-library`, `scala3-library_3`, `scala3-interfaces`,
 fork's own: `proscala-library_3` and `proscala-library_sjs1_3`, the
 **supplementary library** holding the standard-library additions
 (`scala.Literate`, `scala.Spreadable`, `scala.Gatherable`, `scala.caps.SharedUnscoped`,
-`scala.annotation.internal.diagnostic`)
+`scala.annotation.internal.diagnostic`, `scala.annotation.internal.distinct`)
 from `library-proscala/src` in the tree (added by patches), built into their own jar so
 `scala-library` stays byte-identical to upstream's from the same sources.
 Consumers add it beside a `scala3-library`, and the compiler finds its classes

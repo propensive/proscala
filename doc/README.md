@@ -61,6 +61,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes | always on |
 | [depset](depset/depset.md) | Add a mutable IdentitySet to optimize variable dependencies in CC | 3.9 | backport (perf) | yes | always on |
 | [dictcaps](dictcaps/dictcaps.md) | Infer the capture set of recursive-implicit dictionary instances | 3.9, 3.10 | bug fix | yes | always on |
+| [distinctunion](distinctunion/distinctunion.md) | Warn where a union is formed of types which cannot be told apart at runtime | 3.9, 3.10 | feature | yes | `-Zdistinct-unions` |
 | [exportuses](exportuses/exportuses.md) | Do not recheck the escaping uses of an export forwarder | 3.10 | bug fix | yes | always on |
 | [fuelslots](fuelslots/fuelslots.md) | Give an uninitialized `ContextBase` the default fuel for recursive operations | 3.10 | bug fix (crash) | yes | always on |
 | [givencache](givencache/givencache.md) | Keep given aliases cached when capture checking is enabled | 3.9, 3.10 | bug fix (crash) | yes | always on |

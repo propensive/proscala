@@ -2475,6 +2475,9 @@ project p proscala
     error 134
       source dotc/transform/InstrumentCoverage.scala
       text  Skipping coverage instrumentation for large {} ({} tree nodes exceeds threshold {}); compilation will continue but no coverage data will be recorded for it.
+    error 135
+      source dotc/transform/CheckDistinctUnions.scala
+      template  {} and {} cannot be told apart at runtime as members of a union: {}
 
   subdivision 11 backend
     summary  the JVM backend
