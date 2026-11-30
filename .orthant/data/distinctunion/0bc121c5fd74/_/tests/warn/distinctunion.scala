@@ -73,6 +73,15 @@ object OptOuts:
   @unchecked type Maybe[T] = Unset | T | Exhausted
   def after[T](x: T | Foo): Unit = () // warn
 
+object TrustedAlias:
+  @unchecked type Trusted[value] = Unset | value
+  def abstracts[T](x: Trusted[T], y: Trusted[List[T]]): Trusted[T] = x
+  type Member
+  def member(x: Trusted[Member]): Unit = ()
+  def collides(x: Trusted[Exhausted]): Unit = () // warn
+  def nested(x: Trusted[Trusted[Foo]]): Unit = () // warn
+  def direct[T](x: Unset | T): Unit = () // warn
+
 object Inferred:
   def collapse[T](x: T): Optional[T] @unchecked = x
   val exhausted = collapse[Exhausted](null.asInstanceOf[Exhausted]) // warn

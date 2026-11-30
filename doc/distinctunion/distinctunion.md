@@ -115,5 +115,9 @@ Most unions with an abstract type are meant: `Optional[T]` in generic code
 usually only asks whether its value is absent. A bound which leaves the other
 member out (`T <: AnyRef`, for `Unset`) needs nothing more; otherwise
 `@unchecked` accepts the union, on a member or the whole type
-(`(T | Foo) @unchecked`), or on the parameter, method, class or alias it
-appears in. Without the flag the phase does not run.
+(`(T | Foo) @unchecked`), or on the parameter, method or class it appears in.
+
+On an alias for a union, `@unchecked type Optional[value] = Unset | value`, it
+accepts an abstract type as the argument wherever the alias is applied. A type
+which is known to collide is reported all the same: `Optional[Exhausted]`, or
+a written `Optional[Optional[A]]`. Without the flag the phase does not run.

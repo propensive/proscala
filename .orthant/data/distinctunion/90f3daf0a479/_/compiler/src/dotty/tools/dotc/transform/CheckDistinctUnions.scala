@@ -476,7 +476,11 @@ object CheckDistinctUnions:
         parts.foreach(traverse)
       case tree @ AppliedTypeTree(tpt, args) =>
         for (lambda, parts) <- unionAlias(tpt.tpe) do
-          checkApplied(lambda, parts, args.map(_.tpe), args.map(_.srcPos), _ => true)
+          // `@unchecked` on the alias accepts an abstract type as its argument,
+          // wherever it is applied: not a type which is known to collide
+          val trusted = tpt.tpe.typeSymbol.hasAnnotation(defn.UncheckedAnnot)
+          checkApplied(lambda, parts, args.map(_.tpe), args.map(_.srcPos),
+            kind => !trusted || kind != Kind.Abstract)
         traverseChildren(tree)
       case tree: ValOrDefDef =>
         if tree.tpt.isInstanceOf[InferredTypeTree] && !tree.symbol.is(Synthetic) then

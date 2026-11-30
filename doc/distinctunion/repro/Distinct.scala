@@ -18,6 +18,10 @@ def bounded[element <: AnyRef](value: Optional[element]): Unit = ()
 // Accepted as it is, by the person who knows why.
 def unchecked[element](@unchecked value: Optional[element]): Unit = ()
 
+// Accepted for every abstract argument, by the alias.
+@unchecked type Trusted[value] = Unset | value
+def trusted[element](value: Trusted[element]): Trusted[List[element]] = Unset
+
 // `Bar` cannot be named outside `local`, where `element` is chosen, and nothing
 // inside it calls `local` with a type that has instances of `Bar`.
 def local[element](value: element): Unit =
