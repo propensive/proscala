@@ -1,0 +1,35 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Mon, 30 Nov 2026 16:07:28 +0100
+
+Warn where a union is formed of types which cannot be told apart
+
+A union can be formed of types which no running program can separate:
+`List[Int] | List[String]`, which are one class once erased; two opaque
+types with the same representation; or `T | Foo`, where the abstract `T`
+could be instantiated to `Foo`. Nothing is reported until a pattern match
+on a value of the union, and then only as an unchecked type test.
+
+Under -Zdistinct-unions, a new phase after typer warns where such a union
+is formed: where it is written, where an alias for a union is applied to a
+type which is one of its members already (`Optional[Optional[A]]`), and
+where one is inferred. Two members are distinct if a type test or an
+equality check separates every value of one from every value of the other,
+so literal types and modules are distinct; an opaque type is compared by
+its representation, and an abstract type by its upper bound.
+
+`T | X` is accepted where only code in the compilation unit can name the
+class `X` (it is local to a block, or private to a class) and nothing
+within that scope instantiates the method or class which binds `T` with a
+type that has instances of `X`, as in
+
+    def foo[T](value: T): Unit =
+      case class Bar()
+      val x: Option[T | Bar] = Some(value)
+
+`@unchecked` on a member, on the union, or on the definition it appears in
+accepts a union as it is.
+
+Developed with LLM assistance (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: distinctunion

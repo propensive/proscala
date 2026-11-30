@@ -285,6 +285,9 @@ axis
   value
     name adaptpath
     parent quoteunshare
+  value
+    name distinctunion
+    parent adaptpath
 axis
   name upstream
   kind git
