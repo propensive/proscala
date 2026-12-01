@@ -91,10 +91,14 @@ if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "$version" | sort -V | t
   die "$version is not greater than the latest release, $latest"
 fi
 
-note "checking"
-bin/proscala-check >/dev/null || { bin/proscala-check | tail -20; die "bin/proscala-check fails; fix that first"; }
-
+# Once, and in the open: it takes minutes, most of them in orthant, and its progress
+# is what shows where it is when it is slow, or stops. (Under --verify stdout is stderr.)
+note "checking (bin/proscala-check -v)"
 plan="$(mktemp)"; trap 'rm -f "$plan"; store_drop' EXIT
+# all but what passed; with pipefail, the status is the check's own
+bin/proscala-check -v 2>&1 | { grep --line-buffered -v '^   ok: ' || true; } \
+  || die "bin/proscala-check fails; fix that first"
+
 gaps=0
 note "Proscala $version, for:"
 while read -r spec sha av; do

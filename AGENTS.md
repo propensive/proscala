@@ -145,6 +145,11 @@ Things to know about the store:
   rather longer, while it reads upstream's history. `orthant todo` has been seen
   not to finish on this store (0.7.0), and to hold up every later call: if the
   tools hang, stop the `orthant` Java process, and the next call starts another.
+  The tools give each call `PROSCALA_ORTHANT_TIMEOUT` seconds (600; `0` for no
+  limit), and one which overruns, or fails for a reason of Orthant's own, ends the
+  tool with the call it was, the daemon's log, its memory and its threads — an
+  error of Orthant's can mislead, as any exception it does not know is reported as
+  "not supported by the filesystem".
 - **Where upstream deletes a file a patch changes**, the store still holds the
   patch's lines for it at later commits, with nowhere to put them; `orthant status`
   says so there. A patch whose bounds exclude those commits (as `prunecomplete`'s

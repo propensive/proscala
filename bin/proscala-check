@@ -38,6 +38,9 @@ PROBLEMS=()
 problem() { PROBLEMS+=("$*"); }
 pass() { [ "$VERBOSE" = 1 ] && echo "   ok: $*"; return 0; }
 section() { echo ">> $*"; }
+# progress <what is about to be done> — under -v, with the seconds since the start: the
+# slow steps are calls of orthant, and one which hangs is then seen for what it is
+progress() { [ "$VERBOSE" = 1 ] && echo "   [${SECONDS}s] $*"; return 0; }
 
 PROSCALA_PROG=proscala-check
 # shellcheck source=proscala-lib.sh
@@ -54,7 +57,9 @@ ensure_commits $(for s in "${STREAMS[@]}"; do upstream_sha "$s"; done) ${ANCHORS
 
 # What each stream's pin carries: the plan, and the tree it builds.
 declare -A STREAM_TREE=()
+section "the patches at each stream's commit"
 for s in "${STREAMS[@]}"; do
+  progress "deriving the patches for the $s stream, at $(upstream_sha "$s" | cut -c1-12)"
   store_plan "$(upstream_sha "$s")" "$TMP/plan.$s"
   STREAM_TREE[$s]="$STORE_TREE"
   store_drop
@@ -289,12 +294,16 @@ grep -qx '    repository \.' "$ROOT/.orthant/config.tel" \
 # the store is sound, and at each commit at which something is checked in, every
 # patch is as its bounds say
 if [ "$QUICK" = 0 ]; then
+  section "the store, and the patches at each of its commits"
+  progress "orthant check"
   out="$(cd "$ROOT" && "$ORTHANT" check 2>&1 </dev/null)" || problem "orthant check: $out"
   pass "orthant check: $out"
   n=0
+  total="$(store_values | awk '$2 != "-"' | wc -l | tr -d ' ')"
   store_view
   while read -r vn vp vc; do
     [ "$vp" != - ] || continue
+    progress "deriving the patches at ${vc:0:12} ($((n + 1)) of $total)"
     store_view_add "$vc"
     store_derive "$vc" "$TMP/value"
     short="$(git rev-parse --short "$vc")"

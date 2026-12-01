@@ -183,8 +183,64 @@ store_save() {
     { print }' "$VIEW/.orthant/config.tel" > "$STORE/config.tel.tmp" && mv "$STORE/config.tel.tmp" "$STORE/config.tel"
 }
 
-# o <args> — orthant, in the view (and not reading what a loop around it reads)
-o() { (cd "$VIEW" && "$ORTHANT" "$@" </dev/null); }
+# The tools' own stderr: most calls of `o` have theirs redirected, and what is said
+# about a call which hangs or breaks must still be seen.
+exec {STORE_ERR}>&2
+
+# o <args> — orthant, in the view (and not reading what a loop around it reads). A
+# call is given PROSCALA_ORTHANT_TIMEOUT seconds (600; 0 for no limit; needs
+# `timeout`): one takes seconds, and the daemon has been seen never to answer. A call
+# which overruns ends the tool, saying which it was and how the daemon stands.
+ORTHANT_TIMEOUT="${PROSCALA_ORTHANT_TIMEOUT:-600}"
+o() {
+  local rc=0
+  if [ "$ORTHANT_TIMEOUT" = 0 ] || ! command -v timeout >/dev/null 2>&1; then
+    (cd "$VIEW" && "$ORTHANT" "$@" </dev/null)
+    return
+  fi
+  (cd "$VIEW" && timeout -k 10 "$ORTHANT_TIMEOUT" "$ORTHANT" "$@" </dev/null) || rc=$?
+  if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
+    store_diagnose
+    echo >&"$STORE_ERR" "$PROSCALA_PROG: 'orthant $*' did not finish in ${ORTHANT_TIMEOUT}s (PROSCALA_ORTHANT_TIMEOUT), in the view $VIEW; stopping the orthant Java process lets the next call start another"
+    exit 1
+  fi
+  return "$rc"
+}
+
+# store_diagnose — how Orthant's background process stands, on the tools' stderr: for
+# a call which did not finish, or failed for a reason of Orthant's own. Its errors can
+# mislead (any exception it does not know is reported as "not supported by the
+# filesystem"), so the log, the memory and the threads are shown with them. Never fails.
+store_diagnose() {
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/orthant" pid=""
+  {
+    echo ">> orthant: diagnostics"
+    echo "   version: $("$ORTHANT" --version </dev/null 2>&1 | head -1) (the tools are tested with $(cat "$PROSCALA_ROOT/etc/orthant-version" 2>/dev/null))"
+    [ ! -f "$state/pid" ] || pid="$(tr -cd '0-9' < "$state/pid")"
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+      echo "   daemon: pid, resident memory (kB), running for, command"
+      ps -o pid=,rss=,etime=,args= -p "$pid" | cut -c1-400 | sed 's/^/     /'
+    else
+      echo "   daemon: not running (pid file: ${pid:-none})"; pid=""
+    fi
+    if command -v free >/dev/null 2>&1; then echo "   memory (MB):"; free -m | sed 's/^/     /'; fi
+    echo "   view: ${VIEW:-none}$([ -z "${VIEW:-}" ] || [ ! -d "$VIEW" ] || echo ", $(du -sk "$VIEW" 2>/dev/null | cut -f1) kB; $(df -Pk "$VIEW" 2>/dev/null | awk 'NR == 2 { print $4 }') kB free")"
+    if [ -s "$state/daemon.log" ]; then
+      echo "   the last of $state/daemon.log:"; tail -n 60 "$state/daemon.log" | cut -c1-600 | sed 's/^/     /'
+    else
+      echo "   $state/daemon.log: empty or absent"
+    fi
+    if [ -n "$pid" ] && command -v jcmd >/dev/null 2>&1; then
+      echo "   heap:"; jcmd "$pid" GC.heap_info 2>&1 | head -n 30 | sed 's/^/     /'
+      echo "   threads:"; jcmd "$pid" Thread.print 2>&1 | head -n 400 | cut -c1-300 | sed 's/^/     /'
+    fi
+    echo ">> orthant: end of diagnostics"
+  } >&"$STORE_ERR" 2>&1 || true
+  return 0
+}
+
+# store_fail <message> — die, for a failure of Orthant's own, with the diagnostics
+store_fail() { store_diagnose; die "$@"; }
 
 # store_export <patch> <value> <dir> — the documents at a point, into an empty <dir>;
 # succeeds only if none of them wants attention there (a hunk which no longer finds
@@ -194,7 +250,7 @@ store_export() {
   if o export "$3" "$1" "$2" --strict >/dev/null 2>&1; then mkdir -p "$3"; return 0; fi
   rm -rf "$3"
   o export "$3" "$1" "$2" >/dev/null 2>"$VIEW/export.err" \
-    || die "orthant cannot derive the patch $1 at $2: $(cat "$VIEW/export.err")"
+    || store_fail "orthant cannot derive the patch $1 at $2: $(cat "$VIEW/export.err")"
   mkdir -p "$3"
   return 1
 }
@@ -210,7 +266,7 @@ store_put() {
   local p="$1" v="$2" src="$3"; shift 3
   local f c changed=() w="$VIEW/work"
   o checkout "$p" "$v" --direct --force >/dev/null 2>"$VIEW/put.err" \
-    || die "orthant cannot check out $p at $v: $(cat "$VIEW/put.err")"
+    || store_fail "orthant cannot check out $p at $v: $(cat "$VIEW/put.err")"
   while IFS= read -r f; do
     if [ -f "$src/$f" ]; then
       if ! cmp -s "$src/$f" "$w/$f"; then mkdir -p "$(dirname "$w/$f")"; cp "$src/$f" "$w/$f"; changed+=("$f"); fi
@@ -247,7 +303,7 @@ store_put_or_die() {
 # right as they are shown: they are stored there, against the lines upstream now has
 store_confirm() {
   o checkout "$1" "$2" --direct --force >/dev/null 2>"$VIEW/put.err" \
-    || die "orthant cannot check out $1 at $2: $(cat "$VIEW/put.err")"
+    || store_fail "orthant cannot check out $1 at $2: $(cat "$VIEW/put.err")"
   o confirm >"$VIEW/put.out" 2>&1 || { cat >&2 "$VIEW/put.out"; die "orthant could not confirm $1 at $2"; }
 }
 
@@ -377,7 +433,7 @@ store_along() {
   STORE_ALONG_CLEAN=0
   rm -rf "$VIEW/along"
   o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" >/dev/null 2>"$VIEW/export.err" \
-    || die "orthant cannot derive the patches at $1: $(cat "$VIEW/export.err")"
+    || store_fail "orthant cannot derive the patches at $1: $(cat "$VIEW/export.err")"
 }
 
 # store_plan <target> <planfile> — the same, in a new view (left in VIEW)
