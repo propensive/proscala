@@ -6,7 +6,8 @@
 # Usage (run from inside the tree; bin/proscala-tree does this for you):
 #   bin/proscala-overlay <stream>
 #
-# The build lives on `main`: the Makefile, the per-stream config (mk/), the
+# The build lives on `main`: the Makefile and its helpers (bin/proscala-bolt,
+# bin/proscala-native), the per-stream config (mk/), the
 # Scala.js scalalib support sources (library-js-aux/), the Scala 2 stdlib-overlay
 # list (project/ScalaLibraryFilesToCopy.scala, for a tree with none of its own) and
 # the vendored Scala.js IR. This
@@ -57,7 +58,7 @@ echo ">> overlaying build files from $MAIN_REF (stream $stream, $flavour IR)"
 
 # Always-overlaid build files, at their natural paths.
 mapfile -t mkfiles < <(git ls-tree --name-only "$MAIN_REF" mk/ | grep -E '\.(mk|java|tel)$')
-git archive "$MAIN_REF" Makefile "${mkfiles[@]}" library-js-aux bin/proscala-bolt | tar -x
+git archive "$MAIN_REF" Makefile "${mkfiles[@]}" library-js-aux bin/proscala-bolt bin/proscala-native | tar -x
 
 # The Scala 2 stdlib-overlay list is upstream's own file and changes with it (which
 # classes are still specialized, which companions must be kept), so a tree that has
@@ -84,7 +85,8 @@ git config extensions.worktreeConfig true
 excl="$(git rev-parse --git-dir)/proscala-overlay.excludes"
 {
   printf '/%s\n' Makefile mk/ library-js-aux/ compiler/src-scalajs-ir/ \
-                 project/ScalaLibraryFilesToCopy.scala bin/proscala-overlay bin/proscala-bolt .proscala-stream
+                 project/ScalaLibraryFilesToCopy.scala bin/proscala-overlay bin/proscala-bolt bin/proscala-native \
+                 .proscala-stream
   printf '%s\n' /release/ /.build/
 } > "$excl"
 git config --worktree core.excludesFile "$excl"
