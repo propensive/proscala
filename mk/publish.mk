@@ -54,10 +54,10 @@ D_LSP4J    := org.eclipse.lsp4j:org.eclipse.lsp4j:$(LSP4J_VERSION) \
               org.eclipse.lsp4j:org.eclipse.lsp4j.jsonrpc:$(LSP4J_VERSION) \
               com.google.code.gson:gson:$(GSON_VERSION)
 D_SJSJAVA  := $(subst /,.,$(SCALAJS_GROUP)):scalajs-javalib:$(SCALAJS_VERSION)
-# The stock Scala Native stdlib the Native variants are compiled against (empty,
-# like the variants themselves, when SN_SCALA_VERSION is unset). Its own POM
-# pulls in scalalib, auxlib and, through them, javalib and the C runtime.
-D_SN_SCALA3LIB := org.scala-native:scala3lib_native0.5_3:$(SN_SCALA_VERSION)+$(SN_VERSION)
+# Scala Native's runtime libraries, which do not depend on the Scala version and
+# are not ours: what our Scala Native standard library is compiled against, and
+# what a link needs beside it.
+D_SN_RUNTIME := $(foreach n,$(SN_NATIVE_LIBS),org.scala-native:$(n)_native0.5_3:$(SN_VERSION))
 
 # `scalajs-library_2.13` depends on `org.scala-js:scalajs-scalalib_2.13`, the
 # Scala 2.13 Scala.js standard library. Upstream publishes *its* Scala 3 stdlib
@@ -88,6 +88,7 @@ P_DIRECTIVES := $(PUB_GROUP):scala3-directives-parser_3:$(VERSION)
 P_REPL       := $(PUB_GROUP):scala3-repl_3:$(VERSION)
 P_SJSSCALA   := $(PUB_GROUP):scalajs-scalalib_2.13:$(VERSION)
 P_SJS3LIB    := $(PUB_GROUP):scala3-library_sjs1_3:$(VERSION)
+P_SNLIB      := $(PUB_GROUP):scalalib_native0.5_3:$(VERSION)
 # The supplementary library, as the standard library's companion (below): only on
 # trees that carry it, so the dependency is empty — `join_deps` drops it — elsewhere.
 # Recursively expanded (`=`): $(HAS_PROSCALA_LIB) is defined after this file is read.
@@ -99,27 +100,36 @@ P_PROSCALA_SJS_LIB = $(if $(HAS_PROSCALA_LIB),$(PUB_GROUP):proscala-library_sjs1
 DIRECTIVES_DEP := $(if $(HAS_DIRECTIVES),$(P_DIRECTIVES))
 
 # The supplementary library — the fork's standard-library additions, for the JVM,
-# Scala.js and (when the tree has Native artifacts to build against) Scala
-# Native — only on trees that carry library-proscala/src (see the Makefile's
+# Scala.js and Scala Native — only on trees that carry library-proscala/src (see the Makefile's
 # $(HAS_PROSCALA_LIB)). The compiler finds its classes by name, but a consumer's
 # build does not: the JVM and Scala.js builds are declared as dependencies of the
 # standard library they extend (`scala-library` and `scala3-library_sjs1_3`), so
 # that resolving the standard library brings the additions along, and they
 # themselves declare no dependencies, which would close a cycle. (This is the
 # graph Soundness used to synthesise for the fork, and what crux reads now.) The
-# Native build's standard library is stock Scala Native's, whose POM is not ours
-# to extend, so a Native consumer still adds it beside the stdlib.
+# Native build depends on our Scala Native standard library instead, so a Native
+# consumer adds it by name.
 PUB_PROSCALA_LIB = $(if $(HAS_PROSCALA_LIB),\
   proscala-library_3|proscala-library.jar|library-proscala/src|- \
   proscala-library_sjs1_3|proscala-library_sjs1.jar|library-proscala/src|- \
-  $(if $(SN_SCALA_VERSION),proscala-library_native0.5_3|proscala-library_native0.5.jar|library-proscala/src|$(call join_deps,$(P_SCALA3LIB) $(D_SN_SCALA3LIB))))
+  proscala-library_native0.5_3|proscala-library_native0.5.jar|library-proscala/src|$(call join_deps,$(P_SCALA3LIB) $(P_SNLIB)))
 
 # tasty-core for the other two platforms (Makefile steps 12c and 12d), named as
 # upstream names its Scala.js build of the module (`tasty-core_sjs1_3`) and as
 # Scala Native names a Scala 3 artifact (`_native0.5_3`).
 PUB_TASTY_CROSS = \
   tasty-core_sjs1_3|tasty-core_sjs1.jar|tasty/src|$(call join_deps,$(P_SCALALIB) $(P_SJS3LIB)) \
-  $(if $(SN_SCALA_VERSION),tasty-core_native0.5_3|tasty-core_native0.5.jar|tasty/src|$(call join_deps,$(P_SCALALIB) $(D_SN_SCALA3LIB)))
+  tasty-core_native0.5_3|tasty-core_native0.5.jar|tasty/src|$(call join_deps,$(P_SCALALIB) $(P_SNLIB))
+
+# Scala Native's compiler plugin and standard library, built from its sources
+# with this tree's compiler (Makefile step 12d). Scala Native names a plugin for
+# the full Scala version, `nscplugin_3.10.0`; ours has that in its version, like
+# every artifact here, so it is `nscplugin_3`. The sources are the ones compiled:
+# the plugin's as laid out for this compiler, the library's with Scala Native's
+# patches applied.
+PUB_NATIVE = \
+  nscplugin_3|nscplugin.jar|$(SN_PLUGIN_SRC)|$(P_COMPILER) \
+  scalalib_native0.5_3|scalalib_native0.5.jar|$(SN_STDLIB_SRC)|$(call join_deps,$(P_SCALALIB) $(D_SN_RUNTIME))
 
 # ---- The published set -------------------------------------------------------
 # One record per artifact, four `|`-separated fields:
@@ -188,6 +198,7 @@ PUB_TABLE := \
   $(PUB_SJSLIB) \
   scala3-library_sjs1_3|scala3-library_sjs1.jar|-|$(call join_deps,$(P_SCALALIB) $(SJS_LIB_DEP) $(P_SJSSCALA) $(P_PROSCALA_SJS_LIB)) \
   $(PUB_TASTY_CROSS) \
+  $(PUB_NATIVE) \
   $(PUB_PROSCALA_LIB)
 
 # ==============================================================================
@@ -227,6 +238,10 @@ maven-repo: release
 	   case "$$id" in \
 	     scalajs-library_2.13) \
 	       desc='The Scala.js standard library from the scala-wasm fork (io.github.scala-wasm:scalajs-library_2.13), redistributed with Proscala&apos;s scala.scalajs.wit API spliced in and the scala/scalajs/wasi facades removed (they ship in scalajs-scalalib_2.13 instead, so that they have a single provenance). Original work by the Scala.js authors and the scala-wasm project, under the Apache License 2.0.' ;; \
+	     nscplugin_3) \
+	       desc='The Scala Native compiler plugin (org.scala-native:nscplugin) at $(SN_VERSION), compiled from its unchanged sources with this Proscala compiler, whose internals a plugin must match. Original work by the Scala Native authors, under the Apache License 2.0.' ;; \
+	     scalalib_native0.5_3) \
+	       desc='The Scala standard library as Scala Native NIR (org.scala-native:scalalib_native0.5_3) for Scala Native $(SN_VERSION): this Proscala standard library with Scala Native&apos;s patches, compiled with Proscala&apos;s build of its plugin (nscplugin_3), and the specialised classes of Scala Native&apos;s 2.13 library. Original work by the Scala and Scala Native authors, under the Apache License 2.0.' ;; \
 	     *) desc="$(PUB_DESC) ($$id)." ;; \
 	   esac; \
 	   { printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' \

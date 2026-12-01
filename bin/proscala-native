@@ -1,0 +1,188 @@
+#!/usr/bin/env bash
+#
+# proscala-native — prepare the Scala Native sources the build compiles.
+#
+# The fork builds its own Scala Native compiler plugin and its own Scala Native
+# standard library, for every tree, from Scala Native's sources at the version
+# the Makefile names (SN_VERSION), so that neither depends on Scala Native
+# having published for the tree's exact Scala version. The Makefile runs this
+# (it is overlaid into a tree beside it) for the three steps that are not a
+# compiler invocation:
+#
+#   proscala-native plugin-src <sn> <sn-version> <scala> <dir>
+#       Lay out the plugin's sources in <dir>: nscplugin's Scala 3 sources, the
+#       nir and util modules it is compiled with, the CompilerCompat.scala made
+#       for the Scala version, its resources, and the build-info object sbt
+#       would have generated.
+#
+#   proscala-native stdlib-src <sn> <scala> <library-src> <dir>
+#       Copy the tree's standard library sources to <dir> and apply Scala
+#       Native's patches for the Scala version to them.
+#
+#   proscala-native stdlib-jar <classes> <scalalib-2.13-jar> <sn> <jar>
+#       Jar the .nir files under <classes>, with the specialised classes the
+#       Scala 3 compiler does not emit taken from Scala Native's 2.13 library.
+#
+# <sn> is an unpacked Scala Native source tree; <scala> is the tree's Scala
+# version, of which only the leading x.y.z counts. Each step mirrors what Scala
+# Native's sbt build does (project/Build.scala and Settings.scala there), and
+# says so where it does.
+
+set -euo pipefail
+
+die() { echo >&2 "proscala-native: $*"; exit 1; }
+
+# x.y.z of a version, as one comparable number
+base_of() { printf '%s' "$1" | sed -nE 's/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p'; }
+num_of() { local a b c; IFS=. read -r a b c <<<"$1"; printf '%d' $(( a * 1000000 + b * 1000 + c )); }
+
+# The directory of version-specific plugin sources for a Scala version. Scala
+# Native names them scala-between_<from>_<to> and scala-since_<from>, and uses
+# the one whose range holds the version (compilerVersionSpecificSourceDirs). A
+# version in no range — a branch developing a release Scala Native has not met
+# yet — takes the nearest range before it: the compiler it was written for is
+# the closest there is, and if the internals have moved the compile says so.
+compat_dir() {
+  local main="$1" v dir name from to best="" bestfrom=-1
+  v="$(num_of "$2")"
+  for dir in "$main"/scala-between_* "$main"/scala-since_*; do
+    [ -d "$dir" ] || continue
+    name="${dir##*/}"
+    case "$name" in
+      scala-since_*)   from="$(num_of "${name#scala-since_}")"; to=999999999 ;;
+      scala-between_*) name="${name#scala-between_}"
+                       from="$(num_of "${name%%_*}")"; to="$(num_of "${name#*_}")" ;;
+    esac
+    if [ "$v" -ge "$from" ] && [ "$v" -le "$to" ]; then printf '%s' "$dir"; return; fi
+    if [ "$from" -le "$v" ] && [ "$from" -gt "$bestfrom" ]; then best="$dir"; bestfrom="$from"; fi
+  done
+  [ -n "$best" ] || die "no version-specific plugin sources for Scala $2 in $main"
+  printf '%s' "$best"
+}
+
+plugin_src() {
+  local sn="$1" snv="$2" scala="$3" out="$4" base main compat
+  base="$(base_of "$scala")"; [ -n "$base" ] || die "cannot read a Scala version from '$scala'"
+  main="$sn/nscplugin/src/main"
+  [ -d "$main/scala-3" ] || die "no Scala Native plugin sources in $sn"
+  compat="$(compat_dir "$main" "$base")"
+  rm -rf "$out"; mkdir -p "$out"
+  cp -R "$main/scala-3/." "$sn/nir/src/main/scala/." "$sn/util/src/main/scala/." "$compat/." "$out/"
+  cp "$main"/resources/* "$out/"
+  # what sbt-buildinfo generates there: nir.Versions reads the version from it
+  mkdir -p "$out/scala/scalanative/nir"
+  printf '%s\n' \
+    'package scala.scalanative.nir' \
+    '' \
+    'private[nir] case object ScalaNativeBuildInfo {' \
+    "  val version: String = \"$snv\"" \
+    "  val scalaVersion: String = \"$scala\"" \
+    '}' > "$out/scala/scalanative/nir/ScalaNativeBuildInfo.scala"
+  echo "   plugin sources: Scala Native $snv, ${compat##*/} for Scala $base"
+}
+
+stdlib_src() {
+  local sn="$1" scala="$2" lib="$3" out="$4" above base dir patch source prefix claimed failed=0
+  base="$(base_of "$scala")"; [ -n "$base" ] || die "cannot read a Scala version from '$scala'"
+  [ -d "$sn/scalalib/overrides-3" ] || die "no Scala Native library patches in $sn"
+  rm -rf "$out"; mkdir -p "$out"
+  cp -R "$lib/." "$out/"
+  out="$(cd "$out" && pwd -P)"; above="$(dirname "$out")"
+  claimed=$'\n'
+  # most specific first, as scalaVersionDirectories has them: a source is
+  # patched by the first directory that has a patch for it, and by no other
+  for prefix in "$base" "${base%.*}" "${base%%.*}"; do
+    dir="$sn/scalalib/overrides-$prefix"
+    [ -d "$dir" ] || continue
+    dir="$(cd "$dir" && pwd)"
+    while IFS= read -r patch; do
+      source="${patch%.patch}"
+      case "$claimed" in *$'\n'"$source"$'\n'*) continue ;; esac
+      claimed+="$source"$'\n'
+      if [ ! -f "$out/$source" ]; then
+        echo "   no $source in this standard library; overrides-$prefix/$patch skipped"
+        continue
+      fi
+      # git must not see the tree's repository, or it applies nothing here;
+      # a patch which is already in the source is as good as applied
+      if   (cd "$out" && GIT_CEILING_DIRECTORIES="$above" \
+              git apply --whitespace=fix --recount "$dir/$patch" 2>/dev/null); then :
+      elif (cd "$out" && GIT_CEILING_DIRECTORIES="$above" \
+              git apply --reverse --check --whitespace=fix --recount "$dir/$patch" 2>/dev/null); then :
+      else echo >&2 "proscala-native: overrides-$prefix/$patch does not apply to $lib/$source"; failed=1
+      fi
+    # -L: Scala Native links a patch which several versions share
+    done < <(cd "$dir" && find -L . -name '*.scala.patch' -type f | sed 's|^\./||' | LC_ALL=C sort)
+  done
+  [ "$failed" = 0 ] || die "Scala Native's patches do not fit this standard library (Scala $base)"
+}
+
+stdlib_jar() {
+  python3 -I - "$@" <<'PY'
+import os, re, sys, zipfile
+
+classes, jar213, sn, dest = sys.argv[1:5]
+
+# The classes whose NIR Scala Native takes from its 2.13 library, because the
+# Scala 3 compiler emits no specialised variants of them: `overridenFiles`, in
+# the scalalib project of its build.
+build = open(os.path.join(sn, "project", "Build.scala"), encoding="utf-8").read()
+found = re.search(r"val overridenFiles = Set\((.*?)\n\s*\)", build, re.S)
+names = re.findall(r'"([^"]+)"', found.group(1)) if found else []
+if not names:
+    sys.exit("proscala-native: no overridenFiles in Scala Native's project/Build.scala")
+
+ours = {}
+for root, _, files in os.walk(classes):
+    for name in files:
+        if name.endswith(".nir"):
+            path = os.path.join(root, name)
+            ours[os.path.relpath(path, classes).replace(os.sep, "/")] = path
+if not ours:
+    sys.exit(f"proscala-native: no .nir files under {classes}")
+
+def taken(path):
+    stem = path[: -len(".nir")]
+    return next((n for n in names if stem == n or stem.startswith(n + "$")), None)
+
+with zipfile.ZipFile(jar213) as old:
+    sizes = {i.filename: i.file_size for i in old.infolist() if i.filename.endswith(".nir")}
+
+# A plugin which does not fit the compiler it runs in need not fail: one written
+# for 3.10.1 compiles on 3.10.1-RC1, and there gives every class without its
+# methods. The classes the 2.13 library also has are much the same size in both
+# (ours come to 103% of theirs), so a library a fifth of the size is no library.
+shared = [n for n in ours if n in sizes]
+mine, other = sum(os.path.getsize(ours[n]) for n in shared), sum(sizes[n] for n in shared)
+if not shared or mine < 0.8 * other:
+    sys.exit(f"proscala-native: the standard library's NIR is hollow: {mine} bytes in the "
+             f"{len(shared)} classes Scala Native's 2.13 library has in {other}. The plugin "
+             "does not fit this compiler: see 'The Scala Native artifacts' in AGENTS.md")
+
+with zipfile.ZipFile(jar213) as old, zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as new:
+    theirs = {n for n in old.namelist() if n.endswith(".nir")}
+    replaced = {n for n in theirs if taken(n)}
+    missing = sorted(set(names) - {taken(n) for n in replaced})
+    if missing:
+        sys.exit("proscala-native: the 2.13 library lacks specialised classes: " + ", ".join(missing))
+    # a fixed order and timestamp, so the same sources give the same jar
+    for path in sorted(set(ours) | theirs):
+        entry = zipfile.ZipInfo(path, (1980, 1, 1, 0, 0, 0))
+        entry.compress_type = zipfile.ZIP_DEFLATED
+        entry.external_attr = 0o644 << 16
+        if path in ours and path not in replaced:
+            with open(ours[path], "rb") as f:
+                new.writestr(entry, f.read())
+        else:
+            new.writestr(entry, old.read(path))
+    print(f"   {len(ours)} compiled, {len(replaced & set(ours))} of them replaced "
+          f"and {len(theirs - set(ours))} added from the 2.13 library")
+PY
+}
+
+case "${1:-}" in
+  plugin-src) [ $# -eq 5 ] || die "usage: proscala-native plugin-src <sn> <sn-version> <scala> <dir>"; plugin_src "${@:2}" ;;
+  stdlib-src) [ $# -eq 5 ] || die "usage: proscala-native stdlib-src <sn> <scala> <library-src> <dir>"; stdlib_src "${@:2}" ;;
+  stdlib-jar) [ $# -eq 5 ] || die "usage: proscala-native stdlib-jar <classes> <scalalib-2.13-jar> <sn> <jar>"; stdlib_jar "${@:2}" ;;
+  *) die "usage: proscala-native plugin-src|stdlib-src|stdlib-jar ..." ;;
+esac

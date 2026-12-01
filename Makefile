@@ -17,9 +17,9 @@ MTAGS_VERSION      := 1.6.7
 LSP4J_VERSION      := 1.0.0
 GSON_VERSION       := 2.11.0
 JAVA_TARGET        := 17
-# Scala Native: the version of the nscplugin and runtime jars (below) that the
-# Native variants of tasty-core and proscala-library are compiled against.
-SN_VERSION         := 0.5.12
+# Scala Native: the version whose compiler plugin and standard library this
+# build compiles from source, and whose runtime jars they are compiled against.
+SN_VERSION         := 0.5.13
 
 # ---- Directories -------------------------------------------------------------
 # Build artefacts and the release tree are laid out per tree, under a name
@@ -120,18 +120,21 @@ else
 endif
 
 # ---- Scala Native --------------------------------------------------------------
-# tasty-core and proscala-library are also compiled to NIR, by the stock nscplugin,
-# against the stock Native stdlib. The plugin is built against one compiler's
-# internals and published only for released Scala versions, so SN_SCALA_VERSION
-# (mk/<stream>.mk, or mk/target.mk from bin/proscala-buildconf) names the Scala
-# version whose Native artifacts this tree's compiler can run — and is empty
-# where there is none, which disables the Native variants entirely. The
-# `+`-joined stdlib version is Scala Native's own convention.
-SN_NATIVE_LIBS := javalib auxlib clib posixlib nativelib
-SN_MAVEN_PATHS := $(if $(SN_SCALA_VERSION), \
-  org/scala-native/nscplugin_$(SN_SCALA_VERSION)/$(SN_VERSION)/nscplugin_$(SN_SCALA_VERSION)-$(SN_VERSION).jar \
-  org/scala-native/scala3lib_native0.5_3/$(SN_SCALA_VERSION)+$(SN_VERSION)/scala3lib_native0.5_3-$(SN_SCALA_VERSION)+$(SN_VERSION).jar \
-  $(foreach n,$(SN_NATIVE_LIBS),org/scala-native/$(n)_native0.5_3/$(SN_VERSION)/$(n)_native0.5_3-$(SN_VERSION).jar))
+# The build makes its own Scala Native compiler plugin and its own Scala Native
+# standard library, for every tree (step 12d), and compiles tasty-core and
+# proscala-library to NIR with them. Scala Native publishes both for released
+# Scala versions only, and its plugin is built against one compiler's internals,
+# so a published one cannot serve a snapshot of a branch — nor, reliably, the
+# fork. What is downloaded is Scala Native's source at $(SN_VERSION), its
+# runtime libraries (which do not depend on the Scala version), and its Scala
+# 2.13 standard library, from which the Scala 3 one takes the specialised
+# classes the Scala 3 compiler does not emit.
+SN_NATIVE_LIBS := javalib auxlib clib posixlib windowslib nativelib
+SN_MAVEN_PATHS := \
+  org/scala-native/scalalib_native0.5_2.13/$(SCALA2_VERSION)+$(SN_VERSION)/scalalib_native0.5_2.13-$(SCALA2_VERSION)+$(SN_VERSION).jar \
+  $(foreach n,$(SN_NATIVE_LIBS),org/scala-native/$(n)_native0.5_3/$(SN_VERSION)/$(n)_native0.5_3-$(SN_VERSION).jar)
+SN_SRC_URL := https://github.com/scala-native/scala-native/archive/refs/tags/v$(SN_VERSION).tar.gz
+SN_SRC_TGZ := $(JARS)/scala-native-$(SN_VERSION).tar.gz
 
 WIT_TOOLCHAIN_PATHS := $(if $(WIT_SRC), \
   org/scala-lang/scala-compiler/$(SCALA2_VERSION)/scala-compiler-$(SCALA2_VERSION).jar \
@@ -179,6 +182,11 @@ $(DEPS_STAMP): Makefile
 	    curl -fsSL "$(MC)/$$p" -o "$$f" || { echo "FAILED: $(MC)/$$p" >&2; exit 1; }; \
 	  fi; \
 	done
+	@if [ ! -f '$(SN_SRC_TGZ)' ]; then \
+	  echo "  download $(notdir $(SN_SRC_TGZ))"; \
+	  curl -fsSL '$(SN_SRC_URL)' -o '$(SN_SRC_TGZ).part' && mv '$(SN_SRC_TGZ).part' '$(SN_SRC_TGZ)' \
+	    || { echo "FAILED: $(SN_SRC_URL)" >&2; exit 1; }; \
+	fi
 	@touch $@
 
 .PHONY: deps
@@ -223,11 +231,9 @@ LSP4J_JARS         := $(JARS)/org.eclipse.lsp4j-$(LSP4J_VERSION).jar \
                       $(JARS)/gson-$(GSON_VERSION).jar
 SJS_LIBRARY_JAR    := $(JARS)/scalajs-library_2.13-$(SCALAJS_VERSION).jar
 SJS_JAVALIB_JAR    := $(JARS)/scalajs-javalib-$(SCALAJS_VERSION).jar
-# Scala Native (empty unless SN_SCALA_VERSION is set, see above)
-NSCPLUGIN_JAR      := $(if $(SN_SCALA_VERSION),$(JARS)/nscplugin_$(SN_SCALA_VERSION)-$(SN_VERSION).jar)
-SN_RUNTIME_JARS    := $(if $(SN_SCALA_VERSION),\
-  $(JARS)/scala3lib_native0.5_3-$(SN_SCALA_VERSION)+$(SN_VERSION).jar \
-  $(foreach n,$(SN_NATIVE_LIBS),$(JARS)/$(n)_native0.5_3-$(SN_VERSION).jar))
+# Scala Native: the runtime libraries, and the 2.13 standard library (see above)
+SN_RUNTIME_JARS    := $(foreach n,$(SN_NATIVE_LIBS),$(JARS)/$(n)_native0.5_3-$(SN_VERSION).jar)
+SN_SCALALIB_213    := $(JARS)/scalalib_native0.5_2.13-$(SCALA2_VERSION)+$(SN_VERSION).jar
 
 .PHONY: check-ref
 check-ref: deps
@@ -614,14 +620,66 @@ $(PROSCALA_SJS_LIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(SJS_TYPING_LIB) $(SJS_JA
 	$(call jar_module,proscala-library-sjs,$@,dev.propensive.proscala.library.sjs1)
 endif
 
-# ---- 12d. Scala Native: tasty-core and proscala-library -----------------------
-# Only when SN_SCALA_VERSION names published Native artifacts (see the Scala
-# Native section above). The jars keep .class, .tasty and .nir, like any Scala
-# Native Scala 3 artifact; the runtime jars are compile-time only and are not
-# shipped — a consumer resolves them from Maven Central at $(SN_VERSION).
-ifneq ($(SN_SCALA_VERSION),)
-SN_CP := $(call cpjoin,$(SCALA_LIB_JAR) $(SN_RUNTIME_JARS))
+# ---- 12d. Scala Native: the plugin, the standard library, and our two modules -
+# Everything Scala Native needs which depends on the Scala version is built here,
+# with this tree's own compiler, from Scala Native's sources at $(SN_VERSION)
+# (bin/proscala-native lays them out, and says how each step follows Scala
+# Native's sbt build):
+#
+#   nscplugin.jar            the compiler plugin, which lowers to NIR. Its sources
+#                            hold one file written for a range of compiler
+#                            versions; the one for this tree's is chosen.
+#   scalalib_native0.5.jar   the standard library as NIR: this tree's library/src
+#                            with Scala Native's patches, plus the specialised
+#                            classes from its 2.13 library. NIR only, as Scala
+#                            Native ships it: code is typed against scala-library.
+#
+# and then tasty-core and proscala-library, compiled with that plugin. Those two
+# keep .class, .tasty and .nir, like any Scala Native Scala 3 artifact. The
+# runtime jars are compile-time only and are not shipped: a consumer resolves
+# them from Maven Central at $(SN_VERSION).
+SN_SRC        := $(BUILD)/scala-native
+SN_SRC_STAMP  := $(SN_SRC)/.stamp
+NSCPLUGIN_JAR := $(LIB)/nscplugin.jar
+SN_STDLIB_JAR := $(LIB)/scalalib_native0.5.jar
+SN_PLUGIN_SRC := $(GEN)/nscplugin
+SN_STDLIB_SRC := $(GEN)/native-stdlib
+
+$(SN_SRC_STAMP): $(DEPS_STAMP)
+	@rm -rf $(SN_SRC) && mkdir -p $(SN_SRC)
+	@tar xzf $(SN_SRC_TGZ) --strip-components=1 -C $(SN_SRC) \
+	  $(foreach d,nscplugin nir util scalalib project/Build.scala,scala-native-$(SN_VERSION)/$(d))
+	@touch $@
+
+$(NSCPLUGIN_JAR): $(STAGE_JARS) $(SN_SRC_STAMP) bin/proscala-native
+	@echo ">> nscplugin (Scala Native $(SN_VERSION))"
+	@rm -rf $(CLASSES)/nscplugin && mkdir -p $(CLASSES)/nscplugin $(GEN) $(LIB)
+	@bin/proscala-native plugin-src $(SN_SRC) $(SN_VERSION) $(VERSION) $(SN_PLUGIN_SRC)
+	@printf '%s\n' -encoding UTF8 '"-Wconf:any:s"' -classpath '$(STAGE_CP)' -d $(CLASSES)/nscplugin \
+	  > $(CLASSES)/nscplugin.args
+	@find $(SN_PLUGIN_SRC) -name '*.scala' -type f | LC_ALL=C sort >> $(CLASSES)/nscplugin.args
+	$(STAGEC) @$(CLASSES)/nscplugin.args
+	@cp $(SN_PLUGIN_SRC)/scalac-plugin.xml $(SN_PLUGIN_SRC)/plugin.properties $(CLASSES)/nscplugin/
+	$(call jar_module,nscplugin,$@,dev.propensive.proscala.nscplugin)
+
+SN_CP         := $(call cpjoin,$(SCALA_LIB_JAR) $(SN_RUNTIME_JARS))
 STAGEC_NATIVE := $(STAGEC) -Xplugin:$(NSCPLUGIN_JAR)
+
+# Scala Native's options for it: explicit nulls as the library is written for,
+# every warning silenced (the sources are not ours to tidy), and positions in
+# the NIR relative to the sources, not to where this tree happens to be.
+$(SN_STDLIB_JAR): $(STAGE_JARS) $(NSCPLUGIN_JAR) $(SN_RUNTIME_JARS) $(SN_SCALALIB_213) $(SN_SRC_STAMP) \
+                  $(LIBRARY_SRC) bin/proscala-native
+	@echo ">> scalalib-native (Scala Native stdlib)"
+	@rm -rf $(CLASSES)/native-stdlib && mkdir -p $(CLASSES)/native-stdlib $(GEN) $(LIB)
+	@bin/proscala-native stdlib-src $(SN_SRC) $(VERSION) library/src $(SN_STDLIB_SRC)
+	@printf '%s\n' -encoding UTF8 -language:implicitConversions -Yexplicit-nulls '"-Wconf:any:s"' \
+	  -Xplugin:$(NSCPLUGIN_JAR) '-P:scalanative:positionRelativizationPaths:$(SN_STDLIB_SRC)' \
+	  -classpath '$(call cpjoin,$(SN_RUNTIME_JARS))' -sourcepath $(SN_STDLIB_SRC) -d $(CLASSES)/native-stdlib \
+	  > $(CLASSES)/native-stdlib.args
+	@find $(SN_STDLIB_SRC) \( -name '*.scala' -o -name '*.java' \) -type f | LC_ALL=C sort >> $(CLASSES)/native-stdlib.args
+	$(STAGEC) @$(CLASSES)/native-stdlib.args
+	@bin/proscala-native stdlib-jar $(CLASSES)/native-stdlib $(SN_SCALALIB_213) $(SN_SRC) $@
 
 TASTY_NATIVE_JAR := $(LIB)/tasty-core_native0.5.jar
 $(TASTY_NATIVE_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(NSCPLUGIN_JAR) $(SN_RUNTIME_JARS) $(TASTY_SRC)
@@ -635,7 +693,6 @@ $(PROSCALA_NATIVE_LIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(NSCPLUGIN_JAR) $(SN_R
 	@echo ">> proscala-library-native"
 	$(call scalac_with,$(STAGEC_NATIVE),proscala-library-native,$(SN_CP),library-proscala/src)
 	$(call jar_module,proscala-library-native,$@,dev.propensive.proscala.library.native)
-endif
 endif
 
 # ---- 13. scala3-presentation-compiler ----------------------------------------
@@ -673,7 +730,7 @@ STAGE1_JARS := $(INTERFACES_JAR) $(SCALA_LIB_JAR) $(SCALA3_LIB_JAR) $(TASTY_JAR)
                $(DIRECTIVES_JAR) $(COMPILER_JAR)
 STAGE2_JARS := $(STAGING_JAR) $(TASTY_INSPECTOR_JAR) $(REPL_JAR) $(SBT_BRIDGE_JAR)
 EXTRA_JARS  := $(SJS_SCALALIB_JAR) $(SJS3_LIB_JAR) $(PC_JAR) $(PROSCALA_LIB_JAR) $(PROSCALA_SJS_LIB_JAR) \
-               $(TASTY_SJS_JAR) $(TASTY_NATIVE_JAR) $(PROSCALA_NATIVE_LIB_JAR)
+               $(TASTY_SJS_JAR) $(NSCPLUGIN_JAR) $(SN_STDLIB_JAR) $(TASTY_NATIVE_JAR) $(PROSCALA_NATIVE_LIB_JAR)
 
 .PHONY: stage1
 stage1: $(STAGE1_JARS)

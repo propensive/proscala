@@ -324,8 +324,8 @@ differ, the directory carries a clearly named variant file.
 All need bash 4+, git and [`orthant`](https://github.com/propensive/orthant) (the
 version in `etc/orthant-version`; `curl -fsSL
 https://github.com/propensive/orthant/releases/download/<version>/install.sh | sh`
-installs it); building additionally needs GNU make, `curl`, `python3`, `javac`,
-`jar` and a JDK ≥ 17, and the release artefacts `zip`.
+installs it); building additionally needs GNU make, `curl`, `tar`, `python3`,
+`javac`, `jar` and a JDK ≥ 17, and the release artefacts `zip`.
 
 ### Building any upstream: `bin/proscala-tree`
 
@@ -368,7 +368,8 @@ directory name:
 - `release/<name>/lib/`  — **the published jars**: everything we build (compiler,
   stdlib, tasty-core, repl, staging, tasty-inspector, sbt-bridge,
   presentation-compiler, our Scala.js libraries, tasty-core and the
-  supplementary proscala-library for Scala.js and Scala Native too, …) plus
+  supplementary proscala-library for Scala.js and Scala Native too, our build
+  of Scala Native's compiler plugin and standard library, …) plus
   the Scala.js / scala-wasm runtime jars, so a downloaded release can run
   Scala.js / WASM output
 - `release/<name>/deps/` — the remaining third-party runtime jars (jline, guava,
@@ -723,7 +724,7 @@ excludeDependencies += "dev.propensive" % "scaladoc_3"   // no scaladoc is built
 scalaCompilerBridgeBinaryJar := Some(proscala / s"dev/propensive/scala3-sbt-bridge/${scalaVersion.value}/scala3-sbt-bridge-${scalaVersion.value}.jar")
 ```
 
-Sixteen artifacts are in each repository, under the group `dev.propensive`, at
+Twenty artifacts are in each repository, under the group `dev.propensive`, at
 the target's version (`<scala version>-pro-<x.y.z>`). Fourteen carry **the same artifact names as the mainline
 Scala releases**: `scala-library`, `scala3-library_3`, `scala3-interfaces`,
 `tasty-core_3`, `tasty-core_sjs1_3`, `scala3-compiler_3`, `scala3-directives-parser_3`,
@@ -738,14 +739,13 @@ fork's own: `proscala-library_3` and `proscala-library_sjs1_3`, the
 from `library-proscala/src` in the tree (added by patches), built into their own jar so
 `scala-library` stays byte-identical to upstream's from the same sources.
 Consumers add it beside a `scala3-library`, and the compiler finds its classes
-by name, so nothing else depends on it. A WASM tree adds a seventeenth,
+by name, so nothing else depends on it. Four are for Scala Native:
+`nscplugin_3` and `scalalib_native0.5_3`, Scala Native's compiler plugin and
+standard library as this build makes them, and `tasty-core_native0.5_3` and
+`proscala-library_native0.5_3`, those two modules compiled to NIR (see *The
+Scala Native artifacts*). A WASM tree adds a twenty-first,
 `scalajs-library_2.13` — see below. Every release target from Scala.js 1.22.0
-on carries the `wasm` patch, so a release has seventeen for each. A target
-whose Scala version Scala Native publishes an `nscplugin` for — every final
-release and RC, but no branch snapshot — adds two more, `tasty-core_native0.5_3`
-and `proscala-library_native0.5_3`: the same two modules compiled to NIR with
-that plugin, against the stock Native stdlib at the same version (see *The
-Scala Native artifacts*).
+on carries the `wasm` patch, so a release has twenty-one for each.
 
 Each artifact gets a POM and a sources jar, with md5/sha1 checksums. A GitHub
 release can be edited or deleted, but its tag should not be reused: a version,
@@ -763,18 +763,57 @@ does not use.
 the compiler can want on a platform other than the JVM — a tool reading TASTy,
 and any code compiled by the fork (whose `ThrowTactic`-style capability
 classifiers extend `scala.caps.SharedUnscoped`) — so they, and only they, are
-built for Scala Native as well as Scala.js. There is no fork of Scala Native:
-the Makefile (steps 12c–12d) compiles the modules' unchanged sources with the
-stock `nscplugin` from Maven Central, typed against the fork's `scala-library`
-TASTy plus the stock `scala3lib_native0.5_3` and its runtime jars, which the
-published POMs depend on and consumers resolve from Central. That works because
-the fork is TASTy- and plugin-compatible with the upstream it is built on, but
-the plugin is compiled against one compiler's internals, so a tree only gets
-Native artifacts when a plugin exists for *its exact* Scala version:
-`SN_SCALA_VERSION` in `mk/target.mk` (set by `bin/proscala-buildconf`, which
-asks Central) is the tree's version or empty, and a stream's `mk/<stream>.mk`
-pins the nearest release by hand. Empty switches the two artifacts off; the
-Scala Native version itself is `SN_VERSION` in the Makefile.
+built for Scala Native as well as Scala.js.
+
+Scala Native has two parts which depend on the Scala version: its compiler
+plugin, `nscplugin`, which is built against one compiler's internals, and its
+standard library, `scalalib`, which is that version's library compiled to NIR.
+Scala Native publishes both for released Scala versions only, so a snapshot of
+a branch has neither, and a plugin for a nearby version does not do (the one for
+3.10.0 fails on a later compiler with a `NoSuchMethodError`). So **the build
+makes both itself, for every tree**, from Scala Native's unchanged sources at
+`SN_VERSION` (in the `Makefile`), which it downloads from GitHub at that tag.
+There is still no fork of Scala Native. Step 12d of the Makefile, with
+`bin/proscala-native` for what is not a compiler invocation:
+
+- **the plugin** — the sources of `nscplugin` and of the `nir` and `util`
+  modules it is compiled with, compiled by the tree's own compiler. One file,
+  `CompilerCompat.scala`, bridges the compiler's internals, and Scala Native
+  keeps a copy of it per range of Scala versions (`scala-between_3.10.1_3.10.1`,
+  `scala-since_3.10.2`, …): the build takes the one whose range holds the tree's
+  version, or the nearest before it for a version Scala Native has not met.
+- **the standard library** — the tree's `library/src`, with Scala Native's
+  patches for the version (`scalalib/overrides-3.10.1`, `-3.10`, `-3`: the most
+  specific directory with a patch for a source wins) applied by `git apply`,
+  compiled with that plugin, keeping only the `.nir`. The Scala 3 compiler emits
+  no specialised classes, so the NIR of those (`Function1`, `Tuple2`, … — the
+  list is `overridenFiles` in Scala Native's build) comes from Scala Native's
+  published Scala 2.13 library, as it does in Scala Native's own build.
+- **the two modules**, compiled with the plugin and typed against the fork's
+  `scala-library` and Scala Native's runtime libraries (`javalib`, `nativelib`,
+  `auxlib`, `clib`, `posixlib`, `windowslib`), which do not depend on the Scala
+  version: the published POMs depend on those at `SN_VERSION`, and a consumer
+  resolves them from Central.
+
+A patch which does not apply, or a plugin which does not compile, fails the
+build: a release is never silently without Scala Native. So does a plugin which
+compiles but does not fit — the variant for 3.10.1 compiles on 3.10.1-RC1, and
+there emits every class without its methods, as Scala Native's own published
+plugin does — which the build detects by size: the library's classes are within
+a few per cent of the same classes in Scala Native's 2.13 library, or the build
+stops. That is how a change to
+the compiler's internals on upstream `main`, which Scala Native has not followed
+yet, shows itself — in the weekly Coverage build of `main` before it does in a
+release. The remedy is a newer `SN_VERSION`, once Scala Native has one that
+follows the change.
+
+A consumer names our plugin and our standard library where it would have named
+Scala Native's: `dev.propensive:nscplugin_3` and
+`dev.propensive:scalalib_native0.5_3`, at the target's version, in place of
+`org.scala-native:nscplugin_<scala version>` and `scala3lib_native0.5_3`. The
+runtime libraries and the linker (`tools`) are Scala Native's own, at
+`SN_VERSION`; the NIR they read is versioned by Scala Native, so they must be at
+that version too.
 
 #### The Scala.js artifacts
 
