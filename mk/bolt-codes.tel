@@ -764,6 +764,12 @@ project p proscala
     error 131
       source dotc/parsing/Parsers.scala
       text  Reach capability is no longer supported
+    error 132
+      source dotc/parsing/JavaParsers.scala
+      template  imported module not found: {}
+    error 133
+      source dotc/parsing/JavaParsers.scala
+      template  unnamed module does not read: {}
 
   subdivision 5 ast
     summary  trees and desugaring
