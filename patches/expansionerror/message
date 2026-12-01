@@ -1,0 +1,25 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 1 Dec 2026 09:20:46 +0100
+
+Report an extension method's failed expansion as it is
+
+When a selection `qual.name` has no member, an extension method `name` is
+tried, in a nested typer state. If the method is a transparent inline, it is
+expanded there too, so an error which its macro reports — or which the code it
+expands to has — is taken for a failure to apply the extension, and comes out
+wrapped in "value name is not a member of ... An extension method was tried,
+but could not be fully constructed: ??? failed with: ...". An interpolator
+used as a pattern is typed this way.
+
+The extension was applied; it is its expansion which failed, and for a reason
+which has already been put into words, at a position. The typer now marks the
+result of an inline expansion which reported errors, the failure of such an
+extension method keeps those errors, and they are reported as they are where
+the selection would otherwise have been reported as not a member. They are
+reported only then: a conversion which gives the selection a meaning is still
+preferred, as before.
+
+Developed with LLM assistance (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: expansionerror

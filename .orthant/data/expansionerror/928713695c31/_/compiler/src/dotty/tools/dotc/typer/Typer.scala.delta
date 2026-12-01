@@ -1,0 +1,25 @@
+orthant 2 patch
+
+@ 2 0 0 10fdbb2b11e8d9f705da054382524592
++   /** An attachment on the result of inlining a call during typer, when the expansion
++    *  reported errors: the call itself was well-typed, and what it expanded to was not,
++    *  or a macro said so.
++    */
++   private[typer] val FailedExpansion = new Property.Key[Unit]
++
+
+@ 0 2 0 04c03b4bdd2f938d01e8b13956b407a7
++         // An extension method which was applied, and whose inline expansion then failed,
++         // has said what is wrong itself: if nothing else gives the selection a meaning,
++         // its errors are reported as they are, rather than as the reason why the
++         // selection "is not a member".
++         val reason =
++           if !app.isEmpty && app.hasAttachment(FailedExpansion)
++           then FailedExtensionExpansion(tree, selectionProto, err.msg, errs)
++           else FailedExtension(tree, selectionProto, err.msg)
++         rememberSearchFailure(qual, SearchFailure(tree.withType(reason)))
+
+@ 0 1 0 071dc16034be6e991f348a27a3806b96
++           else
++             if errorCount != ctx.reporter.errorCount then inlined.putAttachment(FailedExpansion, ())
++             inlined
