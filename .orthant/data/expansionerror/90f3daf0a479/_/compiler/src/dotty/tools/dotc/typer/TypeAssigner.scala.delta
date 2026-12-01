@@ -1,0 +1,11 @@
+orthant 2 patch
+
+@ 0 1 0 18a9ac18c7567d3016acf62e6d3f4be2
++     err.failedExpansionErrors(qual) match
++       case errors @ (first :: _) if !foundWithoutNull =>
++         // The member exists, as an extension method whose expansion failed: its own
++         // errors, where it put them, say more than that it "is not a member".
++         errors.foreach(ctx.reporter.report)
++         ErrorType(first.msg)
++       case _ =>
++         errorType(msg, tree.srcPos)

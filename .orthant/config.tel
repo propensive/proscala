@@ -288,6 +288,9 @@ axis
   value
     name distinctunion
     parent adaptpath
+  value
+    name expansionerror
+    parent distinctunion
 axis
   name upstream
   kind git
