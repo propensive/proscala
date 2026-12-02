@@ -1,0 +1,25 @@
+orthant 2 patch
+
+@ 2 0 0 1ef21280d3e20d2706b610a55a60faf0
++   /** Under -Zdeterministic, the addresses of the hash-consed types pickled so far, by equality.
++    *  Two such types can be equal without being the same: the tables in which they are
++    *  hash-consed are emptied when suspended units are resumed in a new run, so what the
++    *  two runs both refer to has a type from each. Which of them a tree has can follow the
++    *  timing of the garbage collector, and so must not show in what is pickled: an equal
++    *  type is written as a reference to the first, as an identical one always is.
++    */
++   private val equalTypes = mutable.HashMap[Type, Addr]()
++
+
+@ 0 1 0 013bee75d302ea850d892a3e091cebfd
++       var prev: Addr | Null = pickledTypes.lookup(tpe)
++       if prev == null && tpe.hash != Hashable.NotCached
++           && config.Proscala.enabled(config.Proscala.Deterministic)
++       then
++         equalTypes.get(tpe) match
++           case Some(addr) =>
++             // recorded for this one too, since references to it as a binder are found by identity
++             pickledTypes(tpe) = addr
++             prev = addr
++           case None =>
++             equalTypes(tpe) = currentAddr

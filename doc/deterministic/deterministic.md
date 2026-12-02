@@ -6,13 +6,11 @@ Enabled by `-Zdeterministic` ([zflags](../zflags/zflags.md)); without it, upstre
 
 ## Context
 
-Compiling the same sources twice in two fresh JVMs gives the same bytes. But a
-build tool does not work like that. Mill, sbt and every Zinc server keep one JVM
-and compile many modules in it, several at once; they run the compiler in a
-directory of their own choosing; and they pass the sources in whatever order a
-directory walk gave. Each of these changes the output, and so two builds of one
-commit of [Soundness](https://soundness.dev) differed in about sixty TASTy files.
-Four things were behind it.
+Mill, sbt and every Zinc server keep one JVM and compile many modules in it,
+several at once; they run the compiler in a directory of their own choosing; and
+they pass the sources in whatever order a directory walk gave. Each of these
+changes the output, and so two builds of one commit of [Soundness](https://soundness.dev) differed in about sixty TASTy files.
+Five things were behind it.
 
 **Identity hashes.** A `Name` is interned, and its `hashCode` is its identity; a
 `Type`'s hash is made from those, and from `getClass.hashCode`. The name table
@@ -39,10 +37,18 @@ order of the source arguments.
 **Jars.** With `-d classes.jar`, entries are written as the backend's threads
 finish them, each with the current time.
 
+**The garbage collector.** Types are hash-consed in tables which hold them
+weakly, and which are emptied when units suspended for a macro are resumed in a
+second run. A class which both runs mention then has two references, equal but
+not the same, and which of them a later type holds depends on when a collection
+last ran. TASTy shares a type it has already written only if it is the same
+object, so the bytes differed. Nothing else needs to be running for this: one
+compilation, alone in its JVM, gave four results in four runs.
+
 ## How to reproduce it
 
-Each cause has a reproduction, with a `test.sh` which shows upstream's behaviour
-without the flag:
+Four of the causes have a reproduction, with a `test.sh` which shows upstream's
+behaviour without the flag:
 
 - [`repro/`](repro/README.md) compiles `export Verona.*` in a JVM which is
   compiling other sources on other threads, six times: without the flag the
@@ -52,6 +58,9 @@ without the flag:
 - [`repro-cwd/`](repro-cwd/README.md) compiles a use of `summonInline` in two
   directories;
 - [`repro-jar/`](repro-jar/README.md) writes the same classes to a jar twice.
+
+The fifth has none which is small: it was found, and its repair checked, in
+Soundness's `gesticulate` module, compiled with a heap of 700MB.
 
 ## The solution
 
@@ -69,9 +78,8 @@ else
   for (name <- memberNames(keepOnly)) f(name, buf)
 ```
 
-A wildcard export then puts the members its path's class declares first, in the
-order of their declarations, which is the order a reader expects; the inherited
-ones follow by name. The implicit dictionary, and the maps from which `Namer`
+A wildcard export puts the members its path's class declares first, in the
+order of their declarations; the inherited ones follow by name. The implicit dictionary, and the maps from which `Namer`
 enters companions, become `LinkedHashMap`s.
 
 A source made from a path read from TASTy is marked, and
@@ -80,18 +88,16 @@ never asking where the compiler is running.
 
 `Run` sorts the compilation units before the first phase, and again when
 suspended units are resumed, by their paths relative to the source root, compared
-by code unit:
-
-```scala
-us.sortWith: (u1, u2) =>
-  u1.source.pathRelativeToSourceRoot.compareTo(u2.source.pathRelativeToSourceRoot) < 0
-```
-
-The compiler is no less sensitive to the order of its units, but the order is
-now one which every machine agrees on. A jar's entries are kept until the
+by code unit (`String.compareTo`), so the order is one which every machine agrees
+on. A jar's entries are kept until the
 jar is closed, then written in the order of their names, the manifest first, all
 with one time: that of `SOURCE_DATE_EPOCH` if it is set, the start of 2010
 otherwise.
+
+The pickler finds a hash-consed type it has written before by equality, not only
+by identity, and writes a reference to the first. That is the reference it would
+have written for the same object, so the format is unchanged, and upstream reads
+the result as it reads any TASTy.
 
 ## Using it
 
