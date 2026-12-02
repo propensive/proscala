@@ -65,7 +65,18 @@ class SmapRegistry(primarySource: SourceFile):
    *  inner call of a nested expansion), so the entries are closed over the `ScalaDebug`
    *  chain: without that, following the chain would dead-end part-way out.
    */
-  def serialize(generatedFileName: String, usedLines: collection.Set[Int]): String =
+  def serialize(generatedFileName: String, usedLines: collection.Set[Int], sourceRoot: String = "."): String =
+    /** The path of `source` as the SMAP has it: relative to the source root, as the
+     *  paths in TASTy are, so that it does not say where the sources are checked out.
+     *  A path which is not absolute is one read from TASTy, and relative already.
+     */
+    def pathOf(source: SourceFile): String =
+      val file = source.file
+      if (file eq null) || file.isVirtual then source.path
+      else
+        val jpath = file.jpath
+        if jpath != null && jpath.isAbsolute then SourceFile.relativePath(source, sourceRoot) else source.path
+
     val byOutputLine = entries.iterator.map(e => e.outputLine -> e).toMap
 
     val included = mutable.TreeSet.empty[Int]
@@ -106,7 +117,7 @@ class SmapRegistry(primarySource: SourceFile):
       def fileSection(): Unit =
         sb ++= "*F\n"
         for (source, id) <- fileIds do
-          sb ++= s"+ $id ${source.name}\n${source.path}\n"
+          sb ++= s"+ $id ${source.name}\n${pathOf(source)}\n"
 
       sb ++= s"SMAP\n$generatedFileName\nScala\n"
       sb ++= "*S Scala\n"

@@ -21,6 +21,8 @@ object Proscala:
       "Label every error and warning with its bolt code, as in [↯/p.1.7].")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",
       "Capture-check the bodies of closures inlined from compiled code.")
+    case Deterministic extends Feature("deterministic", "deterministic",
+      "Make the output independent of the order of the sources, the working directory and other compilations in the JVM.")
     case DiagnosticGivens extends Feature("diagnostic-givens", "searchdiag",
       "Report an @internal.diagnostic given's own errors as the message of a failed implicit search.")
     case DistinctUnions extends Feature("distinct-unions", "distinctunion",

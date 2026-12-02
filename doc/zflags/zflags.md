@@ -67,7 +67,9 @@ The names, one per gated patch:
 | `-Zalias-captures` | [aliascap](../aliascap/aliascap.md) | root capabilities stay global in type alias infos |
 | `-Zbolt-codes` | [boltcodes](../boltcodes/boltcodes.md) | every error and warning labelled with its bolt code |
 | `-Zcheck-inlined-closures` | [inlinedclosures](../inlinedclosures/inlinedclosures.md) | bodies of closures inlined from compiled code capture-checked |
+| `-Zdeterministic` | [deterministic](../deterministic/deterministic.md) | output independent of source order, working directory and other compilations in the JVM |
 | `-Zdiagnostic-givens` | [searchdiag](../searchdiag/searchdiag.md) | an `@internal.diagnostic` given's errors become the search-failure message |
+| `-Zdistinct-unions` | [distinctunion](../distinctunion/distinctunion.md) | a warning where a union is formed of types which cannot be told apart |
 | `-Zfrozen-pure` | [frozenpure](../frozenpure/frozenpure.md) | a stateful type with an explicit empty capture set classified as pure |
 | `-Zgatherable-varargs` | [gatherable](../gatherable/gatherable.md) | repeated parameters received through a `Gatherable` instance |
 | `-Zgiven-prefixes` | [givenprefix](../givenprefix/givenprefix.md) | package-object prefixes sealed on implicit candidates |

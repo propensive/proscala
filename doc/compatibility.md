@@ -97,7 +97,7 @@ content for the better, not their nature.
 
 ## The `-Z` flags
 
-Sixteen features are enabled by name with `-Z<name>` (`-Zunion-captures`, say; a bare `-Z` lists them)
+Twenty features are enabled by name with `-Z<name>` (`-Zunion-captures`, say; a bare `-Z` lists them)
 ([zflags](zflags/zflags.md) has the mechanism and the full table); with a
 name absent, the compiler runs upstream's code at every site the feature
 touches. What matters for compatibility is the *scope* of each flag's effect,
@@ -122,6 +122,13 @@ flag. Inline methods
 are no exception: a literal inside an inlined body is never re-typed at the
 expansion site, so what a consumer expands is what the defining module
 compiled.
+
+[`deterministic`](deterministic/deterministic.md) belongs here too. It changes
+no program's meaning, only the order in which some things are written — the
+forwarders of a wildcard export, the members of a by-name implicit dictionary,
+the entries of a jar — and the paths of sources read from TASTy. The members
+are the same members, so a consumer compiled without the flag, or by vanilla,
+links against the module as before.
 
 **Shared with every module that reads the TASTy.** Under capture checking,
 `pure-iarrays`, `opaque-mutability`, `frozen-pure`, `union-captures`,

@@ -1,0 +1,38 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 2 Dec 2026 07:57:49 +0100
+
+Make the output independent of where and beside what it is compiled
+
+The same sources, options and classpath did not always give the same bytes.
+A compilation's output followed what else the JVM had compiled or was
+compiling, the directory the compiler ran in, and the order in which its
+sources were given: all things which a build tool decides, and decides
+differently from one build to the next.
+
+Under -Zdeterministic:
+
+ - `Type.memberDenots` takes a type's member names in their own order, not
+   that of a `Set[Name]`, whose order is that of the names' identity hashes.
+   The forwarders of a wildcard export come first in the order in which the
+   exported path's class declares them, and those it inherits follow;
+ - the dictionary of by-name implicits, and the maps from which Namer enters
+   companions, keep the order in which they were filled;
+ - a source path read from TASTy which is not absolute is pickled again as it
+   was read, and no longer resolved against the working directory;
+ - the compilation units are put in the order of their paths relative to the
+   source root, compared by code unit, before the first phase and when
+   suspended units are resumed;
+ - a jar's entries are written when it is closed, in the order of their
+   names, each with the time of SOURCE_DATE_EPOCH or the start of 2010;
+ - a hash-consed type which is equal to one already pickled is pickled as a
+   reference to it, as an identical one is. The tables of such types are
+   emptied when suspended units are resumed, so a class can have a type
+   reference from each run, and which of the two a tree has follows the
+   timing of the garbage collector.
+
+Without the flag, upstream's code runs at each of these sites.
+
+Developed with LLM assistance (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: deterministic

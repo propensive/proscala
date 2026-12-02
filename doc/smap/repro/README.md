@@ -16,3 +16,6 @@ expansion carries line 3 of `Main.scala` (the call), and `javap -v` shows no
 
 `test.sh` is its executable form, run by `bin/proscala-test` (it needs `javap`,
 from the JDK).
+
+The paths in the SMAP are relative to `-sourceroot`, so that the same sources
+checked out in two places compile to the same classes; `test.sh` checks that too.

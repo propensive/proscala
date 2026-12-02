@@ -14,7 +14,7 @@ orthant 2 patch
 +     if usedLines.isEmpty then null else
 +       ctx.compilationUnit.smapRegistry match {
 +         case null     => null
-+         case registry => registry.serialize(ctx.compilationUnit.source.name, usedLines)
++         case registry => registry.serialize(ctx.compilationUnit.source.name, usedLines, ctx.settings.sourceroot.value)
 +       }
 +
 
