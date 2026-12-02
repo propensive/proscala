@@ -23,7 +23,12 @@ Under -Zdeterministic:
    source root, compared by code unit, before the first phase and when
    suspended units are resumed;
  - a jar's entries are written when it is closed, in the order of their
-   names, each with the time of SOURCE_DATE_EPOCH or the start of 2010.
+   names, each with the time of SOURCE_DATE_EPOCH or the start of 2010;
+ - a hash-consed type which is equal to one already pickled is pickled as a
+   reference to it, as an identical one is. The tables of such types are
+   emptied when suspended units are resumed, so a class can have a type
+   reference from each run, and which of the two a tree has follows the
+   timing of the garbage collector.
 
 Without the flag, upstream's code runs at each of these sites.
 
