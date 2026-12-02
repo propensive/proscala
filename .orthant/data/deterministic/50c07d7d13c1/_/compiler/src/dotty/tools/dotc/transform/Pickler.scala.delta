@@ -1,0 +1,12 @@
+orthant 2 patch
+
+@ 0 1 0 0d1edd684b425f19073ea470b798a75d
++     def this(dest: AbstractFile, deterministic: Boolean = false)(using @constructorOnly ctx: ReadOnlyContext) =
++       this(TastyWriter(dest, deterministic))
+
+@ 2 0 0 192183b66ee1a9310a0e90d068db5afe
++     val deterministic = config.Proscala.enabled(config.Proscala.Deterministic)
++
+
+@ 0 1 0 0c9bdbc1ad511b380691521b300b9486
++             val writer = Pickler.EarlyFileWriter(out, deterministic)

@@ -116,7 +116,10 @@ Util.scala
 Output line 4 is synthetic: the `Scala` stratum maps it to `Util.scala:3`
 (where `x + x` lives), `ScalaDebug` maps it to line 3 of `Main.scala`
 (the call), and `ScalaClass` names `Util` as the top-level class whose TASTy
-holds the inline method's definition. The JVM itself never consults SMAP for stack traces, so a raw
+holds the inline method's definition. Each file's path is relative to
+`-sourceroot`, as the paths in TASTy are — a path read from a library's TASTy is
+relative already — so the attribute does not say where the sources were checked
+out, and two checkouts compile to the same classes. The JVM itself never consults SMAP for stack traces, so a raw
 trace through inlined code shows the synthetic numbers; remapping is a
 consumer-side job — an IDE, or a renderer such as Soundness's Digression
 module, which can read the attribute and expand each frame into its inline

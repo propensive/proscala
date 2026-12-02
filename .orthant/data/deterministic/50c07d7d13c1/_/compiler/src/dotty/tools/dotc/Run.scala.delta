@@ -1,0 +1,22 @@
+orthant 2 patch
+
+@ 0 1 0 15aae7c839b11aca1828c34c6d1fecbc
++       units = canonicalOrder(sources.map(CompilationUnit(_)))
+
+@ 3 0 0 06330436b94a1f07120a93590930767b
++   /** Under -Zdeterministic, `us` in an order which does not depend on how the
++    *  sources were given, nor on where they are checked out: that of their paths
++    *  relative to the source root, compared by code unit. Units with the same
++    *  path keep the order they have.
++    */
++   def canonicalOrder(us: List[CompilationUnit]): List[CompilationUnit] =
++     if config.Proscala.enabled(config.Proscala.Deterministic) then
++       us.sortWith((u1, u2) => u1.source.pathRelativeToSourceRoot.compareTo(u2.source.pathRelativeToSourceRoot) < 0)
++     else us
+
+@ 3 0 0 09a3e9cb5ad0e77e18ece07d8992525b
++
+
+@ 0 1 0 1100007144103a9b170855100152d142
++     // units are suspended in the order typer and inlining come to them
++     compileUnits(canonicalOrder(us))

@@ -60,6 +60,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [dependarg](dependarg/dependarg.md) | Conserve stable argument paths in dependent-application rechecking | 3.9, 3.10 | bug fix | yes | always on |
 | [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes | always on |
 | [depset](depset/depset.md) | Add a mutable IdentitySet to optimize variable dependencies in CC | 3.9 | backport (perf) | yes | always on |
+| [deterministic](deterministic/deterministic.md) | Output which does not depend on the order of the sources, the working directory or other compilations in the JVM | 3.9, 3.10 | feature | yes (4: `repro`, `repro-cwd`, `repro-jar`, `repro-order`) | `-Zdeterministic` |
 | [dictcaps](dictcaps/dictcaps.md) | Infer the capture set of recursive-implicit dictionary instances | 3.9, 3.10 | bug fix | yes | always on |
 | [distinctunion](distinctunion/distinctunion.md) | Warn where a union is formed of types which cannot be told apart at runtime | 3.9, 3.10 | feature | yes | `-Zdistinct-unions` |
 | [expansionerror](expansionerror/expansionerror.md) | Report the errors of an inline extension method's expansion as they are, not as "not a member" | 3.9, 3.10 | bug fix | yes | always on |

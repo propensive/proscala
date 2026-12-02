@@ -291,6 +291,9 @@ axis
   value
     name expansionerror
     parent distinctunion
+  value
+    name deterministic
+    parent expansionerror
 axis
   name upstream
   kind git
