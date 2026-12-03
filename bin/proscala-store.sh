@@ -371,21 +371,25 @@ store_has() {
 declare -gA STORE_PRE=() STORE_POST=()
 STORE_TREE=""
 store_derive() {
-  local t="$1" plan="$2" v p r idx dir before prev tree st detail f clean docs n all
+  local t="$1" plan="$2" v p r idx before prev tree st detail f clean docs n
+  local -a pending
   local -A mode=()
   v="${VIEW_NAME[$t]}"
   STORE_PRE=() STORE_POST=()
-  idx="$VIEW/index"; dir="$VIEW/at"
+  idx="$VIEW/index"
   rm -f "$idx"
   GIT_INDEX_FILE="$idx" g read-tree "$t"
   docs="$VIEW/documents"; store_documents "$VIEW" > "$docs"
   while IFS=$'\t' read -r n f; do mode[$f]="$n"; done < <(g ls-tree -r "$t" \
     | awk -F'\t' 'NR == FNR { doc[$0] = 1; next } ($2 in doc) { split($1, a, " "); print a[1] "\t" $2 }' "$docs" -)
   prev="$(g rev-parse "$t^{tree}")"
-  # every patch at once: Orthant derives the chain in one call. If any of them wants
-  # attention, each is asked for alone, to tell which
-  store_along "$v"; all="$STORE_ALONG_CLEAN"
-  before="$VIEW/along/$(store_root_patch "$VIEW/.orthant/config.tel")"; mkdir -p "$before"
+  # every patch at once: Orthant derives the chain in one call, writing for each patch
+  # only the documents it changes, and saying which patches want attention
+  store_along "$v"
+  # The index takes each patch's changes in turn. Those of a patch which is passed
+  # over (and the documents as they are before any patch, which Orthant writes with
+  # their last lines ended) wait for the next patch which is not.
+  before="$(store_root_patch "$VIEW/.orthant/config.tel")"; pending=("$before")
   store_lineage "$VIEW/.orthant/config.tel" "$v" > "$VIEW/lineage"
   : > "$plan"
   while IFS= read -r p; do
@@ -395,19 +399,26 @@ store_derive() {
       if [ "$r" = in ]; then st=missing; detail="-"; else st=out; detail="$r"; fi
       STORE_PRE[$p]="$prev"; STORE_POST[$p]="$prev"
       printf '%s\t%s\t%s\n' "$p" "$st" "$detail" >> "$plan"
+      pending+=("$p")
       continue
     fi
-    dir="$VIEW/along/$p"; mkdir -p "$dir"
-    if [ "$all" = 1 ] || o export "$VIEW/strict" "$p" "$v" --strict >/dev/null 2>&1; then clean=1; else clean=0; fi
-    rm -rf "$VIEW/strict"
-    tree="$(store_index "$idx" "$dir" "$docs")"
+    pending+=("$p")
+    if grep -qxF -- "$p" "$VIEW/along.wanting"; then clean=0; else clean=1; fi
+    tree="$(store_index "$idx" "${pending[@]}")"
     detail="-"
     if [ "$r" != in ]; then
       st=out; detail="$r"
       if [ "$tree" != "$prev" ]; then
-        store_put_or_die "$p" "$v" "$before"
-        store_along "$v"; all="$STORE_ALONG_CLEAN"; mkdir -p "$dir" "$before"
-        tree="$(store_index "$idx" "$dir" "$docs")"
+        # the patch is made to leave everything as the patch before it has it
+        rm -rf "$VIEW/before"
+        o export "$VIEW/before" "$before" "$v" >/dev/null 2>"$VIEW/export.err" \
+          || store_fail "orthant cannot derive the patch $before at $v: $(cat "$VIEW/export.err")"
+        mkdir -p "$VIEW/before"
+        store_put_or_die "$p" "$v" "$VIEW/before"
+        rm -rf "$VIEW/before"
+        store_along "$v"
+        GIT_INDEX_FILE="$idx" g read-tree "$prev"
+        tree="$(store_index "$idx" "${pending[@]}")"
         [ "$tree" = "$prev" ] || die "cannot make the patch $p absent at $t, as its bound ($r) says it is"
         detail="$r (not so in the store at this commit: put right in the view)"
       fi
@@ -418,22 +429,25 @@ store_derive() {
     STORE_PRE[$p]="$prev"; STORE_POST[$p]="$tree"
     printf '%s\t%s\t%s\n' "$p" "$st" "$detail" >> "$plan"
     prev="$tree"
-    before="$dir"
+    before="$p"; pending=()
   done < <(store_patches "$VIEW/.orthant/config.tel")
   STORE_TREE="$prev"
   return 0
 }
 
-# store_along <value> — the documents after every patch at a value, each patch's in
-# $VIEW/along/<patch>; STORE_ALONG_CLEAN is 1 if none of them wants attention there
-STORE_ALONG_CLEAN=0
+# store_along <value> — what every patch changes at a value, in one call: under
+# $VIEW/along/<patch>, the documents which differ after the patch from what they were
+# after the one before it (under the root's, every document, as it is before any
+# patch); in $VIEW/along.removed, "<patch>\t<document>" for each document a patch
+# takes away; and in $VIEW/along.wanting, each patch at which some document wants
+# attention. A patch which changes nothing has no directory. Needs Orthant 0.10.0.
 store_along() {
   rm -rf "$VIEW/along"
-  if o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" --strict >/dev/null 2>&1; then STORE_ALONG_CLEAN=1; return 0; fi
-  STORE_ALONG_CLEAN=0
-  rm -rf "$VIEW/along"
-  o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" >/dev/null 2>"$VIEW/export.err" \
+  o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" --changes >"$VIEW/along.out" 2>"$VIEW/export.err" \
     || store_fail "orthant cannot derive the patches at $1: $(cat "$VIEW/export.err")"
+  sed -n -E 's/^  removed  ([^ ]+)  (.*)$/\1\t\2/p' "$VIEW/along.out" > "$VIEW/along.removed"
+  sed -n -E 's/^Exported [0-9]+ documents? at ([^ ]+) to .*; [0-9]+ documents? wants? attention there$/\1/p' \
+    "$VIEW/along.out" > "$VIEW/along.wanting"
 }
 
 # store_plan <target> <planfile> — the same, in a new view (left in VIEW)
@@ -442,20 +456,20 @@ store_plan() {
   store_derive "$1" "$2"
 }
 
-# store_index <index> <dir> <documents-file> — make the index have each document as
-# <dir> has it (and not have those <dir> lacks); prints the tree
+# store_index <index> <patch>... — make the index have what each of the patches
+# changes, in turn, as store_along left it; prints the tree
 store_index() {
-  local idx="$1" dir="$2" docs="$3"
-  (
-    cd "$dir"
-    find . -type f | sed 's#^\./##' | sort > "$idx.have"
-    paste <(sed "s#^#$dir/#" "$idx.have" | g hash-object -w --no-filters --stdin-paths) "$idx.have" | while IFS=$'\t' read -r h f; do
-      printf '%s %s\t%s\n' "${mode[$f]:-100644}" "$h" "$f"
-    done
-    comm -23 "$docs" "$idx.have" | while IFS= read -r f; do
-      printf '0 0000000000000000000000000000000000000000\t%s\n' "$f"
-    done
-  ) | GIT_INDEX_FILE="$idx" g update-index --index-info
+  local idx="$1" p dir; shift
+  for p in "$@"; do
+    dir="$VIEW/along/$p"
+    if [ -d "$dir" ]; then
+      (cd "$dir" && find . -type f | sed 's#^\./##' | sort) > "$idx.have"
+      paste <(sed "s#^#$dir/#" "$idx.have" | g hash-object -w --no-filters --stdin-paths) "$idx.have" | while IFS=$'\t' read -r h f; do
+        printf '%s %s\t%s\n' "${mode[$f]:-100644}" "$h" "$f"
+      done
+    fi
+    awk -F'\t' -v p="$p" '$1 == p { printf "0 0000000000000000000000000000000000000000\t%s\n", $2 }' "$VIEW/along.removed"
+  done | GIT_INDEX_FILE="$idx" g update-index --index-info
   GIT_INDEX_FILE="$idx" g write-tree
 }
 
