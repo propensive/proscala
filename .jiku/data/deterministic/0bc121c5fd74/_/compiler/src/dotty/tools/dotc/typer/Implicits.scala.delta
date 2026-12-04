@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 173033f12e9ba3c2131172f0c0631651
++   private def implicitDictionary(using Context) =
+
+@ 0 1 0 0ffb33edfaf193721be1cc78d2586e2a
++       myImplicitDictionary =
++         // a Type's hashcode is not replayable, and `emitDictionary` lays the members out in this map's order
++         if config.Proscala.enabled(config.Proscala.Deterministic) then mutable.LinkedHashMap.empty[Type, (TermRef, tpd.Tree)]
++         else mutable.Map.empty[Type, (TermRef, tpd.Tree)]

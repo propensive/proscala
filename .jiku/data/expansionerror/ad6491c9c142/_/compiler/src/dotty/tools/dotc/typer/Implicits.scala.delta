@@ -1,0 +1,9 @@
+jiku 2 patch
+
+@ 2 0 0 1f2e88eee06dd58a19c1bd4b29a162b6
++   /** A failed extension method call which was well-typed, and whose inline expansion
++    *  reported `errors`: those of a macro, or of the code it expanded to.
++    */
++   class FailedExtensionExpansion(extApp: Tree, expectedType: Type, whyFailed: Message, val errors: List[Diagnostic.Error])
++   extends FailedExtension(extApp, expectedType, whyFailed)
++

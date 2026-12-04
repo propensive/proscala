@@ -1,22 +1,22 @@
-# proscala-store.sh — the patches, as an Orthant store. Sourced by proscala-lib.sh.
+# proscala-store.sh — the patches, as a Jiku store. Sourced by proscala-lib.sh.
 #
-# The store (see AGENTS.md, and Orthant's own readme and spec/store.md):
+# The store (see AGENTS.md, and Jiku's own readme and spec/store.md):
 #
-#   .orthant/config.tel       two axes:
+#   .jiku/config.tel       two axes:
 #       patch      a chain, `none` then every patch in the one order they are applied
 #                  in, each the child of the one before it; `zflags` first
 #       upstream   sourced: its values are scala/scala3 commits, and the content at a
 #                  commit is that commit's tree, read from this repository
-#   .orthant/data/<patch>/<commit>/_/<path>[.delta]
+#   .jiku/data/<patch>/<commit>/_/<path>[.delta]
 #                             what a patch does at a commit: hunks against the content
 #                             the patch before it has there (or a whole new file),
-#                             which Orthant carries onto every later commit
+#                             which Jiku carries onto every later commit
 #
 # So the content of a document at (patch, commit) is the upstream file with every
 # patch up to that one applied. Nothing is stored where a patch does at a commit just
 # what it did at the nearest earlier value.
 #
-# Orthant decides which value a commit is beneath by ancestry, which its own git
+# Jiku decides which value a commit is beneath by ancestry, which its own git
 # reader answers by walking the whole of upstream's history: too slowly to use. So
 # these helpers make a commit a value themselves (store_register), with git's answer,
 # and every command is run in a *view*: a scratch copy of the store in which the
@@ -25,18 +25,18 @@
 
 # shellcheck shell=bash
 
-ORTHANT="${ORTHANT:-orthant}"
-STORE="$PROSCALA_ROOT/.orthant"
+JIKU="${JIKU:-jiku}"
+STORE="$PROSCALA_ROOT/.jiku"
 STORE_PATCH_AXIS=patch
 STORE_UPSTREAM_AXIS=upstream
 
-need_orthant() {
-  command -v "$ORTHANT" >/dev/null 2>&1 \
-    || die "orthant is not installed (see https://github.com/propensive/orthant; or set ORTHANT)"
-  [ -f "$STORE/config.tel" ] || die "there is no Orthant store at $STORE"
+need_jiku() {
+  command -v "$JIKU" >/dev/null 2>&1 \
+    || die "jiku is not installed (see https://github.com/propensive/jiku; or set JIKU)"
+  [ -f "$STORE/config.tel" ] || die "there is no Jiku store at $STORE"
 }
 
-# --- reading the configuration (its written form: Orthant spec §7.5) ----------------
+# --- reading the configuration (its written form: Jiku spec §7.5) ----------------
 
 # store_axis <config> <axis> — "<name> <parent|-> <commit|->" for each value
 store_axis() {
@@ -69,13 +69,13 @@ store_value_name() { store_values "$1" | awk -v c="$2" '$3 == c { print $1 }'; }
 
 # store_documents <home> — every document the store has a record of
 store_documents() {
-  [ -d "$1/.orthant/data" ] || return 0
-  (cd "$1/.orthant/data" && find . -type f -path '*/_/*') | sed -E 's#^.*/_/##; s#\.delta$##' | sort -u
+  [ -d "$1/.jiku/data" ] || return 0
+  (cd "$1/.jiku/data" && find . -type f -path '*/_/*') | sed -E 's#^.*/_/##; s#\.delta$##' | sort -u
 }
 # store_patch_documents <home> <patch> — the documents a patch has a record of, anywhere
 store_patch_documents() {
-  [ -d "$1/.orthant/data/$2" ] || return 0
-  (cd "$1/.orthant/data/$2" && find . -type f -path '*/_/*') | sed -E 's#^.*/_/##; s#\.delta$##' | sort -u
+  [ -d "$1/.jiku/data/$2" ] || return 0
+  (cd "$1/.jiku/data/$2" && find . -type f -path '*/_/*') | sed -E 's#^.*/_/##; s#\.delta$##' | sort -u
 }
 
 # --- values ----------------------------------------------------------------------
@@ -85,7 +85,7 @@ store_patch_documents() {
 # value's children which descend from it; prints its name. Nothing is stored at it, so
 # no content changes.
 store_register() {
-  local home="$1" c="$2" cfg="$1/.orthant/config.tel" name vn vp vc parent="" pc="" best="" d rep=" "
+  local home="$1" c="$2" cfg="$1/.jiku/config.tel" name vn vp vc parent="" pc="" best="" d rep=" "
   name="$(store_value_name "$cfg" "$c")"
   if [ -n "$name" ]; then echo "$name"; return 0; fi
   while read -r vn vp vc; do
@@ -120,17 +120,17 @@ VIEW=""
 declare -gA VIEW_NAME=()
 store_view() {
   local c
-  need_orthant
+  need_jiku
   VIEW="$(mktemp -d "${TMPDIR:-/tmp}/proscala-view.XXXXXX")"
-  mkdir -p "$VIEW/.orthant"
-  if [ -d "$STORE/data" ]; then cp -R "$STORE/data" "$VIEW/.orthant/data"; fi
+  mkdir -p "$VIEW/.jiku"
+  if [ -d "$STORE/data" ]; then cp -R "$STORE/data" "$VIEW/.jiku/data"; fi
   # the view is not in the repository, so it is told where its source is
   awk -v root="$PROSCALA_ROOT" '
     /^tree /         { print "tree work"; next }
     /^    repository / { next }
     /^  source$/     { print; print "    repository " root; next }
-    { print }' "$STORE/config.tel" > "$VIEW/.orthant/config.tel"
-  grep -q '^    repository ' "$VIEW/.orthant/config.tel" || die "the store's upstream axis has no source"
+    { print }' "$STORE/config.tel" > "$VIEW/.jiku/config.tel"
+  grep -q '^    repository ' "$VIEW/.jiku/config.tel" || die "the store's upstream axis has no source"
   for c in "$@"; do store_view_add "$c"; done
 }
 store_view_add() { VIEW_NAME[$1]="$(store_register "$VIEW" "$1")"; }
@@ -139,10 +139,10 @@ store_drop() { if [ -n "$VIEW" ] && [ -d "$VIEW" ]; then rm -rf "$VIEW"; fi; VIE
 # store_prune — forget each value of the view's upstream axis at which nothing is
 # stored (a target which was only looked at), giving its children to its parent
 store_prune() {
-  local cfg="$VIEW/.orthant/config.tel" vn vp vc drop=" "
+  local cfg="$VIEW/.jiku/config.tel" vn vp vc drop=" "
   while read -r vn vp vc; do
     [ "$vp" != - ] || continue
-    if [ -z "$(find "$VIEW/.orthant/data" -type d -name "$vn" -print -quit 2>/dev/null)" ]; then drop+="$vn "; fi
+    if [ -z "$(find "$VIEW/.jiku/data" -type d -name "$vn" -print -quit 2>/dev/null)" ]; then drop+="$vn "; fi
   done < <(store_values "$cfg")
   [ "$drop" != " " ] || return 0
   store_values "$cfg" > "$cfg.values"
@@ -165,9 +165,9 @@ store_prune() {
     END          { emit() }
   ' "$cfg.values" "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
   rm -f "$cfg.values"
-  # Orthant's working tree may be checked out at a value just forgotten, which every
-  # later command would then make a value again, by Orthant's own (slow) ancestry
-  rm -rf "$VIEW/.orthant/work"
+  # Jiku's working tree may be checked out at a value just forgotten, which every
+  # later command would then make a value again, by Jiku's own (slow) ancestry
+  rm -rf "$VIEW/.jiku/work"
 }
 
 # store_save — write the view back over the store: what was checked in, in it
@@ -176,46 +176,46 @@ store_save() {
   store_prune
   tree="$(awk '$1 == "tree" { print $2; exit }' "$STORE/config.tel")"
   rm -rf "$STORE/data"
-  if [ -d "$VIEW/.orthant/data" ]; then cp -R "$VIEW/.orthant/data" "$STORE/data"; fi
+  if [ -d "$VIEW/.jiku/data" ]; then cp -R "$VIEW/.jiku/data" "$STORE/data"; fi
   awk -v tree="$tree" '
     /^tree /           { print "tree " tree; next }
     /^    repository / { print "    repository ."; next }
-    { print }' "$VIEW/.orthant/config.tel" > "$STORE/config.tel.tmp" && mv "$STORE/config.tel.tmp" "$STORE/config.tel"
+    { print }' "$VIEW/.jiku/config.tel" > "$STORE/config.tel.tmp" && mv "$STORE/config.tel.tmp" "$STORE/config.tel"
 }
 
 # The tools' own stderr: most calls of `o` have theirs redirected, and what is said
 # about a call which hangs or breaks must still be seen.
 exec {STORE_ERR}>&2
 
-# o <args> — orthant, in the view (and not reading what a loop around it reads). A
-# call is given PROSCALA_ORTHANT_TIMEOUT seconds (600; 0 for no limit; needs
+# o <args> — jiku, in the view (and not reading what a loop around it reads). A
+# call is given PROSCALA_JIKU_TIMEOUT seconds (600; 0 for no limit; needs
 # `timeout`): one takes seconds, and the daemon has been seen never to answer. A call
 # which overruns ends the tool, saying which it was and how the daemon stands.
-ORTHANT_TIMEOUT="${PROSCALA_ORTHANT_TIMEOUT:-600}"
+JIKU_TIMEOUT="${PROSCALA_JIKU_TIMEOUT:-600}"
 o() {
   local rc=0
-  if [ "$ORTHANT_TIMEOUT" = 0 ] || ! command -v timeout >/dev/null 2>&1; then
-    (cd "$VIEW" && "$ORTHANT" "$@" </dev/null)
+  if [ "$JIKU_TIMEOUT" = 0 ] || ! command -v timeout >/dev/null 2>&1; then
+    (cd "$VIEW" && "$JIKU" "$@" </dev/null)
     return
   fi
-  (cd "$VIEW" && timeout -k 10 "$ORTHANT_TIMEOUT" "$ORTHANT" "$@" </dev/null) || rc=$?
+  (cd "$VIEW" && timeout -k 10 "$JIKU_TIMEOUT" "$JIKU" "$@" </dev/null) || rc=$?
   if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
     store_diagnose
-    echo >&"$STORE_ERR" "$PROSCALA_PROG: 'orthant $*' did not finish in ${ORTHANT_TIMEOUT}s (PROSCALA_ORTHANT_TIMEOUT), in the view $VIEW; stopping the orthant Java process lets the next call start another"
+    echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' did not finish in ${JIKU_TIMEOUT}s (PROSCALA_JIKU_TIMEOUT), in the view $VIEW; stopping the jiku Java process lets the next call start another"
     exit 1
   fi
   return "$rc"
 }
 
-# store_diagnose — how Orthant's background process stands, on the tools' stderr: for
-# a call which did not finish, or failed for a reason of Orthant's own. Its errors can
+# store_diagnose — how Jiku's background process stands, on the tools' stderr: for
+# a call which did not finish, or failed for a reason of Jiku's own. Its errors can
 # mislead (any exception it does not know is reported as "not supported by the
 # filesystem"), so the log, the memory and the threads are shown with them. Never fails.
 store_diagnose() {
-  local state="${XDG_STATE_HOME:-$HOME/.local/state}/orthant" pid=""
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/jiku" pid=""
   {
-    echo ">> orthant: diagnostics"
-    echo "   version: $("$ORTHANT" --version </dev/null 2>&1 | head -1) (the tools are tested with $(cat "$PROSCALA_ROOT/etc/orthant-version" 2>/dev/null))"
+    echo ">> jiku: diagnostics"
+    echo "   version: $("$JIKU" --version </dev/null 2>&1 | head -1) (the tools are tested with $(cat "$PROSCALA_ROOT/etc/jiku-version" 2>/dev/null))"
     [ ! -f "$state/pid" ] || pid="$(tr -cd '0-9' < "$state/pid")"
     if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
       echo "   daemon: pid, resident memory (kB), running for, command"
@@ -234,12 +234,12 @@ store_diagnose() {
       echo "   heap:"; jcmd "$pid" GC.heap_info 2>&1 | head -n 30 | sed 's/^/     /'
       echo "   threads:"; jcmd "$pid" Thread.print 2>&1 | head -n 400 | cut -c1-300 | sed 's/^/     /'
     fi
-    echo ">> orthant: end of diagnostics"
+    echo ">> jiku: end of diagnostics"
   } >&"$STORE_ERR" 2>&1 || true
   return 0
 }
 
-# store_fail <message> — die, for a failure of Orthant's own, with the diagnostics
+# store_fail <message> — die, for a failure of Jiku's own, with the diagnostics
 store_fail() { store_diagnose; die "$@"; }
 
 # store_export <patch> <value> <dir> — the documents at a point, into an empty <dir>;
@@ -250,23 +250,23 @@ store_export() {
   if o export "$3" "$1" "$2" --strict >/dev/null 2>&1; then mkdir -p "$3"; return 0; fi
   rm -rf "$3"
   o export "$3" "$1" "$2" >/dev/null 2>"$VIEW/export.err" \
-    || store_fail "orthant cannot derive the patch $1 at $2: $(cat "$VIEW/export.err")"
+    || store_fail "jiku cannot derive the patch $1 at $2: $(cat "$VIEW/export.err")"
   mkdir -p "$3"
   return 1
 }
 
-# store_put <patch> <value> <dir> [<orthant checkin option>...] — make the content at a
+# store_put <patch> <value> <dir> [<jiku checkin option>...] — make the content at a
 # point, of every document the store knows or <dir> has, what <dir> has (a document
 # <dir> lacks is absent there; PUT_ABSENT may list, one to a line, files of upstream's
 # which are to be absent too). Checks in only what differs; PUT_COUNT is how many
-# documents did. Fails if Orthant refuses the check-in, with its reasons in
+# documents did. Fails if Jiku refuses the check-in, with its reasons in
 # $VIEW/put.out.
 PUT_COUNT=0
 store_put() {
   local p="$1" v="$2" src="$3"; shift 3
   local f c changed=() w="$VIEW/work"
   o checkout "$p" "$v" --direct --force >/dev/null 2>"$VIEW/put.err" \
-    || store_fail "orthant cannot check out $p at $v: $(cat "$VIEW/put.err")"
+    || store_fail "jiku cannot check out $p at $v: $(cat "$VIEW/put.err")"
   while IFS= read -r f; do
     if [ -f "$src/$f" ]; then
       if ! cmp -s "$src/$f" "$w/$f"; then mkdir -p "$(dirname "$w/$f")"; cp "$src/$f" "$w/$f"; changed+=("$f"); fi
@@ -277,7 +277,7 @@ store_put() {
   # A file of upstream's which no patch has touched is not a document yet, so the loop
   # above did not see it. To take one away it is first taken up, as upstream has it.
   if [ -n "${PUT_ABSENT:-}" ]; then
-    c="$(store_values "$VIEW/.orthant/config.tel" | awk -v n="$v" '$1 == n { print $3 }')"
+    c="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$v" '$1 == n { print $3 }')"
     store_documents "$VIEW" > "$VIEW/put.docs"
     while IFS= read -r f; do
       [ -n "$f" ] && [ ! -e "$src/$f" ] && [ ! -e "$w/$f" ] && g cat-file -e "$c:$f" 2>/dev/null || continue
@@ -296,24 +296,24 @@ store_put() {
 }
 # store_put_or_die <patch> <value> <dir> [<option>...]
 store_put_or_die() {
-  store_put "$@" || { cat >&2 "$VIEW/put.out"; die "orthant refused to check in $1 at $2"; }
+  store_put "$@" || { cat >&2 "$VIEW/put.out"; die "jiku refused to check in $1 at $2"; }
 }
 
 # store_confirm <patch> <value> — record that the patch's stale hunks at a point are
 # right as they are shown: they are stored there, against the lines upstream now has
 store_confirm() {
   o checkout "$1" "$2" --direct --force >/dev/null 2>"$VIEW/put.err" \
-    || store_fail "orthant cannot check out $1 at $2: $(cat "$VIEW/put.err")"
-  o confirm >"$VIEW/put.out" 2>&1 || { cat >&2 "$VIEW/put.out"; die "orthant could not confirm $1 at $2"; }
+    || store_fail "jiku cannot check out $1 at $2: $(cat "$VIEW/put.err")"
+  o confirm >"$VIEW/put.out" 2>&1 || { cat >&2 "$VIEW/put.out"; die "jiku could not confirm $1 at $2"; }
 }
 
 # store_add_patch <patch> <after> — a new patch in the view's chain, after another (or
 # after the root): what followed that one now follows the new one
 store_add_patch() {
-  local p="$1" after="$2" cfg="$VIEW/.orthant/config.tel" next
+  local p="$1" after="$2" cfg="$VIEW/.jiku/config.tel" next
   next="$(store_axis "$cfg" "$STORE_PATCH_AXIS" | awk -v a="$after" '$2 == a { print $1 }')"
   o axis value "$STORE_PATCH_AXIS" "$p" "$after" >"$VIEW/put.out" 2>&1 \
-    || { cat >&2 "$VIEW/put.out"; die "orthant would not add the patch $p"; }
+    || { cat >&2 "$VIEW/put.out"; die "jiku would not add the patch $p"; }
   [ -n "$next" ] || return 0
   awk -v ax="$STORE_PATCH_AXIS" -v nxt="$next" -v p="$p" '
     /^axis$/       { axis = ""; fresh = 1; print; next }
@@ -325,7 +325,7 @@ store_add_patch() {
 
 # store_remove_patch <patch> — take a patch out of the view's chain, with all it holds
 store_remove_patch() {
-  local p="$1" cfg="$VIEW/.orthant/config.tel" parent
+  local p="$1" cfg="$VIEW/.jiku/config.tel" parent
   parent="$(store_axis "$cfg" "$STORE_PATCH_AXIS" | awk -v p="$p" '$1 == p { print $2 }')"
   [ -n "$parent" ] && [ "$parent" != - ] || die "'$p' is not a patch of the store"
   awk -v ax="$STORE_PATCH_AXIS" -v p="$p" -v parent="$parent" '
@@ -338,7 +338,7 @@ store_remove_patch() {
                      next }
     { print }
     END            { emit() }' "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
-  rm -rf "$VIEW/.orthant/data/$p"
+  rm -rf "$VIEW/.jiku/data/$p"
 }
 
 # store_lineage <config> <value> — the value and those above it, to the root
@@ -349,8 +349,8 @@ store_lineage() {
 # any of those values: if not, the patch does nothing there
 store_has() {
   local n
-  [ -d "$VIEW/.orthant/data/$1" ] || return 1
-  while IFS= read -r n; do [ ! -d "$VIEW/.orthant/data/$1/$n" ] || return 0; done < "$2"
+  [ -d "$VIEW/.jiku/data/$1" ] || return 1
+  while IFS= read -r n; do [ ! -d "$VIEW/.jiku/data/$1/$n" ] || return 0; done < "$2"
   return 1
 }
 
@@ -383,14 +383,14 @@ store_derive() {
   while IFS=$'\t' read -r n f; do mode[$f]="$n"; done < <(g ls-tree -r "$t" \
     | awk -F'\t' 'NR == FNR { doc[$0] = 1; next } ($2 in doc) { split($1, a, " "); print a[1] "\t" $2 }' "$docs" -)
   prev="$(g rev-parse "$t^{tree}")"
-  # every patch at once: Orthant derives the chain in one call, writing for each patch
+  # every patch at once: Jiku derives the chain in one call, writing for each patch
   # only the documents it changes, and saying which patches want attention
   store_along "$v"
   # The index takes each patch's changes in turn. Those of a patch which is passed
-  # over (and the documents as they are before any patch, which Orthant writes with
+  # over (and the documents as they are before any patch, which Jiku writes with
   # their last lines ended) wait for the next patch which is not.
-  before="$(store_root_patch "$VIEW/.orthant/config.tel")"; pending=("$before")
-  store_lineage "$VIEW/.orthant/config.tel" "$v" > "$VIEW/lineage"
+  before="$(store_root_patch "$VIEW/.jiku/config.tel")"; pending=("$before")
+  store_lineage "$VIEW/.jiku/config.tel" "$v" > "$VIEW/lineage"
   : > "$plan"
   while IFS= read -r p; do
     r="$(in_range "$p" "$t")"
@@ -412,7 +412,7 @@ store_derive() {
         # the patch is made to leave everything as the patch before it has it
         rm -rf "$VIEW/before"
         o export "$VIEW/before" "$before" "$v" >/dev/null 2>"$VIEW/export.err" \
-          || store_fail "orthant cannot derive the patch $before at $v: $(cat "$VIEW/export.err")"
+          || store_fail "jiku cannot derive the patch $before at $v: $(cat "$VIEW/export.err")"
         mkdir -p "$VIEW/before"
         store_put_or_die "$p" "$v" "$VIEW/before"
         rm -rf "$VIEW/before"
@@ -430,7 +430,7 @@ store_derive() {
     printf '%s\t%s\t%s\n' "$p" "$st" "$detail" >> "$plan"
     prev="$tree"
     before="$p"; pending=()
-  done < <(store_patches "$VIEW/.orthant/config.tel")
+  done < <(store_patches "$VIEW/.jiku/config.tel")
   STORE_TREE="$prev"
   return 0
 }
@@ -440,11 +440,11 @@ store_derive() {
 # after the one before it (under the root's, every document, as it is before any
 # patch); in $VIEW/along.removed, "<patch>\t<document>" for each document a patch
 # takes away; and in $VIEW/along.wanting, each patch at which some document wants
-# attention. A patch which changes nothing has no directory. Needs Orthant 0.10.0.
+# attention. A patch which changes nothing has no directory. Needs Jiku 0.10.0.
 store_along() {
   rm -rf "$VIEW/along"
   o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" --changes >"$VIEW/along.out" 2>"$VIEW/export.err" \
-    || store_fail "orthant cannot derive the patches at $1: $(cat "$VIEW/export.err")"
+    || store_fail "jiku cannot derive the patches at $1: $(cat "$VIEW/export.err")"
   sed -n -E 's/^  removed  ([^ ]+)  (.*)$/\1\t\2/p' "$VIEW/along.out" > "$VIEW/along.removed"
   sed -n -E 's/^Exported [0-9]+ documents? at ([^ ]+) to .*; [0-9]+ documents? wants? attention there$/\1/p' \
     "$VIEW/along.out" > "$VIEW/along.wanting"

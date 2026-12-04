@@ -1,0 +1,94 @@
+jiku 2 patch
+
+@ 0 1 0 168a877d6c2a8b5408bedf7c13748164
++     def apply(output: AbstractFile, deterministic: Boolean = false): TastyWriter =
+
+@ 0 1 0 18ab7a1fb53aad5e0a4c667d24d7c6f1
++       new SingleTastyWriter(FileWriter(output, Seq.empty, deterministic = deterministic))
+
+@ 0 1 0 028154282482a11209bdf8465a4680ca
++     def apply(output: AbstractFile, jarManifestMainClass: Option[String], jarCompressionLevel: Int, dumpClassesPath: Option[AbstractFile], deterministic: Boolean = false): ClassfileWriter = {
+
+@ 0 1 0 0266fb5eb4c8b1e60284521b05acefbd
++       val basicClassWriter = new SingleClassWriter(FileWriter(output, manifest, jarCompressionLevel, deterministic))
+
+@ 0 1 0 02a87d069e1e2c82046e9a06a7c5b4df
++         case Some(out) => new DebugClassWriter(basicClassWriter, FileWriter(out, Seq.empty, jarCompressionLevel, deterministic))
+
+@ 0 1 0 192c73df6d2f9d3b160534a920d32076
++     /** @param deterministic  write a jar which depends on its entries alone: in the order of
++      *                         their names, whatever order they are written in, and all at one time
++      */
++     def apply(file: AbstractFile, jarManifest: Seq[(Attributes.Name, String)], jarCompressionLevel: Int = Deflater.DEFAULT_COMPRESSION, deterministic: Boolean = false): FileWriter = file match
+
+@ 0 1 0 04f7b09b0347def90fdf12860079d2d8
++         new JarEntryWriter(jarFile, jarManifest, jarCompressionLevel, deterministic)
+
+@ 0 1 0 11e3abf5646b4bea0c918d8a18c50c8c
++   /** The time every entry of a deterministic jar is given: that of `SOURCE_DATE_EPOCH`
++    *  (https://reproducible-builds.org/specs/source-date-epoch) if it is set, and the
++    *  start of 2010 otherwise. A zip holds local times, so it is given as one, in UTC,
++    *  and the jar does not depend on the time zone it is written in.
++    */
++   private def deterministicEntryTime: java.time.LocalDateTime =
++     val epoch =
++       try Option(System.getenv("SOURCE_DATE_EPOCH")).map(_.trim.toLong)
++       catch case _: NumberFormatException => None
++     epoch match
++       case Some(seconds) => java.time.LocalDateTime.ofEpochSecond(seconds, 0, java.time.ZoneOffset.UTC)
++       case None => java.time.LocalDateTime.of(2010, 1, 1, 0, 0, 0)
++
++   private final class JarEntryWriter(file: AbstractFile, extraManifest: Seq[(Attributes.Name, String)], compressionLevel: Int, deterministic: Boolean) extends FileWriter {
+
+@ 2 0 0 0d4c43836fc62566028f78e26de61315
++     /** The manifest of a deterministic jar, set when `jarWriter` is made */
++     private var manifestBytes: Array[Byte] | Null = null
++
+
+@ 0 1 0 033fc85392901d631112b246b8fd51d1
++       val out = new BufferedOutputStream(new FileOutputStream(file.file), 64000)
++       // Given a manifest, a JarOutputStream writes it at once, at the current time:
++       // a deterministic jar gets it as an entry like any other, when it is closed.
++       val jar = if deterministic then new JarOutputStream(out) else new JarOutputStream(out, manifest)
++       if deterministic then
++         val bytes = new java.io.ByteArrayOutputStream
++         manifest.write(bytes)
++         manifestBytes = bytes.toByteArray
+
+@ 3 0 0 0faee03fe343c2200e28c84edf7998d5
++     /** The entries of a deterministic jar, in the order of their names, kept until it is closed */
++     private val pending = new java.util.TreeMap[String, Array[Byte]]
++
+
+@ 1 0 0 14d4a23f2b9358fb04598400da741d9c
++       if deterministic then
++         if pending.put(relativePath, bytes) != null then
++           throw new java.util.zip.ZipException(s"duplicate entry: $relativePath")
++       else writeEntry(relativePath, bytes, null)
++       // important detail here, even on Windows, Zinc expects the separator within the jar
++       // to be the system default, (even if in the actual jar file the entry always uses '/').
++       // see https://github.com/sbt/zinc/blob/dcddc1f9cfe542d738582c43f4840e17c053ce81/internal/compiler-bridge/src/main/scala/xsbt/JarUtils.scala#L47
++       val pathInJar =
++         if java.io.File.separatorChar == '/' then relativePath
++         else relativePath.replace('/', java.io.File.separatorChar)
++       PlainFile.toPlainFile(Paths.get(s"${file.path}!$pathInJar"))
++     }
++
++     private def writeEntry(relativePath: String, bytes: Array[Byte], time: java.time.LocalDateTime | Null): Unit = {
+
+@ 1 0 0 1811ce1f2d5a164305089d86041fc06a
++       if time != null then entry.setTimeLocal(time)
+
+@ 0 7 0 033b1d4cef9439391e3002209a2e0b1a
+
+@ 0 1 0 181445f07770540118c7535ca78cb175
++     override def close(): Unit = this.synchronized {
++       try
++         if deterministic then
++           val time = deterministicEntryTime
++           val manifest = manifestBytes
++           if manifest != null then writeEntry(java.util.jar.JarFile.MANIFEST_NAME, manifest, time)
++           pending.forEach((relativePath, bytes) => writeEntry(relativePath, bytes, time))
++           pending.clear()
++       finally jarWriter.close()
++     }

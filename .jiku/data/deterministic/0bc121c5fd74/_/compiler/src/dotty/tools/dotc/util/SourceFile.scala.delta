@@ -1,0 +1,22 @@
+jiku 2 patch
+
+@ 2 0 0 103fc70360c992950d93e6b13236f39f
++   private var myRootRelative: Boolean = false
++
++   /** Was this source's path read from TASTy, and not absolute? */
++   def isRootRelative: Boolean = myRootRelative
++
++   /** Record that this source's path was read from TASTy, so that, if it is not
++    *  absolute, it is relative to a source root already, and not to the working
++    *  directory.
++    */
++   def markRootRelative(): this.type =
++     if (file ne null) && !file.isVirtual then
++       val jpath = file.jpath
++       if jpath != null && !jpath.isAbsolute then myRootRelative = true
++     this
++
+
+@ 1 0 0 1cc9705748fa51e604b3942145dc6f18
++     else if source.isRootRelative then
++       file.path.replace(java.io.File.separatorChar, '/')

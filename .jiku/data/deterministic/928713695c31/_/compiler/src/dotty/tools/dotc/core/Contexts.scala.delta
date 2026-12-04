@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 2 0 0 0f1ed981c561063a1af685fce6438518
++     /** SourceFile with a path read from TASTy, memoized. Under -Zdeterministic a
++      *  path which is not absolute is taken as it is when it is pickled again,
++      *  rather than resolved against the working directory.
++      */
++     def getSourceFromTasty(path: String): SourceFile =
++       val source = getSource(path)
++       if config.Proscala.enabled(config.Proscala.Deterministic)(using this) then source.markRootRelative()
++       else source
++

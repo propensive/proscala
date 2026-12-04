@@ -1,5 +1,0 @@
-orthant 2 patch
-
-@ 0 1 0 0a818582d3574a831bb49f6bcd07b785
-+     FileWriters.ClassfileWriter(initctx.settings.outputDir.value, initctx.settings.XmainClass.valueSetByUser, initctx.settings.XjarCompressionLevel.value, initctx.settings.Xdumpclasses.value,
-+       deterministic = dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.Deterministic)(using initctx))

@@ -6,8 +6,8 @@ compiler, standard library and language spec. It maintains a small set of
 patches on top of upstream `scala/scala3`.
 
 This repository does not store the Scala compiler's source. It holds Proscala's
-**patches**, in an [Orthant](https://github.com/propensive/orthant) store under
-`.orthant/` (with each patch's message and bounds under [`patches/`](patches)), together
+**patches**, in a [Jiku](https://github.com/propensive/jiku) store under
+`.jiku/` (with each patch's message and bounds under [`patches/`](patches)), together
 with the documentation (this README, the licence and attribution notices, the
 policies and process documentation, and the per-feature documentation under
 [`doc/`](doc/README.md)) **and the build** (the `Makefile`, per-stream config,
@@ -48,10 +48,10 @@ release lines:
 The Patches
 -----------
 
-- **`.orthant/`** holds the patches, as an
-  [Orthant](https://github.com/propensive/orthant) store: every patch, in the
+- **`.jiku/`** holds the patches, as a
+  [Jiku](https://github.com/propensive/jiku) store: every patch, in the
   order they are applied, and what each does at each upstream commit where that
-  differs — the same change, adapted to different upstream code — which Orthant
+  differs — the same change, adapted to different upstream code — which Jiku
   carries onto every later commit. The first patch, `zflags`, is the **stream
   base**: it adds the `-Z` setting through which the fork's opt-in behaviours are
   enabled by name ([`doc/zflags/`](doc/zflags/zflags.md)).
@@ -80,8 +80,8 @@ Building
 Proscala builds with a plain `Makefile` — a simplified, non-bootstrapped build
 that compiles every module with a downloaded reference compiler. You need GNU
 `make`, a JDK (17 or newer), and `curl`, `javac` and `jar` on your `PATH`; and,
-to generate a source tree, [`orthant`](https://github.com/propensive/orthant)
-(the version in `etc/orthant-version`).
+to generate a source tree, [`jiku`](https://github.com/propensive/jiku)
+(the version in `etc/jiku-version`).
 
 Generate a source tree, then build it:
 
