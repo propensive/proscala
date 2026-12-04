@@ -342,12 +342,29 @@ developed_version() {
   printf '%s\n' "$v"
 }
 
+# snapshot_pin <branch> — what etc/snapshot-pins says of an upstream branch: the
+# commit a release builds it at instead of its head, `-` if it is not built at
+# all, or nothing if the file does not mention it. Each line of the file is
+# `<branch> <full commit | ->   # reason`.
+snapshot_pin() {
+  local file="$PROSCALA_ROOT/etc/snapshot-pins" pin
+  [ -f "$file" ] || return 0
+  pin="$(awk -v b="$1" '{ sub(/#.*/, "") } $1 == b { print $2 }' "$file")"
+  [ -n "$pin" ] || return 0
+  [[ "$pin" != *$'\n'* ]] || die "etc/snapshot-pins names $1 more than once"
+  [[ "$pin" == - || "$pin" =~ ^[0-9a-f]{40}$ ]] \
+    || die "etc/snapshot-pins: $1 must be pinned to a full commit, or to - (got '$pin')"
+  printf '%s\n' "$pin"
+}
+
 # release_targets — "<spec> <commit> <scala version>" for every target a release is
 # built for: each final release tag 3.<y>.<z>, y >= 9; then the head of each of
 # main, lts-3.<y> and release-3.<y>.<z> (y >= 9) whose developed version has no
-# release tag yet, as <developed version>-<hash>
+# release tag yet, as <developed version>-<hash>. A branch which etc/snapshot-pins
+# pins is built at that commit, which must be on the branch, and not at its head;
+# one pinned to `-` is left out.
 release_targets() {
-  local refs tag sha b dev
+  local refs tag sha b dev pin head
   local -A released=() seen=()
   refs="$(git ls-remote --tags --heads --refs "$PROSCALA_SCALA3_URL" 2>/dev/null)" \
     || die "cannot list scala/scala3's tags and branches"
@@ -359,7 +376,15 @@ release_targets() {
   done < <(awk '$2 ~ /^refs\/tags\// { sub(/^refs\/tags\//, "", $2); print $2 }' <<<"$refs" \
              | { grep -E '^3\.(9|[1-9][0-9])\.[0-9]+$' || true; } | sort -V)
   while read -r b; do
+    pin="$(snapshot_pin "$b")" || exit 1
+    [ "$pin" != - ] || continue
     sha="$(resolve_target "$b")"
+    if [ -n "$pin" ]; then
+      head="$sha"
+      sha="$(resolve_target "$pin")"
+      g merge-base --is-ancestor "$sha" "$head" \
+        || die "etc/snapshot-pins pins $b to $pin, which is not on that branch"
+    fi
     [ -z "${seen[$sha]:-}" ] || continue
     dev="$(developed_version "$sha")"
     [ -z "${released[$dev]:-}" ] || continue
