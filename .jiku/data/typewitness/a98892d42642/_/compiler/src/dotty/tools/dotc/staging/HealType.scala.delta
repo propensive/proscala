@@ -1,40 +1,10 @@
 jiku 2 patch
 
-@ 0 1 0 1c465c57e61431440e2cfb2527069e2a
-+ import ast.tpd
-+ import typer.Implicits.{ContextualImplicits, SearchFailureType, SearchSuccess}
-
-@ 0 10 0 1396bb4cb440044d1a4c731de1c6ca71
-+       case failure =>
-+         // There is no stable reference to a witness. Bind, before the quote, the witness
-+         // which was found — a given with parameters, say — or else the witness which a
-+         // given in scope converts to.
-+         val found = if failure.isInstanceOf[SearchFailureType] then None else witnessRef(tag)
-+         found.orElse(viewedWitness(reqType).flatMap(witnessRef)) match
+@ 0 2 0 039d419c21d685af16e35335cbc79a9d
++         // The witness is not a stable reference — a given with parameters, say — so
++         // bind its value to one, before the quote.
++         witnessRef(tag) match
 +           case Some(ref) => getTagRef(ref)
 +           case None =>
-+             if failure.isInstanceOf[SearchFailureType] then
-+               report.error(
-+                 ctx.typer.missingArgMsg(tag, reqType, "")
-+                   .prepend(i"Reference to $tp within quotes requires a given $reqType in scope.\n")
-+                   .append("\n"),
-+                   pos)
-+             else report.error(QuotedTypeMissing(tp), pos)
++             report.error(QuotedTypeMissing(tp), pos)
 +             tp
-
-@ 2 0 0 12a8f015fd7eabc109dc2629384da35f
-+   /** The innermost given in the lexical scope which an implicit conversion makes a `reqType`,
-+    *  converted. A library which represents a type by something other than a `quoted.Type` says,
-+    *  by that conversion, that a given of its own type is as good a witness.
-+    */
-+   private def viewedWitness(reqType: Type): Option[tpd.Tree] =
-+     def refs(implicits: ContextualImplicits | Null): Iterator[TermRef] =
-+       if implicits == null then Iterator.empty
-+       else implicits.refs.iterator.map(_.underlyingRef) ++ refs(implicits.outerImplicits)
-+
-+     val viewCtx = ctx.addMode(core.Mode.ImplicitsEnabled)
-+     refs(ctx.implicits)
-+       .filter(ref => ref.symbol.exists && ref.symbol.isTerm && !ref.symbol.is(Method))
-+       .map(ref => ctx.typer.inferView(tpd.ref(ref).withSpan(pos.span), reqType)(using viewCtx))
-+       .collectFirst { case success: SearchSuccess => success.tree }
-+

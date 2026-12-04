@@ -92,34 +92,6 @@ case Apply(Select(_: Quote, nme.apply), _ :: Nil) if level == 0 && !hasWitnesses
 A witness of the same type is bound once, however often the quote mentions the
 type.
 
-### A given which converts to a witness
-
-That still asks the library for a given `Type[T]` which the search can find, and
-a search for a `Type[T]` looks only in the lexical scope and in the implicit
-scope of `Type` and of `T`: never in the companion of the library's own type.
-The given would have to be imported into every file of macros.
-
-So where no witness is found, the patch looks at the givens already in the
-lexical scope, innermost first, for one which an implicit conversion makes a
-`Type[T]`:
-
-```scala
-private def viewedWitness(reqType: Type): Option[tpd.Tree] =
-  ...
-  refs(ctx.implicits)
-    .filter(ref => ref.symbol.exists && ref.symbol.isTerm && !ref.symbol.is(Method))
-    .map(ref => ctx.typer.inferView(tpd.ref(ref).withSpan(pos.span), reqType)(using viewCtx))
-    .collectFirst { case success: SearchSuccess => success.tree }
-```
-
-A conversion *is* found through the companion of the type it converts from. So
-a library says, by declaring `Conversion[Kind[T], Type[T]]` beside `Kind`, that
-a given `Kind[T]` is as good a witness as a `Type[T]`, and nothing is imported;
-[repro/viewed.scala](repro/viewed.scala) is that case. The converted value is
-bound to a `val` as any other witness which is not a stable reference is. This
-happens only where upstream reports an error, so it costs a compilation which
-succeeds today nothing.
-
 Two witnesses are not bound, and remain the error they were. One is
 `Type.of[T]`, which the compiler synthesizes where it finds no given at all:
 that is the reference to `T` over again. The other is a witness which refers
