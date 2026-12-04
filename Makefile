@@ -309,7 +309,16 @@ $(INTERFACES_JAR): $(DEPS_STAMP) $(shell find interfaces/src -name '*.java')
 	$(call jar_module,interfaces,$@,org.scala.lang.scala3.interfaces)
 
 # ---- 2. scala-library (Scala 3 stdlib: scalac + javac) -----------------------
-LIBRARY_SRC := $(shell find library/src \( -name '*.scala' -o -name '*.java' \) -type f)
+# Since upstream #27696 the sources of Function3..22 are outside library/src, in
+# two versions: library/src-bootstrapped, which is capture checked and which the
+# reference compiler cannot compile (3.10.2-RC2 does not finish), and
+# library/src-non-bootstrapped. The JVM library is compiled by the reference
+# compiler, so it takes the latter; the Scala.js and Scala Native libraries are
+# compiled by this tree's compiler, and take the former (LIBRARY_BOOT). Both are
+# empty on a tree from before the split.
+LIBRARY_BOOT := $(wildcard library/src-bootstrapped)
+LIBRARY_DIRS := library/src $(wildcard library/src-non-bootstrapped)
+LIBRARY_SRC := $(shell find $(LIBRARY_DIRS) \( -name '*.scala' -o -name '*.java' \) -type f)
 # Whatever the tree's library/resources holds goes into the jar, as in upstream's
 # build: rootdoc.txt until upstream #26924, rootdoc.md since.
 LIBRARY_RES := $(wildcard library/resources/*)
@@ -318,10 +327,10 @@ $(SCALA_LIB_JAR): $(COMMON_ARGS) $(DEPS_STAMP) $(LIBRARY_SRC) $(LIBRARY_RES)
 	@rm -rf $(CLASSES)/scala-library && mkdir -p $(CLASSES)/scala-library $(LIB)
 	@cp $(COMMON_ARGS) $(CLASSES)/scala-library.args
 	@printf '%s\n' -sourcepath library/src -d $(CLASSES)/scala-library >> $(CLASSES)/scala-library.args
-	@find library/src \( -name '*.scala' -o -name '*.java' \) -type f | LC_ALL=C sort >> $(CLASSES)/scala-library.args
+	@find $(LIBRARY_DIRS) \( -name '*.scala' -o -name '*.java' \) -type f | LC_ALL=C sort >> $(CLASSES)/scala-library.args
 	$(REFC) @$(CLASSES)/scala-library.args
 	javac $(JAVAC_FLAGS) -cp $(CLASSES)/scala-library -d $(CLASSES)/scala-library \
-	  $(shell find library/src -name '*.java')
+	  $(shell find $(LIBRARY_DIRS) -name '*.java')
 	cp $(LIBRARY_RES) $(CLASSES)/scala-library/
 	@printf '%s\n' \
 	  'version.number=$(VERSION)' \
@@ -529,6 +538,7 @@ $(SJS_SCALALIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(SJS_LIBRARY_JAR) $(SJS_JAVAL
 	  -sourcepath 'library/src' -d $(CLASSES)/sjs-scalalib >> $(CLASSES)/sjs-scalalib.args
 	@grep -vE 'BoxesRunTime.scala|ScalaNumber.scala' $(GEN)/sjs-js-rel.txt | sed 's|^|library-js/src/|' >> $(CLASSES)/sjs-scalalib.args
 	@comm -23 $(GEN)/sjs-lib-rel.txt $(GEN)/sjs-js-rel.txt | grep -vE 'BoxesRunTime|ScalaNumber' | sed 's|^|library/src/|' >> $(CLASSES)/sjs-scalalib.args
+	@$(if $(LIBRARY_BOOT),(cd $(LIBRARY_BOOT) && find . -name '*.scala' -type f | sed 's|^\./||') | LC_ALL=C sort | comm -23 - $(GEN)/sjs-js-rel.txt | sed 's|^|$(LIBRARY_BOOT)/|' >> $(CLASSES)/sjs-scalalib.args)
 	$(STAGEC) @$(CLASSES)/sjs-scalalib.args
 	@cp $(COMMON_ARGS) $(CLASSES)/sjs-scalalib-aux.args
 	@printf '%s\n' -scalajs '"-Wconf:any:s"' -classpath '$(call cpjoin,$(CLASSES)/sjs-scalalib $(SJS_CP))' \
@@ -673,6 +683,7 @@ $(SN_STDLIB_JAR): $(STAGE_JARS) $(NSCPLUGIN_JAR) $(SN_RUNTIME_JARS) $(SN_SCALALI
 	@echo ">> scalalib-native (Scala Native stdlib)"
 	@rm -rf $(CLASSES)/native-stdlib && mkdir -p $(CLASSES)/native-stdlib $(GEN) $(LIB)
 	@bin/proscala-native stdlib-src $(SN_SRC) $(VERSION) library/src $(SN_STDLIB_SRC)
+	@$(if $(LIBRARY_BOOT),cp -R $(LIBRARY_BOOT)/. $(SN_STDLIB_SRC)/)
 	@printf '%s\n' -encoding UTF8 -language:implicitConversions -Yexplicit-nulls '"-Wconf:any:s"' \
 	  -Xplugin:$(NSCPLUGIN_JAR) '-P:scalanative:positionRelativizationPaths:$(SN_STDLIB_SRC)' \
 	  -classpath '$(call cpjoin,$(SN_RUNTIME_JARS))' -sourcepath $(SN_STDLIB_SRC) -d $(CLASSES)/native-stdlib \

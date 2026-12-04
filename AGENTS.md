@@ -246,7 +246,7 @@ unaltered; the rest are put right in a tree and exported.
 The bounds give the streams different patch sets:
 
     stream 3.9    65 patches   carries blocktypeapply, castbox, depset, parenarrow, splicealias, samstateful, staleread, virtualdir
-    stream 3.10   84 patches   adds adaptpath, anonascribe, anonspec, anykindcap, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those eight, and nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
+    stream 3.10   82 patches   adds adaptpath, anonascribe, anykindcap, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those eight, and lazycycle, nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, anonspec only between upstream #26156 and #27648, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
 
 (The counts exclude `zflags`.)
 
@@ -381,6 +381,16 @@ directory name:
   lsp4j, …), needed to run the compiler locally but not published
 - `release/<name>/bin/`  — `scalac` / `scala` launchers whose classpath spans
   both `lib/` and `deps/`, so the local distribution runs as-is
+
+One difference from upstream's published library follows from compiling the
+standard library with the reference compiler. Since upstream #27696 the sources
+of `Function3`..`Function22` come in two versions: `library/src-bootstrapped`,
+capture checked, which upstream's published library is built from and which
+the reference compiler cannot compile (3.10.2-RC2 does not finish), and
+`library/src-non-bootstrapped`. The JVM `scala-library` takes the latter, so
+its `curried` and `tupled` on those classes lack the capture-checked
+signatures; the Scala.js and Scala Native libraries, compiled by the tree's own
+compiler, take the former.
 
 Intermediate classes go under `.build/<name>/`; downloaded Maven jars are shared
 under `.build/jars`. Useful targets: `make deps` (fetch dependencies only),
@@ -784,8 +794,8 @@ standard library, `scalalib`, which is that version's library compiled to NIR.
 Scala Native publishes both for released Scala versions only, so a snapshot of
 a branch has neither, and a plugin for a nearby version does not do (the one for
 3.10.0 fails on a later compiler with a `NoSuchMethodError`). So **the build
-makes both itself, for every tree**, from Scala Native's unchanged sources at
-`SN_VERSION` (in the `Makefile`), which it downloads from GitHub at that tag.
+makes both itself, for every tree**, from Scala Native's sources at
+`SN_VERSION`, unchanged but for the one line noted below, (in the `Makefile`), which it downloads from GitHub at that tag.
 There is still no fork of Scala Native. Step 12d of the Makefile, with
 `bin/proscala-native` for what is not a compiler invocation:
 
@@ -795,6 +805,11 @@ There is still no fork of Scala Native. Step 12d of the Makefile, with
   keeps a copy of it per range of Scala versions (`scala-between_3.10.1_3.10.1`,
   `scala-since_3.10.2`, …): the build takes the one whose range holds the tree's
   version, or the nearest before it for a version Scala Native has not met.
+  One line of one source is changed, for a tree from 3.11.0 on: upstream #27692
+  made the compiler's tree operations extension methods, which an import in
+  `PostInlineNativeInterop.scala` then hides, and no Scala Native release
+  follows that yet (`plugin_src` in `bin/proscala-native`, which says what it
+  did). It goes with the first `SN_VERSION` that compiles without it.
 - **the standard library** — the tree's `library/src`, with Scala Native's
   patches for the version (`scalalib/overrides-3.10.1`, `-3.10`, `-3`: the most
   specific directory with a patch for a source wins) applied by `git apply`,

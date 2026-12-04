@@ -183,7 +183,7 @@ else
 endif
 
 PUB_TABLE := \
-  scala-library|scala-library.jar|library/src|$(if $(P_PROSCALA_LIB),$(P_PROSCALA_LIB),-) \
+  scala-library|scala-library.jar|library/src,library/src-non-bootstrapped|$(if $(P_PROSCALA_LIB),$(P_PROSCALA_LIB),-) \
   scala3-library_3|scala3-library.jar|-|$(P_SCALALIB) \
   scala3-interfaces|scala3-interfaces.jar|interfaces/src|- \
   tasty-core_3|tasty-core.jar|tasty/src|$(P_SCALALIB) \
@@ -194,7 +194,7 @@ PUB_TABLE := \
   scala3-repl_3|scala3-repl.jar|repl/src|$(call join_deps,$(P_COMPILER) $(DIRECTIVES_DEP) $(D_JLINE) $(D_COURSIER) $(REPL_EXTRA_COORDS)) \
   scala3-sbt-bridge|scala3-sbt-bridge.jar|sbt-bridge/src|$(call join_deps,$(P_COMPILER) $(P_REPL)) \
   scala3-presentation-compiler_3|scala3-presentation-compiler.jar|presentation-compiler/src|$(call join_deps,$(P_COMPILER) $(DIRECTIVES_DEP) $(D_LZ4) $(D_COURSIER) $(D_MTAGS) $(D_GUAVA) $(D_LSP4J)) \
-  scalajs-scalalib_2.13|scalajs-scalalib_2.13.jar|library-js/src,library/src|$(D_SJSJAVA) \
+  scalajs-scalalib_2.13|scalajs-scalalib_2.13.jar|library-js/src,library/src,library/src-bootstrapped|$(D_SJSJAVA) \
   $(PUB_SJSLIB) \
   scala3-library_sjs1_3|scala3-library_sjs1.jar|-|$(call join_deps,$(P_SCALALIB) $(SJS_LIB_DEP) $(P_SJSSCALA) $(P_PROSCALA_SJS_LIB)) \
   $(PUB_TASTY_CROSS) \

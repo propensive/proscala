@@ -1,0 +1,33 @@
+jiku 2 patch
+
+@ 1 0 0 0c148e1a512020ec1d1aca3bf5493205
+
+@ 0 7 0 1b642e367d12acc71e2f9ef2d900da9e
++   private val cacheJS: js.Dictionary[V] | Null = {
++     linkTimeIf(!isWebAssembly) {
++       js.Dictionary.empty[V]
++     } {
++       null
++     }
++   }
+
+@ 6 0 0 081d70080d4565a414de793a52e7ed03
++   private val cacheWasm: java.util.HashMap[String, V] | Null = {
++     linkTimeIf(isWebAssembly) {
++       new java.util.HashMap[String, V]()
++     } {
++       null
++     }
++   }
++
+
+@ 0 8 0 185f2348d50ca10b0b6f9d0137eff41b
+
+@ 0 7 0 1901cbd8bbae3397149098c0e37cf25b
++   def apply(name: String): V = {
++     linkTimeIf(isWebAssembly) {
++       cacheWasm.nn.computeIfAbsent(name, valueFromKey(_))
++     } {
++       cacheJS.nn.getOrElseUpdate(name, valueFromKey(name))
++     }
++   }

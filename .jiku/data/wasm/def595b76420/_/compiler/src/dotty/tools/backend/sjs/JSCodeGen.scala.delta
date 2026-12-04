@@ -1,0 +1,77 @@
+jiku 2 patch
+
+@ 0 2 0 16fd13a5ff49c313012b9d336b748555
++     val jsNativeMembersBuilder = List.newBuilder[js.JSNativeMemberDef]
+
+@ 0 1 0 0c205540d2174e4814c6a993434d5f6e
++             jsNativeMembersBuilder += genJSNativeMemberDef(vd)
+
+@ 0 21 0 1f1f18679b0a86870fd88631f3aedbfa
++               jsNativeMembersBuilder += genJSNativeMemberDef(dd)
++           else if sym.hasAnnotation(jsdefn.WitImportAnnot) then
++             // WIT import - generate WitNativeMemberDef
++             for {
++               annot <- sym.getAnnotation(jsdefn.WitImportAnnot)
++               moduleName <- annot.argumentConstantString(0)
++               functionName <- annot.argumentConstantString(1)
++             } {
++               // These `witCodeGen` entry points materialize the implicit
++               // `LocalNameGenerator` (`localNames`), which is only bound while a
++               // method body is generated; here we are at class scope, so
++               // establish a fresh local-name scope.
++               withNewLocalNameScope {
++                 val flags = js.MemberFlags.empty.withNamespace(js.MemberNamespace.PublicStatic)
++                 val name = js.WitFunctionName.Function(functionName)
++                 witNativeMembersBuilder += witCodeGen.genWitNativeMemberDef(flags, dd, moduleName, name)
++               }
++             }
++           else if sym.isWitResourceStaticMethod then
++             withNewLocalNameScope {
++               witCodeGen.genWitResourceStaticMethodDef(dd).foreach(witNativeMembersBuilder += _)
++             }
++           else if sym.isWitResourceConstructor then
++             withNewLocalNameScope {
++               witCodeGen.genWitResourceConstructor(dd).foreach(witNativeMembersBuilder += _)
++             }
++           else if sym.hasAnnotation(jsdefn.WitExportAnnot) ||
++               sym.allOverriddenSymbols.exists(_.hasAnnotation(jsdefn.WitExportAnnot)) then
++             // WIT export - record for later, after method generation
++             witExportMethods(sym) = dd
++             methodsBuilder ++= genMethod(dd) // Also generate the method itself
++           else
++             methodsBuilder ++= genMethod(dd)
+
+@ 0 1 0 0bda2aa780060282118d1108dc95c183
++     val jsNativeMembers = jsNativeMembersBuilder.result()
+
+@ 0 1 0 07a9e3db495cb3b91cdd45159bd486db
++                 jsNativeMembers = Nil,
+
+@ 0 2 0 1327a219a20997a31848cc0fee4d31b2
+
+@ 0 2 0 105dd6ef6534d04c19820fc03501e366
++         jsNativeMembers,
++         witNativeMembers,
++         topLevelExportDefs)(
+
+@ 0 1 0 0b50fc627cc69fbc01eac534a37f0d4a
++         jsNativeMembers = Nil,
+
+@ 0 1 0 1aadc8caba5e10c31f9776a13425047d
+
+@ 0 48 0 194c99b1d2a89c5d1400319dceb5d7ff
+
+@ 0 2 0 074446c12d7c5d680f7e3a8a3d3ab49c
++     assert(originalClassDef.jsNativeMembers.isEmpty,
++         "Found JS native members in anonymous JS class at " + pos)
+
+@ 0 1 0 0cc8b0c48530778d1671c171fb54aeab
++           jsMethodProps = Nil, jsNativeMembers = Nil, witNativeMembers = Nil,
++           topLevelExportDefs = Nil)(
+
+@ 0 6 0 0a52a70e8e0d8b8e107a97c68cd5c17d
++     js.BinaryOp(js.BinaryOp.String_+, genExpr(receiver), genExpr(args.head))
+
+@ 0 2 0 0e8edcc6418e0b4412da74c6648fae76
+
+@ 0 11 0 11403f3f0c1735f917f2d29dcb54cfc6
