@@ -34,7 +34,7 @@ while [ $# -gt 0 ]; do
 done
 [ "${#targets[@]}" -gt 0 ] || die "which targets? (bin/proscala-coverage lists the gaps)"
 
-need_orthant
+need_jiku
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/proscala-fill.XXXXXX")"
 trap 'rm -rf "$tmp"; store_drop' EXIT
 added=0
@@ -43,8 +43,8 @@ for spec in "${targets[@]}"; do
   store_plan "$t" "$tmp/plan"
   v="${VIEW_NAME[$t]}"; built="$STORE_TREE"
   # what each patch changes at the commit this one is beneath
-  pv="$(store_values "$VIEW/.orthant/config.tel" | awk -v n="$v" '$1 == n { print $2 }')"
-  pc="$(store_values "$VIEW/.orthant/config.tel" | awk -v n="$pv" '$1 == n { print $3 }')"
+  pv="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$v" '$1 == n { print $2 }')"
+  pc="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$pv" '$1 == n { print $3 }')"
   declare -A here=() from=()
   while IFS=$'\t' read -r p st _; do
     [ "$st" = stale ] && here[$p]="$(payload_id "${STORE_PRE[$p]}" "${STORE_POST[$p]}")"

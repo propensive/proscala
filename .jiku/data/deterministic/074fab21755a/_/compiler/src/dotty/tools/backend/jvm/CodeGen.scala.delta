@@ -1,0 +1,5 @@
+jiku 2 patch
+
+@ 0 1 0 17187427f3b51ecd19b5f6e55feedf22
++     initctx.settings.Xdumpclasses.value,
++     deterministic = dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.Deterministic)(using initctx)

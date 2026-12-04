@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ "${#targets[@]}" -gt 0 ] || mapfile -t targets < <(default_targets)
-need_orthant
+need_jiku
 
 plan="$(mktemp)"; trap 'rm -f "$plan"; store_drop' EXIT
 gaps=0

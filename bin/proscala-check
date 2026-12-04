@@ -12,7 +12,7 @@
 # Each fact has exactly one source of truth; the docs are copies, and this
 # checks the copies against it:
 #
-#   which patches there are, in what order ->  the store's patch axis (.orthant/config.tel)
+#   which patches there are, in what order ->  the store's patch axis (.jiku/config.tel)
 #   where a patch applies                ->  patches/<p>/meta
 #   which patches a stream carries       ->  the bounds, evaluated at its pin
 #   which scala/scala3 commit it is on   ->  UPSTREAM_SHA in mk/<stream>.mk
@@ -39,14 +39,14 @@ problem() { PROBLEMS+=("$*"); }
 pass() { [ "$VERBOSE" = 1 ] && echo "   ok: $*"; return 0; }
 section() { echo ">> $*"; }
 # progress <what is about to be done> — under -v, with the seconds since the start: the
-# slow steps are calls of orthant, and one which hangs is then seen for what it is
+# slow steps are calls of jiku, and one which hangs is then seen for what it is
 progress() { [ "$VERBOSE" = 1 ] && echo "   [${SECONDS}s] $*"; return 0; }
 
 PROSCALA_PROG=proscala-check
 # shellcheck source=proscala-lib.sh
 . "$ROOT/bin/proscala-lib.sh"
-[ -f .orthant/config.tel ] || { echo >&2 "proscala-check: no .orthant/config.tel — run from a 'main' checkout"; exit 1; }
-need_orthant
+[ -f .jiku/config.tel ] || { echo >&2 "proscala-check: no .jiku/config.tel — run from a 'main' checkout"; exit 1; }
+need_jiku
 mapfile -t STREAMS < <(streams)
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/proscala-check.XXXXXX")"
 trap 'rm -rf "$TMP"; store_drop' EXIT
@@ -213,7 +213,7 @@ done < <({ git ls-files -- '*.md'
 section "patches"
 declare -A IN_SERIES=()
 store_patches >/dev/null 2>"$TMP/chain.err" || problem "the store's patch axis is not a chain: $(cat "$TMP/chain.err")"
-[ "$(series | wc -l | tr -d ' ')" = "$(( $(store_axis .orthant/config.tel "$STORE_PATCH_AXIS" | wc -l) - 1 ))" ] \
+[ "$(series | wc -l | tr -d ' ')" = "$(( $(store_axis .jiku/config.tel "$STORE_PATCH_AXIS" | wc -l) - 1 ))" ] \
   || problem "the store's patch axis has values which are not in the chain beneath its root"
 [ "$(series | head -1)" = zflags ] || problem "the store's patches must start with zflags (the stream base)"
 for p in $(series); do
@@ -236,7 +236,7 @@ for p in $(series); do
     [ "$(git log -1 --format=%cs "$c")" \> "$PROSCALA_SINCE" ] \
       || problem "patches/$p/meta: $c predates PROSCALA_SINCE ($PROSCALA_SINCE), so a shallow clone cannot see it"
   done
-  [ -d ".orthant/data/$p" ] || problem "the store holds nothing for the patch '$p'"
+  [ -d ".jiku/data/$p" ] || problem "the store holds nothing for the patch '$p'"
   for f in patches/"$p"/*; do
     case "$(basename "$f")" in message|meta) ;; *) [ ! -e "$f" ] || problem "$f is neither a message nor a meta file" ;; esac
   done
@@ -245,9 +245,9 @@ for d in patches/*/; do
   p="$(basename "$d")"
   [ -n "${IN_SERIES[$p]:-}" ] || problem "patches/$p/ is not a patch of the store"
 done
-for d in .orthant/data/*/; do
+for d in .jiku/data/*/; do
   p="$(basename "$d")"
-  [ -n "${IN_SERIES[$p]:-}" ] || problem ".orthant/data/$p/ is not a patch of the store"
+  [ -n "${IN_SERIES[$p]:-}" ] || problem ".jiku/data/$p/ is not a patch of the store"
 done
 # the upstream axis: each value a commit inside the window, descended from its parent's
 ROOTC="$(store_values | awk '$2 == "-" { print $3 }')"
@@ -286,18 +286,18 @@ for s in "${STREAMS[@]}"; do
   pass "$s flags"
 done
 
-# the store says where its source is: without that, orthant reads no upstream content
-grep -qx '    repository \.' "$ROOT/.orthant/config.tel" \
+# the store says where its source is: without that, Jiku reads no upstream content
+grep -qx '    repository \.' "$ROOT/.jiku/config.tel" \
   && pass "the store reads upstream from this repository" \
-  || problem ".orthant/config.tel: the upstream axis's source has no 'repository .' line"
+  || problem ".jiku/config.tel: the upstream axis's source has no 'repository .' line"
 
 # the store is sound, and at each commit at which something is checked in, every
 # patch is as its bounds say
 if [ "$QUICK" = 0 ]; then
   section "the store, and the patches at each of its commits"
-  progress "orthant check"
-  out="$(cd "$ROOT" && "$ORTHANT" check 2>&1 </dev/null)" || problem "orthant check: $out"
-  pass "orthant check: $out"
+  progress "jiku check"
+  out="$(cd "$ROOT" && "$JIKU" check 2>&1 </dev/null)" || problem "jiku check: $out"
+  pass "jiku check: $out"
   n=0
   total="$(store_values | awk '$2 != "-"' | wc -l | tr -d ' ')"
   store_view

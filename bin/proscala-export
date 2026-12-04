@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# proscala-export — write a tree's patches back to the Orthant store.
+# proscala-export — write a tree's patches back to the Jiku store.
 #
 # Usage:
 #   bin/proscala-export [<dir>|<target>] [--adapt | --revise] [--obsolete <patch>]... [--remove <patch>]...
@@ -67,7 +67,7 @@ if is_stream "$profile" && [ "$(upstream_sha "$profile")" != "$t" ]; then
   warn "the tree is the $profile stream, but mk/$profile.mk pins $(upstream_sha "$profile" | cut -c1-10), not $(g rev-parse --short "$t"): update UPSTREAM_SHA too"
 fi
 
-need_orthant
+need_jiku
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/proscala-export.XXXXXX")"
 # a bound added for --obsolete is taken back if the export does not go through
 finished=0
@@ -190,9 +190,9 @@ newline() {
 since() {
   local vn vp vc
   while read -r vn vp vc; do
-    [ "$vc" != "$t" ] && is_anc "$vc" "$t" && [ -d "$VIEW/.orthant/data/$1/$vn" ] || continue
+    [ "$vc" != "$t" ] && is_anc "$vc" "$t" && [ -d "$VIEW/.jiku/data/$1/$vn" ] || continue
     echo "$(g rev-list --count "$vc..$t") $vn"
-  done < <(store_values "$VIEW/.orthant/config.tel") | sort -rn | awk '{ print $2 }'
+  done < <(store_values "$VIEW/.jiku/config.tel") | sort -rn | awk '{ print $2 }'
 }
 
 wrote=0 dirty=0
@@ -214,12 +214,12 @@ for i in "${!names[@]}"; do
       [ -z "$(since "$p")" ] || warn "$p: the change fits no earlier commit, so it is checked in at $(g rev-parse --short "$t") alone"
     fi
     # lines of history which have the patch, and which the check-in did not reach
-    wc="$(store_values "$VIEW/.orthant/config.tel" | awk -v n="$where" '$1 == n { print $3 }')"
+    wc="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$where" '$1 == n { print $3 }')"
     behind=()
     while read -r vn vp vc; do
-      [ -d "$VIEW/.orthant/data/$p/$vn" ] && ! is_anc "$wc" "$vc" && ! is_anc "$vc" "$wc" || continue
+      [ -d "$VIEW/.jiku/data/$p/$vn" ] && ! is_anc "$wc" "$vc" && ! is_anc "$vc" "$wc" || continue
       behind+=("$(g rev-parse --short "$vc")")
-    done < <(store_values "$VIEW/.orthant/config.tel")
+    done < <(store_values "$VIEW/.jiku/config.tel")
     if [ "${#behind[@]}" -gt 0 ]; then
       warn "$p: the patch as it is at ${behind[*]} is on another line of history, and still carries the old change; make it there too (bin/proscala-tree <commit>, then export --revise)"
     fi
@@ -229,7 +229,7 @@ for i in "${!names[@]}"; do
   if [ "$PUT_COUNT" -gt 0 ]; then
     dirty=1
     if [ "${kind[$p]}" != keep ]; then
-      note "$p: ${kind[$p]} — checked in at $(g rev-parse --short "$(store_values "$VIEW/.orthant/config.tel" | awk -v n="$where" '$1 == n { print $3 }')")"
+      note "$p: ${kind[$p]} — checked in at $(g rev-parse --short "$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$where" '$1 == n { print $3 }')")"
       wrote=$((wrote + 1))
     fi
   fi

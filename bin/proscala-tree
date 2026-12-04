@@ -14,7 +14,7 @@
 #
 # Creates a git worktree at <dir> (default worktrees/<target>) with, above the
 # target, one commit for each patch whose bounds include it (see patches/<patch>/meta):
-# the patch as the Orthant store has it at that commit. Then it overlays the build,
+# the patch as the Jiku store has it at that commit. Then it overlays the build,
 # so `make` works there.
 #
 #   --only <patch>   just `zflags` and <patch>
@@ -51,7 +51,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$spec" ] || die "no target given (a stream: $(streams | tr '\n' ' ')or a scala/scala3 tag, branch, nightly or commit)"
-need_orthant
+need_jiku
 if [ -n "$only" ]; then in_series "$only" || die "'$only' is not a patch of the store"; fi
 dir="${dir:-$PROSCALA_ROOT/worktrees/$(printf '%s' "$spec" | tr '/:' '__')}"
 case "$dir" in /*) ;; *) dir="$PWD/$dir" ;; esac

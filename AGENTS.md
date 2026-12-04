@@ -23,7 +23,7 @@ enough to justify that a change is good.
 
 The patches can be applied to **any** `scala/scala3` commit from the 3.9 era on —
 a release, a release candidate, a nightly, the head of a branch. The patches are
-kept in an [Orthant](https://github.com/propensive/orthant) store, which holds what
+kept in a [Jiku](https://github.com/propensive/jiku) store, which holds what
 each patch does **at each upstream commit where that differs**, and carries it onto
 every later commit; each patch also records **where it applies**. So the tools
 derive, for any target, the right patches as they should be there, mechanically.
@@ -44,7 +44,7 @@ support and a release are each an ordinary commit (or tag) on `main`.
 
 ## Repository layout
 
-- **`.orthant/`** — the patches, as an Orthant store (below): what each patch
+- **`.jiku/`** — the patches, as a Jiku store (below): what each patch
   does at each `scala/scala3` commit, and **the one order patches are applied
   in**, everywhere. The first is always `zflags`, the stream base (below).
 - **`patches/<patch>/message`** — the patch's author, date and commit message.
@@ -57,8 +57,8 @@ support and a release are each an ordinary commit (or tag) on `main`.
   at its commit.
 - **`worktrees/<target>`** — git-ignored; generated source trees, made by
   `bin/proscala-tree`. Each is a git worktree of this repository, with one commit
-  per patch on top of an upstream commit. (`worktrees/.orthant` is the store's
-  own working tree, which Orthant requires and the tools do not use.)
+  per patch on top of an upstream commit. (`worktrees/.jiku` is the store's
+  own working tree, which Jiku requires and the tools do not use.)
 - **`doc/`** — per-patch documentation (below); **`bin/`** — the tooling;
   **`mk/scalajs-ir/`**, **`library-js-aux/`**,
   **`project/ScalaLibraryFilesToCopy.scala`** — build inputs overlaid into a tree.
@@ -87,10 +87,10 @@ carried until then; the patch files gave way to the store in November 2026.
 
 ### The store
 
-`.orthant/` is an [Orthant](https://github.com/propensive/orthant) store: a store
+`.jiku/` is a [Jiku](https://github.com/propensive/jiku) store: a store
 for documents which exist in many versions along independent axes, each version
 kept as the lines by which it differs from the one it derives from. Ours has two
-axes (`.orthant/config.tel`):
+axes (`.jiku/config.tel`):
 
 - **`patch`** — a chain: `none`, then every patch, each the child of the one
   before it. The chain is the order the patches are applied in.
@@ -100,10 +100,10 @@ axes (`.orthant/config.tel`):
 
 A document is a source file, by its path. Its content at `(patch, commit)` is the
 upstream file at that commit with every patch up to that one applied. What a
-patch does there is kept in `.orthant/data/<patch>/<commit>/_/<path>.delta`, as
+patch does there is kept in `.jiku/data/<patch>/<commit>/_/<path>.delta`, as
 hunks against the content the patch before it has — or as the whole file, without
 the `.delta`, where the patch adds it. A hunk checked in at one commit is carried
-onto every commit descended from it: Orthant finds the lines the hunk was written
+onto every commit descended from it: Jiku finds the lines the hunk was written
 against in the file as upstream has it there. So **nothing is stored at a commit
 where a patch does what it did at the nearest earlier value**, and a patch is
 checked in again only where upstream changed the code around it, or the patch
@@ -122,36 +122,36 @@ Things to know about the store:
 - **The stored files are not for reading.** A hunk holds an imprint (a hash) of
   the lines it replaces, not the lines. Review a change to a patch as the diff of
   its commit in a tree (`bin/proscala-tree <target>`, then `git show`), or with
-  `orthant cat <path> <patch> <commit>`.
-- **Files end with a line feed.** Orthant holds lines, so a file a patch touches
+  `jiku cat <path> <patch> <commit>`.
+- **Files end with a line feed.** Jiku holds lines, so a file a patch touches
   is written with its last line ended, even where upstream's is not; and the
   tools refuse to export a file whose last line is not.
 - **Text only.** A patch cannot change a binary file or a file's mode, and a
   rename is a file removed and a file added.
-- **The tools run `orthant` in a scratch copy of the store** (a *view*), in which
+- **The tools run `jiku` in a scratch copy of the store** (a *view*), in which
   the commits they ask about are values, and write back only what is checked in:
   an export is proved there before the store is touched, and a patch its bounds
   exclude is taken out there without being recorded. So use `bin/proscala-*`, not
-  `orthant checkin`, to change the store. Reading it directly is fine, at any
-  commit: `orthant cat <path> <patch> <commit>`, `orthant export <dir> <commit>
-  --along patch` (every patch at once), `orthant check`. The version of Orthant
-  the tools are tested with is in `etc/orthant-version`.
+  `jiku checkin`, to change the store. Reading it directly is fine, at any
+  commit: `jiku cat <path> <patch> <commit>`, `jiku export <dir> <commit>
+  --along patch` (every patch at once), `jiku check`. The version of Jiku
+  the tools are tested with is in `etc/jiku-version`.
 - **The store names its source**: `repository .` under `source` in
-  `.orthant/config.tel` says that upstream's commits are read from this
-  repository. Without that line `orthant` reads no upstream content, and shows
+  `.jiku/config.tel` says that upstream's commits are read from this
+  repository. Without that line `jiku` reads no upstream content, and shows
   only the files which patches add.
-- **Orthant runs as a background process**, which the first call starts. Deriving
+- **Jiku runs as a background process**, which the first call starts. Deriving
   every patch at a target takes a few seconds, the first call after it starts
-  rather longer, while it reads upstream's history. `orthant todo` has been seen
+  rather longer, while it reads upstream's history. `jiku todo` has been seen
   not to finish on this store (0.7.0), and to hold up every later call: if the
-  tools hang, stop the `orthant` Java process, and the next call starts another.
-  The tools give each call `PROSCALA_ORTHANT_TIMEOUT` seconds (600; `0` for no
-  limit), and one which overruns, or fails for a reason of Orthant's own, ends the
+  tools hang, stop the `jiku` Java process, and the next call starts another.
+  The tools give each call `PROSCALA_JIKU_TIMEOUT` seconds (600; `0` for no
+  limit), and one which overruns, or fails for a reason of Jiku's own, ends the
   tool with the call it was, the daemon's log, its memory and its threads — an
-  error of Orthant's can mislead, as any exception it does not know is reported as
+  error of Jiku's can mislead, as any exception it does not know is reported as
   "not supported by the filesystem".
 - **Where upstream deletes a file a patch changes**, the store still holds the
-  patch's lines for it at later commits, with nowhere to put them; `orthant status`
+  patch's lines for it at later commits, with nowhere to put them; `jiku status`
   says so there. A patch whose bounds exclude those commits (as `prunecomplete`'s
   do) is unaffected: the tools take it for out of range and never ask.
 
@@ -260,8 +260,8 @@ copies are checked against it**:
 
 | Fact | Source of truth |
 | ---- | --------------- |
-| the patches, in order | the `patch` axis of `.orthant/config.tel` |
-| what a patch does, at each upstream commit | `.orthant/data/` |
+| the patches, in order | the `patch` axis of `.jiku/config.tel` |
+| what a patch does, at each upstream commit | `.jiku/data/` |
 | where a patch applies | `patches/<patch>/meta` |
 | which patches a stream carries | the bounds, at the stream's `UPSTREAM_SHA` |
 | which `scala/scala3` commit a stream is built on | `UPSTREAM_SHA` in `mk/<stream>.mk` |
@@ -279,7 +279,7 @@ with the patch directories; that every `meta` line is well-formed and names a
 commit inside the history window; that every patch has a message with its
 trailer; that each commit of the store descends from the one it is beneath; and
 that every stream gets every patch it carries, cleanly. The slow part
-(skipped by `--quick`) runs `orthant check` on the store, and derives every patch
+(skipped by `--quick`) runs `jiku check` on the store, and derives every patch
 at every commit of the store, to see that each is as its bounds say; it notes,
 without failing, where a patch is stale at such a commit.
 It checks the feature table against what
@@ -326,9 +326,9 @@ differ, the directory carries a clearly named variant file.
 
 ## The tools
 
-All need bash 4+, git and [`orthant`](https://github.com/propensive/orthant) (the
-version in `etc/orthant-version`; `curl -fsSL
-https://github.com/propensive/orthant/releases/download/<version>/install.sh | sh`
+All need bash 4+, git and [`jiku`](https://github.com/propensive/jiku) (the
+version in `etc/jiku-version`; `curl -fsSL
+https://github.com/propensive/jiku/releases/download/<version>/install.sh | sh`
 installs it); building additionally needs GNU make, `curl`, `tar`, `python3`,
 `javac`, `jar` and a JDK ≥ 17, and the release artefacts `zip`.
 

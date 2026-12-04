@@ -1,0 +1,5 @@
+jiku 2 patch
+
+@ 0 1 0 0a5f8916ffcd56fe03caef35dc9d8e67
++     FileWriters.ClassfileWriter(ctx.settings.outputDir.value, ctx.settings.XmainClass.valueSetByUser, ctx.settings.XjarCompressionLevel.value, dumpClassesPath,
++       deterministic = dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.Deterministic))

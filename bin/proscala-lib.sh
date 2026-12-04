@@ -2,7 +2,7 @@
 #
 # The repository model these helpers encode (see AGENTS.md):
 #
-#   .orthant/                 the patches, as an Orthant store (see proscala-store.sh):
+#   .jiku/                 the patches, as a Jiku store (see proscala-store.sh):
 #                             what each patch does at each scala/scala3 commit, and
 #                             the one order the patches are applied in, `zflags` (the
 #                             stream base) first

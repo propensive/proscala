@@ -28,10 +28,10 @@ jobs:
         # upstream commits, which a shallow checkout cannot see.
         with:
           fetch-depth: 0
-      # The patches are in an Orthant store (.orthant/), which the tools read with `orthant`.
-      - name: Install Orthant
+      # The patches are in a Jiku store (.jiku/), which the tools read with `jiku`.
+      - name: Install Jiku
         run: |
-          curl -fsSL "https://github.com/propensive/orthant/releases/download/$(cat etc/orthant-version)/install.sh" | sh
+          curl -fsSL "https://github.com/propensive/jiku/releases/download/$(cat etc/jiku-version)/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Report coverage
         run: |
@@ -60,10 +60,10 @@ jobs:
         # upstream commits, which a shallow checkout cannot see.
         with:
           fetch-depth: 0
-      # The patches are in an Orthant store (.orthant/), which the tools read with `orthant`.
-      - name: Install Orthant
+      # The patches are in a Jiku store (.jiku/), which the tools read with `jiku`.
+      - name: Install Jiku
         run: |
-          curl -fsSL "https://github.com/propensive/orthant/releases/download/$(cat etc/orthant-version)/install.sh" | sh
+          curl -fsSL "https://github.com/propensive/jiku/releases/download/$(cat etc/jiku-version)/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - uses: actions/setup-java@v4
         with:
