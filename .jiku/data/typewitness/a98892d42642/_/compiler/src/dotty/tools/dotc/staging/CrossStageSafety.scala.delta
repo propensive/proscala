@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 1 0 0 0517757b7b39f6590b30c0d3252d4c1f
++       case Apply(Select(_: Quote, nme.apply), _ :: Nil) if level == 0 && !hasWitnesses =>
++         // `'{..}.apply(quotes)`: a type witness the quote needs which is not a stable
++         // reference is bound before the whole application, which later phases match on.
++         inContextWithWitnesses(super.transform(tree))
++
