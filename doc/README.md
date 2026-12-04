@@ -120,6 +120,10 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |
 | [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (2: `repro`, `repro-cc`) | `-Zspreadable-varargs` |
 | [gatherable](gatherable/gatherable.md) | Receive repeated parameters as the type a `Gatherable` instance names | 3.9, 3.10 | feature | yes | `-Zgatherable-varargs` |
+| [bindscrutinee](bindscrutinee/bindscrutinee.md) | Give a variable bound through a `TypeTest` the scrutinee's type too | 3.10 | feature | yes | `-Zscrutinee-binders` |
+| [refinedtest](refinedtest/refinedtest.md) | Consult a given `TypeTest` for a pattern whose type is a refinement | 3.10 | feature | yes | `-Zrefined-type-tests` |
+| [spliceviews](spliceviews/spliceviews.md) | Let a macro's splice convert its parameters and its result | 3.10 | feature | yes | always on |
+| [quoteview](quoteview/quoteview.md) | Match a quote pattern against a scrutinee which converts to an `Expr` | 3.10 | feature | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9, 3.10 | bug fix | yes | always on |

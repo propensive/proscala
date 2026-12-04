@@ -1,0 +1,20 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 4 Dec 2026 04:45:11 +0100
+
+Match a quote pattern against a scrutinee which converts to an Expr
+
+A quote pattern `'{..}` matches only a scrutinee of type `scala.quoted.Expr`,
+and `'[..]` only a `scala.quoted.Type`. A library which gives terms and types
+a representation of its own must unwrap every scrutinee by hand, or wrap every
+quote pattern in an extractor.
+
+Where the scrutinee has another type `S` and a given `Conversion[S, Expr[T]]`
+is in scope, the pattern is now typed as `ExprView('{..})`, whose `unapply`
+takes the conversion as a given and yields the `Expr` the quote matches;
+likewise `TypeView` for `'[..]`. Without such a conversion the error is
+upstream's.
+
+`ExprView` and `TypeView` ship in the supplementary proscala-library jar.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: quoteview

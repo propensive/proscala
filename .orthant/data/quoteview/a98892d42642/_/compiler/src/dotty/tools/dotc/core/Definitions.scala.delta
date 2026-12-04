@@ -1,0 +1,8 @@
+orthant 2 patch
+
+@ 2 0 0 17471e7c7a7072ed0bc1e5219eeb8041
++   // Looked up leniently, like Spreadable: a quote pattern consults them only
++   // where its scrutinee is not an `Expr` or a `Type`, which is an error otherwise.
++   @tu lazy val QuotedExprViewModule: Symbol = getModuleIfDefined("scala.quoted.runtime.ExprView")
++   @tu lazy val QuotedTypeViewModule: Symbol = getModuleIfDefined("scala.quoted.runtime.TypeView")
++

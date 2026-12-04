@@ -294,10 +294,26 @@ axis
   value
     name deterministic
     parent expansionerror
+  value
+    name bindscrutinee
+    parent deterministic
+  value
+    name refinedtest
+    parent bindscrutinee
+  value
+    name spliceviews
+    parent refinedtest
+  value
+    name quoteview
+    parent spliceviews
 axis
   name upstream
   kind git
   prefer own
+  value
+    name a98892d42642
+    parent 0ed42a2d891c
+    commit a98892d42642338dc746742ad89c9c5369284d63
   value
     name ad6491c9c142
     parent 60c03047d604

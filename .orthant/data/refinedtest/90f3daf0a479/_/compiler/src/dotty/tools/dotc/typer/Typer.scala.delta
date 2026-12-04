@@ -1,0 +1,8 @@
+orthant 2 patch
+
+@ 1 0 0 154efafffa94644d032448479a6188b2
++       case tpe: RefinedType
++       if config.Proscala.enabled(config.Proscala.RefinedTypeTests) && !ctx.isAfterTyper && !(tpe =:= pt) =>
++         // Only a `TypeTest`: a `ClassTag` of a refinement tests its erasure, and is
++         // synthesized for any type, so it would silence the unchecked warning.
++         withTag(defn.TypeTestClass.typeRef.appliedTo(pt, tpe)).getOrElse(tree)

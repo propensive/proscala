@@ -246,7 +246,7 @@ unaltered; the rest are put right in a tree and exported.
 The bounds give the streams different patch sets:
 
     stream 3.9    65 patches   carries blocktypeapply, castbox, depset, parenarrow, splicealias, samstateful, staleread, virtualdir
-    stream 3.10   80 patches   adds adaptpath, anonascribe, anonspec, anykindcap, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, refinealias, structuralarg, tastyspecialize, unioncaps; drops those eight, and nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
+    stream 3.10   84 patches   adds adaptpath, anonascribe, anonspec, anykindcap, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those eight, and nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
 
 (The counts exclude `zflags`.)
 

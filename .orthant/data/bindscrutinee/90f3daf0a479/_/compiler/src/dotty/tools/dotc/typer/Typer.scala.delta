@@ -1,0 +1,14 @@
+orthant 2 patch
+
+@ 1 0 0 0422c29f9380cde70267a786e722ca58
++         // A `TypeTest[S, T]` yields its argument at the type `x.type & T`, so under
++         // `-Zscrutinee-binders` the variable keeps what was known of the scrutinee.
++         val bindPt =
++           if config.Proscala.enabled(config.Proscala.ScrutineeBinders)
++             && fn.symbol.owner.derivesFrom(defn.TypeTestClass)
++             && !(arg.tpe <:< pt)
++           then pt & arg.tpe
++           else arg.tpe
+
+@ 0 1 0 0ee4d9dbcb92f9fb16843af252e8da74
++             typed(untpd.Bind(tree.name, untpd.TypedSplice(arg)).withSpan(tree.span), bindPt) :: Nil)

@@ -1,0 +1,16 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 4 Dec 2026 04:44:50 +0100
+
+Consult a given TypeTest for a pattern whose type is a refinement
+
+A type pattern looks for a given `TypeTest` only when its type is a reference
+to an abstract or opaque type, or an application of one. For a refinement such
+as `T { type Form = Apply }` no instance is sought, so the test is left
+unchecked and every value matches.
+
+Under -Zrefined-type-tests a refinement is tested by a given
+`TypeTest[S, T { ... }]` where one exists. No `ClassTag` is sought: one is
+synthesized for any type and tests only the erasure.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: refinedtest

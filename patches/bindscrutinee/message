@@ -1,0 +1,15 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 4 Dec 2026 04:44:50 +0100
+
+Give a variable bound through a TypeTest the scrutinee's type too
+
+A type pattern `x @ (e: T)` whose test needs a given `TypeTest[S, T]` is
+rewritten to `tt(x @ e)`, and `x` is then typed as `T` alone: whatever was
+known of the scrutinee's type `S` is lost, though `TypeTest.unapply` returns
+its argument at the type `x.type & T`.
+
+Under -Zscrutinee-binders the variable is typed `S & T`. It applies only to a
+`TypeTest`, not to a `ClassTag`, whose `unapply` promises no more than `T`.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bindscrutinee
