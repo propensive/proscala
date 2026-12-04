@@ -1,0 +1,15 @@
+# Upstream branches a release does not build at their head.
+#
+# A release is built for a snapshot of every scala/scala3 branch developing an
+# unreleased version, as it is when the release is cut (AGENTS.md, 'Releases').
+# A line here holds one of them back, for as long as its head needs patches
+# covered which there has not been time to cover:
+#
+#   <branch> <full commit>   # reason     build the branch at this commit instead
+#   <branch> -               # reason     do not build the branch
+#
+# The commit must be on the branch. Remove a line once its branch is covered
+# (bin/proscala-coverage <branch>); bin/proscala-release --targets shows the effect.
+
+main          a98892d42642338dc746742ad89c9c5369284d63   # held at 1.3.0's commit (2026-11-30): upstream #27630 (Scala.js 1.23.0) and 7d3ef67aa3 (upstream's own Wasm interop) need `wasm` ported, and the reformatted StdNames needs `literate` and `gatherable` remade
+release-3.9.1 -                                          # a new branch, 1,379 commits past lts-3.9: 15 patches are stale there and depset and proxyskolem are missing

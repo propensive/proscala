@@ -653,6 +653,14 @@ and the Proscala version:
 | `release-3.10.1`, developing 3.10.1 | `3.10.1-60c03047d6043474-pro-1.0.0` |
 | `main`, developing 3.10.2 | `3.10.2-88be2f56a1103b0e-pro-1.0.0` |
 
+**Holding a branch back.** A branch's head can need patches covered which there
+is not yet time to cover, and a release is for all its targets or none. A line
+in `etc/snapshot-pins` holds one branch back until it is covered: `<branch>
+<full commit>` builds the branch at that commit, which must be on it, instead of
+at its head; `<branch> -` leaves the branch out. Each line ends with a `#`
+comment giving the reason, and is removed once `bin/proscala-coverage <branch>`
+is clean. `bin/proscala-release <x.y.z> --targets` shows the effect.
+
 A snapshot is named after the version its branch develops (upstream's
 `developedVersion`) and the first 16 hex digits of the commit
 (`PROSCALA_HASH_LENGTH`), which identify it with no realistic risk of a clash. The
