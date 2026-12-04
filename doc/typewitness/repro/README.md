@@ -21,3 +21,11 @@ An unpatched compiler rejects `macro.scala`:
 `inside.scala` derives the witness from a value which the quote itself
 defines. It cannot be evaluated before the quote, and is the same error with
 the patch as without.
+
+`viewed.scala` has no given `Type[T]` at all: its type `Sort[T]` converts to a
+`Type[T]` by a `Conversion` in its companion, and a given `Sort[T]` in scope is
+taken as the witness. `useviewed.scala` calls its macro, and prints
+
+    List()
+
+An unpatched compiler rejects `viewed.scala` with the same error.
