@@ -43,10 +43,14 @@ object Proscala:
       "Classify opaque aliases over mutable types as mutable under capture checking.")
     case PureIArrays extends Feature("pure-iarrays", "iarraypure",
       "Treat IArray as pure under capture checking.")
+    case RefinedTypeTests extends Feature("refined-type-tests", "refinedtest",
+      "Consult a given TypeTest for a type pattern whose type is a refinement.")
     case RetainsBounds extends Feature("retains-bounds", "retainbounds",
       "Approximate TypeBounds in @retains arguments by the top capability.")
     case RetainsSkolems extends Feature("retains-skolems", "skolemcap",
       "Widen skolems in @retains sets to the top capability.")
+    case ScrutineeBinders extends Feature("scrutinee-binders", "bindscrutinee",
+      "Give a variable bound to a pattern tested by a TypeTest the scrutinee's type as well as the tested one.")
     case SemanticDiagnostics extends Feature("semantic-diagnostics", "semdiag",
       "Emit diagnostics as XML with semantic markup, embedding diagnostic types as Base64-encoded TASTy.")
     case SpreadableVarargs extends Feature("spreadable-varargs", "spreadable",
