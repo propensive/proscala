@@ -306,9 +306,6 @@ axis
   value
     name quoteview
     parent spliceviews
-  value
-    name typewitness
-    parent quoteview
 axis
   name upstream
   kind git

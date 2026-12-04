@@ -1,1 +1,0 @@
-needed-from   90f3daf0a4795308d9c0e1b8f2265aeaecae8aa2   # new on the main line from the 3.10 stream's base of 2026-11-18, for Soundness's macro API; not carried back to the released 3.10 line or to lts-3.9
