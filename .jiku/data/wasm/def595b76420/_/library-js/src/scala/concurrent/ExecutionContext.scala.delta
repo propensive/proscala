@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 0a731fc03189850214d719089de49055
++       linkTimeIf(moduleKind == ModuleKind.MinimalWasmModule) {

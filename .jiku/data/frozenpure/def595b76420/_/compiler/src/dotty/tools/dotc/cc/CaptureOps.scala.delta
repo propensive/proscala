@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 1 0 0 12ab07996bcb97101ebd563c41d8aaf1
++     case tp @ CapturingType.OrRetains(parent, refs)
++     if frozenIsPure && refs.isAlwaysEmpty
++         && config.Proscala.enabled(config.Proscala.FrozenPure)
++         && parent.derivesFromCapTraitDealiased(defn.Caps_Stateful, frozenIsPure = false) =>
++       false

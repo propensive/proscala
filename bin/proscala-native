@@ -61,7 +61,7 @@ compat_dir() {
 }
 
 plugin_src() {
-  local sn="$1" snv="$2" scala="$3" out="$4" base main compat
+  local sn="$1" snv="$2" scala="$3" out="$4" base main compat post
   base="$(base_of "$scala")"; [ -n "$base" ] || die "cannot read a Scala version from '$scala'"
   main="$sn/nscplugin/src/main"
   [ -d "$main/scala-3" ] || die "no Scala Native plugin sources in $sn"
@@ -78,6 +78,17 @@ plugin_src() {
     "  val version: String = \"$snv\"" \
     "  val scalaVersion: String = \"$scala\"" \
     '}' > "$out/scala/scalanative/nir/ScalaNativeBuildInfo.scala"
+  # From 3.11.0 (upstream #27692) the compiler's tree and type operations are
+  # extension methods, so `Types.appliedTo`, imported inside a class, hides
+  # `tpd.appliedTo`, imported at the top of the file, which the plugin means.
+  # Scala Native 0.5.13 has one such file. Keep the type operation out of its
+  # import; this goes when a Scala Native release follows the change, and does
+  # nothing once the line is no longer there.
+  post="$out/scala/scalanative/nscplugin/PostInlineNativeInterop.scala"
+  if [ "$(num_of "$base")" -ge "$(num_of 3.11.0)" ] && grep -q '^  import core\.Types\._$' "$post" 2>/dev/null; then
+    sed -e 's/^  import core\.Types\._$/  import core.Types.{appliedTo as _, _}/' "$post" > "$post.new" && mv "$post.new" "$post"
+    echo "   adapted PostInlineNativeInterop.scala to the compiler's extension methods"
+  fi
   echo "   plugin sources: Scala Native $snv, ${compat##*/} for Scala $base"
 }
 
