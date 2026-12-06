@@ -309,6 +309,9 @@ axis
   value
     name searchdiag-explanation
     parent quoteview
+  value
+    name bareany
+    parent searchdiag-explanation
 axis
   name upstream
   kind git

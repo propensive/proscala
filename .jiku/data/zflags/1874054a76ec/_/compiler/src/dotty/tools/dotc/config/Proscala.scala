@@ -17,6 +17,8 @@ object Proscala:
   enum Feature(val name: String, val patch: String, val help: String):
     case AliasCaptures extends Feature("alias-captures", "aliascap",
       "Keep root capabilities global in type alias infos under capture checking.")
+    case BareAny extends Feature("bare-any", "bareany",
+      "Hide the universal members of Any and AnyRef from selection, but for equality, hashing and type tests, and forbid overriding toString, clone and finalize; scala.Universal reaches the hidden members.")
     case BoltCodes extends Feature("bolt-codes", "boltcodes",
       "Label every error and warning with its bolt code, as in [↯/p.1.7].")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",

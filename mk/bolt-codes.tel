@@ -1775,6 +1775,21 @@ project p proscala
     error 255
       source dotc/typer/Applications.scala
       template  Sequence wildcard pattern is not allowed for {}`{}`; it requires `unapplySeq` {}
+    error 256
+      source dotc/typer/Typer.scala
+      template  {} is a universal member of {}, which -Zbare-any hides; |a class may still call super.{}()
+    error 257
+      source dotc/typer/Typer.scala
+      template  {} is a universal member of {}, which -Zbare-any hides; |call scala.Universal.{} instead
+    error 258
+      source dotc/typer/Typer.scala
+      template  {} is a universal member of {}, which -Zbare-any hides; |use == instead, or call scala.Universal.{}
+    error 259
+      source dotc/typer/RefChecks.scala
+      template  {} is a universal member of {}, which -Zbare-any makes final; |it cannot be overridden
+    error 260
+      source dotc/typer/Typer.scala
+      template  {} is a universal member of {}, which -Zbare-any hides; |negate scala.Universal.eq instead
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging

@@ -1,0 +1,50 @@
+jiku 2 patch
+
+@ 2 0 0 02335001087179a514044a83296c87d0
++   /** The universal members which `-Zbare-any` hides from selection: they stay
++    *  members, for the code which the compiler generates and for compiled code,
++    *  but a reference to one in source finds nothing. Those which are not
++    *  `protected` are reached through `scala.Universal`.
++    */
++   @tu lazy val hiddenUniversalMethods: Set[Symbol] = Set(
++     Object_wait, Object_waitL, Object_waitLI, Object_notify, Object_notifyAll,
++     Object_finalize, Object_clone, Any_getClass, Any_equals, Any_toString,
++     Object_eq, Object_ne, Object_synchronized)
++     // `Predef` gives a nullable reference an `eq` and a `ne` of its own, which
++     // would stand in for the hidden ones
++     ++ ScalaPredefModule.info.member(nme.eq).alternatives.map(_.symbol)
++     ++ ScalaPredefModule.info.member(nme.ne).alternatives.map(_.symbol)
++
++   /** The universal members which are not final, but which `-Zbare-any` treats
++    *  as if they were: a definition in source may not override one. `equals` and
++    *  `hashCode` are not among them, as equality has nothing else to be defined
++    *  by yet.
++    */
++   @tu lazy val sealedUniversalMethods: Set[Symbol] =
++     Set(Any_toString, Object_clone, Object_finalize)
++
++   /** Is `sym` a universal member which `-Zbare-any` hides, or an override of
++    *  `equals` or `toString`? The others are final, or `protected`; `equals` is
++    *  overridden wherever equality is defined, and `==` calls every such
++    *  override, and `toString` is overridden by every case class and most
++    *  classes of Java, so each is hidden on every type alike. That is decided by
++    *  its parameters, as the `equals` and `toString` which a case class is given
++    *  do not exist yet when its own source is typed.
++    */
++   def isHiddenUniversal(sym: Symbol)(using Context): Boolean =
++     hiddenUniversalMethods.contains(sym)
++     || sym.name == nme.equals_ && sym.is(Method) && sym.owner.isClass && {
++       sym.info match
++         case info: MethodType =>
++           info.paramInfos match
++             case param :: Nil => param.isAny || param.isAnyRef || param.isFromJavaObject
++             case _ => false
++         case _ => false
++     }
++     || sym.name == nme.toString_ && sym.is(Method) && sym.owner.isClass && {
++       sym.info match
++         case info: MethodType => info.paramInfos.isEmpty && !info.resType.isInstanceOf[MethodType]
++         case _: ExprType => true
++         case _ => false
++     }
++
