@@ -193,18 +193,56 @@ exec {STORE_ERR}>&2
 # which overruns ends the tool, saying which it was and how the daemon stands.
 JIKU_TIMEOUT="${PROSCALA_JIKU_TIMEOUT:-600}"
 o() {
-  local rc=0
-  if [ "$JIKU_TIMEOUT" = 0 ] || ! command -v timeout >/dev/null 2>&1; then
-    (cd "$VIEW" && "$JIKU" "$@" </dev/null)
-    return
+  local rc=0 out err try
+  local -a run=("$JIKU")
+  if [ "$JIKU_TIMEOUT" != 0 ] && command -v timeout >/dev/null 2>&1; then
+    run=(timeout -k 10 "$JIKU_TIMEOUT" "$JIKU")
   fi
-  (cd "$VIEW" && timeout -k 10 "$JIKU_TIMEOUT" "$JIKU" "$@" </dev/null) || rc=$?
-  if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
-    store_diagnose
-    echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' did not finish in ${JIKU_TIMEOUT}s (PROSCALA_JIKU_TIMEOUT), in the view $VIEW; stopping the jiku Java process lets the next call start another"
-    exit 1
-  fi
+  out="$(mktemp)"; err="$(mktemp)"
+  for try in 1 2; do
+    rc=0
+    (cd "$VIEW" && "${run[@]}" "$@" </dev/null) >"$out" 2>"$err" || rc=$?
+    if [ "${#run[@]}" -gt 1 ] && { [ "$rc" = 124 ] || [ "$rc" = 137 ]; }; then
+      rm -f "$out" "$err"
+      store_diagnose
+      echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' did not finish in ${JIKU_TIMEOUT}s (PROSCALA_JIKU_TIMEOUT), in the view $VIEW; stopping the jiku Java process lets the next call start another"
+      exit 1
+    fi
+    # Jiku's background process can run out of heap: it keeps what it has read for each
+    # view it has served, and by default has a quarter of the machine's memory (4 GB on
+    # a GitHub runner), which a tool run after another in one process (the release's
+    # check, after its targets) fills. Jiku then fails saying so (on its standard
+    # output) or, as often, saying nothing at all. A call which only reads, and fails
+    # in either way, is asked once more of a new process; one which writes is not, as
+    # it may have half-written.
+    [ "$rc" != 0 ] || break
+    grep -q 'OutOfMemoryError' "$out" "$err" || { [ ! -s "$out" ] && [ ! -s "$err" ]; } || break
+    case "${1:-}" in
+      export|cat|check) ;;
+      *) echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' failed (status $rc) as jiku does when its background process is out of memory"; break ;;
+    esac
+    if [ "$try" = 2 ]; then
+      echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' failed again (status $rc) in a new background process"
+      break
+    fi
+    echo >&"$STORE_ERR" "   note: 'jiku ${1:-}' failed (status $rc) as jiku does when its background process is out of memory; starting another, and asking again"
+    store_restart
+    if [ "${1:-}" = export ] && [ -n "${2:-}" ]; then (cd "$VIEW" && rm -rf "$2"); fi
+  done
+  cat "$out"; cat >&2 "$err"; rm -f "$out" "$err"
   return "$rc"
+}
+
+# store_restart — stop Jiku's background process; the next call starts another, with
+# an empty heap. Never fails.
+store_restart() {
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/jiku" pid="" n=0
+  [ ! -f "$state/pid" ] || pid="$(tr -cd '0-9' < "$state/pid")"
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 0
+  kill "$pid" 2>/dev/null || true
+  while kill -0 "$pid" 2>/dev/null && [ "$n" -lt 20 ]; do sleep 0.5; n=$((n + 1)); done
+  ! kill -0 "$pid" 2>/dev/null || kill -9 "$pid" 2>/dev/null || true
+  return 0
 }
 
 # store_diagnose — how Jiku's background process stands, on the tools' stderr: for
@@ -444,7 +482,7 @@ store_derive() {
 store_along() {
   rm -rf "$VIEW/along"
   o export "$VIEW/along" "$1" --along "$STORE_PATCH_AXIS" --changes >"$VIEW/along.out" 2>"$VIEW/export.err" \
-    || store_fail "jiku cannot derive the patches at $1: $(cat "$VIEW/export.err")"
+    || store_fail "jiku cannot derive the patches at $1: $(cat "$VIEW/export.err"; [ -s "$VIEW/export.err" ] || tail -n 5 "$VIEW/along.out")"
   sed -n -E 's/^  removed  ([^ ]+)  (.*)$/\1\t\2/p' "$VIEW/along.out" > "$VIEW/along.removed"
   sed -n -E 's/^Exported [0-9]+ documents? at ([^ ]+) to .*; [0-9]+ documents? wants? attention there$/\1/p' \
     "$VIEW/along.out" > "$VIEW/along.wanting"
