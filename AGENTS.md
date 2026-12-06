@@ -150,6 +150,12 @@ Things to know about the store:
   tool with the call it was, the daemon's log, its memory and its threads — an
   error of Jiku's can mislead, as any exception it does not know is reported as
   "not supported by the filesystem".
+- **Jiku's background process can run out of memory.** It has a quarter of the
+  machine's memory for its heap (4 GB on a GitHub runner), keeps what it has read
+  for each view it serves, and one process serves every tool: the release's check,
+  run after its targets were worked out, has filled it. Jiku then fails saying
+  `OutOfMemoryError`, or saying nothing. The tools ask a call which only reads
+  (`export`, `cat`, `check`) once more, of a new process, and say that they did.
 - **Where upstream deletes a file a patch changes**, the store still holds the
   patch's lines for it at later commits, with nowhere to put them; `jiku status`
   says so there. A patch whose bounds exclude those commits (as `prunecomplete`'s
