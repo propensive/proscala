@@ -14,6 +14,7 @@ scalac -d out Macro_1.scala
 scalac -Zexplanation-givens -classpath out -d out Test_2.scala       # must fail: CUSTOM EXPLANATION: Missing
 scalac -Zexplanation-givens -classpath out -d out Nested_2.scala     # must fail: CUSTOM EXPLANATION: Holder
 scalac -Zexplanation-givens -classpath out -d out NotGiven_2.scala   # must fail: NotGiven of a present type
+scalac -Zexplanation-givens -classpath out -d out Erroneous_2.scala  # must fail with two `Not found` errors, and no assertion
 scalac -Zexplanation-givens -classpath out -d out Pos_2.scala        # must succeed
 scalac -Zexplanation-givens -classpath out -d out Inline_2.scala     # must succeed
 scalac -Zexplanation-givens -classpath out -d out Candidate_2.scala  # must succeed
