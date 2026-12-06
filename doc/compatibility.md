@@ -44,6 +44,15 @@ failing implicit search reports — search outcomes, and therefore emitted
 code and TASTy, are unchanged. Neither affects any of the four questions
 for code that compiles.
 
+[searchdiag-explanation](searchdiag-explanation/searchdiag-explanation.md)
+(`explanation-givens`) is of the same kind, with one difference: a given marked
+`@internal.explanation` is removed from every search, so a given so marked
+whose macro *succeeded* would be found without the flag and not with it. The
+annotation is for a given which always aborts, as Frontier's does; for such a
+given the flag changes only which message a failing search reports, and how
+long a succeeding one takes. Like `diagnostic`, the annotation lives in
+`proscala-library`.
+
 The one footnote is searchdiag's annotation: `@scala.annotation.internal.diagnostic`
 lives in Proscala's supplementary `proscala-library` jar, so a source file
 naming it does not compile without that jar, and the annotated given's own

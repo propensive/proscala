@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 0f1862ad36e7125b14ebc76b849f7ece
++   // As `DiagnosticAnnot`: marks a given which is never a candidate, and is expanded only to
++   // supply the message of a missing-argument error.
++   @tu lazy val ExplanationAnnot: Symbol = getClassIfDefined("scala.annotation.internal.explanation")

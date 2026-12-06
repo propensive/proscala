@@ -306,6 +306,9 @@ axis
   value
     name quoteview
     parent spliceviews
+  value
+    name searchdiag-explanation
+    parent quoteview
 axis
   name upstream
   kind git

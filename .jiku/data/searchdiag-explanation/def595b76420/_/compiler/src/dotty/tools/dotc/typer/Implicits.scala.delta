@@ -1,0 +1,51 @@
+jiku 2 patch
+
+@ 1 0 0 069ca10c3d1fdfe503cf3e1e64dab0fb
++
++   /** Are givens marked `@internal.explanation` treated as explanations (`-Zexplanation-givens`,
++    *  and the annotation on the classpath)?
++    */
++   def explanationsEnabled(using Context): Boolean =
++     config.Proscala.enabled(config.Proscala.ExplanationGivens) && defn.ExplanationAnnot.exists
++
++   /** Is `sym` a given marked `@internal.explanation`, under `-Zexplanation-givens`? Such a
++    *  given is not a candidate in any search; `missingArgMsg` expands it for its message.
++    */
++   def isExplanation(sym: Symbol)(using Context): Boolean =
++     explanationsEnabled && sym.hasAnnotation(defn.ExplanationAnnot)
+
+@ 0 1 0 1354a80d152275f9035e7ab563dbbb0b
++     /** The failed argument, with the account which an `@internal.explanation` given in scope
++      *  gives of the failure in place of its own, if there is one and it gives one. The given
++      *  is typed as a candidate for `pt` would be, so that its macro is expanded, in a typer
++      *  state of its own which is then dropped; only the errors it reports are kept. A failure
++      *  which already has an account of its own (an ambiguity, or a `DiagnosticFailure`
++      *  from an `@internal.diagnostic` candidate) keeps it.
++      */
++     def explained: Tree = arg.tpe match
++       case _: AmbiguousImplicits | _: DiagnosticFailure => arg
++       case _: SearchFailureType
++       if explanationsEnabled && ctx.phase.allowsImplicitSearch =>
++         allImplicits(ctx.implicits).find(ref => isExplanation(ref.underlyingRef.symbol)) match
++           case Some(ref) =>
++             val cand = Candidate(ref, Candidate.Value, 0)
++             val typingCtx = ctx.fresh.setNewTyperState().setFreshGADTBounds
++             typedImplicit(cand, pt, EmptyTree, arg.span)(using typingCtx) match
++               case SearchFailure(tree) if tree.tpe.isInstanceOf[DiagnosticFailure] =>
++                 arg.withType(tree.tpe)
++               case _ => arg
++           case None => arg
++       case _ => arg
++
++     MissingImplicitArgument(explained, pt, where, paramSymWithMethodCallTree, ignoredInstanceNormalImport, ignoredConvertibleImplicits)
+
+@ 0 2 0 11a087888b777e600849d70316cb741c
++                     && (config.Proscala.enabled(config.Proscala.DiagnosticGivens)
++                           && cand.ref.symbol.hasAnnotation(defn.DiagnosticAnnot)
++                         || isExplanation(cand.ref.symbol)) =>
+
+@ 1 0 0 01aed65932d387790b0b1523fc9dbbe3
++         if explanationsEnabled then
++           // An `@internal.explanation` given explains a failure; it is not a way to succeed.
++           preEligible =
++             preEligible.filterConserve(candidate => !isExplanation(candidate.implicitRef.underlyingRef.symbol))

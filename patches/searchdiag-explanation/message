@@ -1,0 +1,26 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sun, 6 Dec 2026 08:21:57 +0100
+
+Expand an @internal.explanation given only to explain a failed search
+
+A given marked `@scala.annotation.internal.explanation` is never a candidate
+in an implicit search. It is removed from the eligible candidates of every
+search, and is expanded once, in `missingArgMsg`, when a missing-argument
+error is built for a failure which has no account of its own: the errors its
+macro reports become the message, as an `@internal.diagnostic` candidate's do.
+
+An explanation is wanted only when there is an error to explain, but a
+catch-all `[T] => T` marked `@internal.diagnostic` is a candidate in every
+search, tried before anything in implicit scope and again in the searches for
+each candidate's requirements. Frontier's catch-all made a search which
+succeeds take up to ten times as long (propensive/soundness#2629), and needed
+special cases to pose as a candidate which is never the answer.
+
+Enabled by `-Zexplanation-givens`. It builds on searchdiag, whose
+`DiagnosticFailure` carries the message, but not on its flag.
+`explanation` ships in the supplementary proscala-library jar.
+
+Written with Claude Code; the change and tests were run locally.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: searchdiag-explanation
