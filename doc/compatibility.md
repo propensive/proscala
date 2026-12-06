@@ -176,6 +176,13 @@ expand — need that class on the classpath. Its signature is exactly what
 upstream produces: a caller, with or without the flag, on Proscala or on
 vanilla Scala, compiles and links against it unchanged.
 
+[bareany](bareany/bareany.md) adds the object `scala.Universal`
+(`@experimental`) to the same library. Its methods are all inline, and each
+expands to the call on `java.lang.Object` it stands for, so code which uses it
+has no reference to it once compiled: only compiling such code needs the class
+on the classpath. `-Zbare-any` itself changes which programs are accepted, not
+what is generated for them, and nothing that is pickled.
+
 Those classes do not live in Proscala's `scala3-library`. The fork's five
 standard-library additions — `scala.Literate`, `scala.Spreadable`,
 `scala.Gatherable`, `scala.caps.SharedUnscoped` and

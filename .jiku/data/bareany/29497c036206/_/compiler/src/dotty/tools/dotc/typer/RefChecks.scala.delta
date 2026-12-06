@@ -1,0 +1,23 @@
+jiku 2 patch
+
+@ 2 0 0 0f46c6100c2c7f110cc03ed0ff436838
++   /** Under `-Zbare-any`, check that `sym` is not a definition in source which
++    *  overrides `toString`, `clone` or `finalize`: these are treated as final,
++    *  so that no class is written to accommodate them. What the compiler defines
++    *  itself, as it does a case class's `toString`, is not source.
++    */
++   def checkNoUniversalOverride(sym: Symbol)(using Context): Unit =
++     if config.Proscala.enabled(config.Proscala.BareAny)
++       && sym.is(Method) && sym.owner.isClass && !sym.is(Synthetic)
++       && defn.sealedUniversalMethods.exists(_.name == sym.name)
++       && sym.allOverriddenSymbols.exists(defn.sealedUniversalMethods.contains)
++     then
++       val owner = if sym.name == nme.toString_ then "Any" else "AnyRef"
++       report.error(
++         em"""${sym.name} is a universal member of $owner, which -Zbare-any makes final;
++             |it cannot be overridden""",
++         sym.srcPos)
++
+
+@ 1 0 0 19c7ba07552988b1118f29ca2ccb807e
++     checkNoUniversalOverride(sym)

@@ -1,0 +1,50 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 5 Dec 2026 09:25:46 +0100
+
+-Zbare-any: hide universal members of Any and AnyRef, and forbid overriding them
+
+Every value inherits `equals` and `getClass` from `Any`, and every reference
+`wait`, `notify`, `notifyAll`, `clone` and `finalize` from `java.lang.Object`,
+so every type has them as members whatever it is for, and their names can be
+given no other meaning: a member always wins over an extension method or a
+dynamic selection, and an inherited one over a definition further out.
+
+Under `-Zbare-any` a reference in source no longer finds them. The symbols stay
+as they are, since the compiler's own code, compiled code and overrides need
+them; a selection `x.wait()` and an identifier `wait()` drop the hidden
+alternatives from what they found, as they already drop the inaccessible ones,
+so that the name goes on to mean whatever else is in scope, or is an error
+which names the replacement. A selection from `super` is exempt, as is code
+being inlined, which was typed where it was written.
+
+`equals` is the one hidden member which classes override, and it is hidden
+with its overrides: `==` calls whichever a value has, so no call of `equals`
+is needed on any type, and hiding only `Any`'s would let a class's own source
+and its users disagree, as a case class has no `equals` until after it is
+typed. An override is known by its name and its one parameter of type `Any`;
+an overload with another parameter is the class's own member.
+
+`toString`, `eq`, `ne` and `synchronized` are hidden as the rest are.
+`toString` is hidden with its overrides, as `equals` is and for the same
+reason, being known by its name and its lack of parameters. `Predef` gives a
+nullable reference an `eq` and a `ne` of its own, which would stand in for
+the hidden ones, so those are hidden with them. The code the compiler writes
+for itself before typing it, such as an enumeration's `fromOrdinal`, which
+calls `toString`, is typed as before.
+
+`toString`, `clone` and `finalize` are the universal members which a class
+can override, other than those equality is defined by. Under the flag a
+method written in source may not: RefChecks rejects one which overrides any
+of the three, as if they were final, so that no class is written around
+them. What the compiler defines itself, as it does a case class's `toString`,
+is not source; `equals` and `hashCode` may still be overridden, as equality
+has nothing else to be defined by yet.
+
+That exemption for inlined code is the way back in: `scala.Universal`, in the
+supplementary proscala-library jar and compiled without the flag, has an
+inline method for each hidden member which is not `protected`, so
+`Universal.wait(lock)` is `lock.wait()` and `Universal.getClass(value)` is
+`value.getClass`.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bareany

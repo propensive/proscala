@@ -1,0 +1,124 @@
+jiku 2 patch
+
+@ 2 0 0 18e17a570530729b0305ffcf8cb951a9
++   /** Under `-Zbare-any`: are the universal members of `defn.hiddenUniversalMethods`
++    *  hidden from the code being typed? They are not from Java sources, nor from
++    *  code which was typed where it was written and is being inlined.
++    */
++   def hidesUniversals(using Context): Boolean =
++     config.Proscala.enabled(config.Proscala.BareAny)
++     && !ctx.isAfterTyper
++     && !ctx.compilationUnit.isJava
++     && tpd.enclosingInlineds.isEmpty
++     && !inSyntheticMethod
++
++   /** Is the code being typed the body of a method which the compiler wrote, as
++    *  it writes an enumeration's `fromOrdinal`? An anonymous function is part of
++    *  the method it is written in.
++    */
++   private def inSyntheticMethod(using Context): Boolean =
++     var owner = ctx.owner
++     while owner.exists && owner.isTerm && (!owner.is(Method) || owner.isAnonymousFunction) do
++       owner = owner.owner
++     owner.is(Method) && owner.is(Synthetic)
++
++   /** `denot` without its alternatives which are hidden universal members */
++   def withoutHiddenUniversals(denot: Denotation)(using Context): Denotation =
++     denot.filterWithPredicate(alt => !defn.isHiddenUniversal(alt.symbol))
++
++   /** Under `-Zbare-any`, `tpe` with only those alternatives which are not hidden
++    *  universal members, or `NoType` if all of them are; otherwise `tpe`. A
++    *  selection from `super` sees them all, since an override must be able to
++    *  call what it overrides.
++    */
++   def unhiddenType(tpe: Type, superAccess: Boolean)(using Context): Type = tpe match
++     case tpe: NamedType if tpe.isTerm && !superAccess && hidesUniversals =>
++       val denot = withoutHiddenUniversals(tpe.denot)
++       if denot eq tpe.denot then tpe
++       else if denot.exists then tpe.withDenot(denot)
++       else NoType
++     case _ => tpe
++
++   /** Does `tpe` refer to hidden universal members, and to nothing else? */
++   def isHiddenUniversal(tpe: Type, superAccess: Boolean)(using Context): Boolean =
++     tpe.exists && !unhiddenType(tpe, superAccess).exists
++
++   /** The error for a reference to the universal member `name` which `-Zbare-any` hides */
++   def hiddenUniversalError(name: Name)(using Context): Message =
++     val owner =
++       if name == nme.equals_ || name == nme.getClass_ || name == nme.toString_ then "Any"
++       else "AnyRef"
++     if name == nme.clone_ || name == nme.finalize_ then
++       em"""$name is a universal member of $owner, which -Zbare-any hides;
++           |a class may still call super.$name()"""
++     else if name == nme.equals_ then
++       em"""$name is a universal member of $owner, which -Zbare-any hides;
++           |use == instead, or call scala.Universal.$name"""
++     else if name == nme.ne then
++       em"""$name is a universal member of $owner, which -Zbare-any hides;
++           |negate scala.Universal.eq instead"""
++     else
++       em"""$name is a universal member of $owner, which -Zbare-any hides;
++           |call scala.Universal.$name instead"""
++
+
+@ 1 0 0 0872431be91a207317f8b30fe9fc1743
++     val hidesUniversals = this.hidesUniversals
+
+@ 0 1 0 1fbe1fdb021211a11b392c4d698ecd9b
++             val defDenot =
++               val denot = ctx.denotNamed(name, required, excluded)
++               // A hidden universal member binds nothing: the name is sought further out.
++               if hidesUniversals then withoutHiddenUniversals(denot) else denot
+
+@ 2 0 0 14e1e55cdc31029210f0b40bc026f7b1
++     // The hidden universal member which `name` was imported as, if it was
++     var hiddenImport: Name = EmptyTermName
++
+
+@ 0 1 0 0fa11cd5904d9c481b3659ad728e2746
++         else
++           val visible = unhiddenType(found, superAccess = false)
++           if !visible.exists then found match
++             case found: NamedType => hiddenImport = found.name
++             case _ =>
++           visible
+
+@ 1 0 0 1cb6e89c89ef95101a759f148db72036
++     else if !hiddenImport.isEmpty then
++       errorTree(tree, hiddenUniversalError(hiddenImport))
++     else if hidesUniversals && defn.hiddenUniversalMethods.exists(_.name == name) then
++       errorTree(tree, hiddenUniversalError(name))
+
+@ 0 1 0 0ce50c030061c5061f2ac2b62c501438
++       val checkedType = unhiddenType(accessibleType(rawType, superAccess), superAccess)
+
+@ 2 0 0 10983ba9dfc7a2951a49f9f77b00932d
++           case rawType: NamedType if isHiddenUniversal(accessibleType(rawType, superAccess), superAccess) =>
++             errorType(hiddenUniversalError(selName), tree.srcPos)
+
+@ 0 1 0 18d02e39d381216c0c11ab84b1aa671b
++       val found = findRef(tree.name, WildcardType, ExtensionMethod, EmptyFlags, qual.srcPos, altImports)
++       // `Predef`'s `eq` and `ne` for a nullable reference are hidden with the universal ones
++       val visible =
++         if !hidesUniversals then found
++         else
++           altImports.filterInPlace(alt => unhiddenType(alt, superAccess = false).exists)
++           unhiddenType(found, superAccess = false) match
++             case NoType if altImports.nonEmpty => altImports.remove(0)
++             case visible => visible
++       visible match
+
+@ 2 0 0 067ba0979ea5defc1c10bae3737f9091
++     // A hidden universal member is still a member of every type, so every
++     // conversion would seem to provide it.
++     def hiddenUniversal = hidesUniversals && {
++       val denot = qual.tpe.member(tree.name)
++       denot.exists && !withoutHiddenUniversals(denot).exists
++     }
++
+
+@ 0 1 0 1fb764357cb681241887740259f7499f
++     if ctx.mode.is(Mode.ImplicitsEnabled) && !tree.name.isConstructorName && qual.tpe.isValueType
++       && !hiddenUniversal
++     then
