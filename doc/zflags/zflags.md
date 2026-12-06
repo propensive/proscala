@@ -70,6 +70,7 @@ The names, one per gated patch:
 | `-Zdeterministic` | [deterministic](../deterministic/deterministic.md) | output independent of source order, working directory and other compilations in the JVM |
 | `-Zdiagnostic-givens` | [searchdiag](../searchdiag/searchdiag.md) | an `@internal.diagnostic` given's errors become the search-failure message |
 | `-Zdistinct-unions` | [distinctunion](../distinctunion/distinctunion.md) | a warning where a union is formed of types which cannot be told apart |
+| `-Zexplanation-givens` | [searchdiag-explanation](../searchdiag-explanation/searchdiag-explanation.md) | an `@internal.explanation` given is no candidate, and is expanded only for a failed search's message |
 | `-Zfrozen-pure` | [frozenpure](../frozenpure/frozenpure.md) | a stateful type with an explicit empty capture set classified as pure |
 | `-Zgatherable-varargs` | [gatherable](../gatherable/gatherable.md) | repeated parameters received through a `Gatherable` instance |
 | `-Zgiven-prefixes` | [givenprefix](../givenprefix/givenprefix.md) | package-object prefixes sealed on implicit candidates |
