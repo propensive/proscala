@@ -153,9 +153,12 @@ Things to know about the store:
 - **Jiku's background process can run out of memory.** It has a quarter of the
   machine's memory for its heap (4 GB on a GitHub runner), keeps what it has read
   for each view it serves, and one process serves every tool: the release's check,
-  run after its targets were worked out, has filled it. Jiku then fails saying
+  run after its targets were worked out, has filled it. Jiku 0.12.1 holds far
+  less between commands, and when its heap does fill it says that the background
+  process ran out of memory and has been stopped; earlier versions failed saying
   `OutOfMemoryError`, or saying nothing. The tools ask a call which only reads
   (`export`, `cat`, `check`) once more, of a new process, and say that they did.
+  `jiku restart` stops the process by hand.
 - **Where upstream deletes a file a patch changes**, the store still holds the
   patch's lines for it at later commits, with nowhere to put them; `jiku status`
   says so there. A patch whose bounds exclude those commits (as `prunecomplete`'s

@@ -211,12 +211,14 @@ o() {
     # Jiku's background process can run out of heap: it keeps what it has read for each
     # view it has served, and by default has a quarter of the machine's memory (4 GB on
     # a GitHub runner), which a tool run after another in one process (the release's
-    # check, after its targets) fills. Jiku then fails saying so (on its standard
-    # output) or, as often, saying nothing at all. A call which only reads, and fails
-    # in either way, is asked once more of a new process; one which writes is not, as
-    # it may have half-written.
+    # check, after its targets) fills. From 0.12.1 Jiku holds much less, and when its
+    # heap does fill it says that its background process ran out of memory and has
+    # been stopped; before that it failed with an OutOfMemoryError or, as often,
+    # saying nothing at all. A call which only reads, and fails in any of these ways,
+    # is asked once more of a new process; one which writes is not, as it may have
+    # half-written.
     [ "$rc" != 0 ] || break
-    grep -q 'OutOfMemoryError' "$out" "$err" || { [ ! -s "$out" ] && [ ! -s "$err" ]; } || break
+    grep -q 'OutOfMemoryError\|ran out of memory' "$out" "$err" || { [ ! -s "$out" ] && [ ! -s "$err" ]; } || break
     case "${1:-}" in
       export|cat|check) ;;
       *) echo >&"$STORE_ERR" "$PROSCALA_PROG: 'jiku $*' failed (status $rc) as jiku does when its background process is out of memory"; break ;;
