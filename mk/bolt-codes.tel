@@ -1790,6 +1790,9 @@ project p proscala
     error 260
       source dotc/typer/Typer.scala
       template  {} is a universal member of {}, which -Zbare-any hides; |negate scala.Universal.eq instead
+    error 261
+      source dotc/typer/Typer.scala
+      template  Context bound `{}` cannot have a capture set.
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging
