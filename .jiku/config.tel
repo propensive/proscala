@@ -312,6 +312,9 @@ axis
   value
     name bareany
     parent searchdiag-explanation
+  value
+    name arraycapset
+    parent bareany
 axis
   name upstream
   kind git

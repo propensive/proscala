@@ -1,0 +1,23 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Mon, 7 Dec 2026 07:24:25 +0100
+
+Accept a capture set on Array without separation checking
+
+Upstream #27694 made pureBaseClass trust, at Setup, the self type of a
+class which was not defined in the current run. scala.Array is loaded
+from TASTy with a self type that has no capture set, and is exempted
+from purity only under separation checking, so a file compiled with
+capture checking alone now rejects `Array[Byte]^` as a capture set on a
+pure type. The same type reaches such a file by inlining from a library
+compiled with separation checking, where the error appears at the call
+site, in code the consumer did not write.
+
+Do not trust Array's self type before the capture checking phase, which
+restores what it had before #27694: not known to be pure at Setup, pure
+during checking when separation checking is off.
+
+The change and its tests were written with the assistance of an LLM
+(Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: arraycapset

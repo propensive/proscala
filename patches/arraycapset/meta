@@ -1,0 +1,1 @@
+needed-from 4dba2ce9d8d6de1d3b1905f312f4d8de2a6967fa   # upstream #27694 made a class loaded from TASTy pure at Setup by its self type, Array included

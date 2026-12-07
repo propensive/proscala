@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 0cae7346411bccc21151895f283809a2
++               (isCaptureChecking || !bc.isDefinedInCurrentRun && bc != defn.ArrayClass)
+
+@ 1 0 0 00da626533e535e1188302a9b6a6f2e7
++               // Array is not trusted at Setup either: its self type is declared pure, yet
++               // a capture set on an array is meaningful under separation checking, and
++               // such a type reaches code compiled without it by inlining, where Setup
++               // must not reject it as a capture set on a pure type.
