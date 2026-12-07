@@ -46,5 +46,17 @@ inline method for each hidden member which is not `protected`, so
 `Universal.wait(lock)` is `lock.wait()` and `Universal.getClass(value)` is
 `value.getClass`.
 
+`asInstanceOf` is hidden too, and `Universal.cast[T](value)` stands for it.
+That one is not left to be inlined: the compiler puts `value.asInstanceOf[T]`
+in place of the call as soon as it is typed, with the type argument which was
+written. An inlined body would have a type put in its place, and capture
+checking takes a type which was written as it stands but infers the capture
+sets of one which was not, so that a cast to `Array[Byte]` would be checked
+differently; and a macro which is given the call as an argument, before any
+inlining, would not see a cast. Every parameter of `Universal`'s other
+methods is inline, so that each argument is the receiver itself and not a
+value passed to a method, which a fresh capability may not be. A pattern, and
+the casts the compiler writes for one, are unaffected, as is `isInstanceOf`.
+
 Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
 Proscala-Patch: bareany

@@ -18,7 +18,7 @@ class Gate:
 // A class may call the `clone` it inherits, through `super`; the `clone` which
 // a class of Java or of the standard library defines is an ordinary member
 class Copy extends Cloneable:
-  def duplicate(): Copy = super.clone().asInstanceOf[Copy]
+  def duplicate(): Copy = Universal.cast[Copy](super.clone())
 
 def copies(copy: Copy, array: Array[Int], list: java.util.ArrayList[String]) =
   (copy.duplicate(), array.clone(), list.clone())
@@ -104,3 +104,15 @@ extension (key: Key)
   def synchronized(text: String): String = text
 
 def freed(key: Key): Boolean = (key eq key) && key.synchronized("") == ""
+
+// A cast is written explicitly; a type test and a pattern are unaffected, and
+// so are the casts the compiler writes for them
+def narrowed(any: Any, keys: List[Any]): (Key, List[Key], Boolean, Int) =
+  val id = any match
+    case key: Key => key.id
+    case _        => 0
+
+  (Universal.cast[Key](any), Universal.cast[List[Key]](keys), any.isInstanceOf[Key], id)
+
+extension (key: Key) def asInstanceOf(text: String): String = text
+def recast(key: Key): String = key.asInstanceOf("key")

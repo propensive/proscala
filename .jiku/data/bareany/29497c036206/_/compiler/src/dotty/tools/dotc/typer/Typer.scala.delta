@@ -46,7 +46,9 @@ jiku 2 patch
 +   /** The error for a reference to the universal member `name` which `-Zbare-any` hides */
 +   def hiddenUniversalError(name: Name)(using Context): Message =
 +     val owner =
-+       if name == nme.equals_ || name == nme.getClass_ || name == nme.toString_ then "Any"
++       if name == nme.equals_ || name == nme.getClass_ || name == nme.toString_
++         || name == nme.asInstanceOf_
++       then "Any"
 +       else "AnyRef"
 +     if name == nme.clone_ || name == nme.finalize_ then
 +       em"""$name is a universal member of $owner, which -Zbare-any hides;
@@ -58,8 +60,10 @@ jiku 2 patch
 +       em"""$name is a universal member of $owner, which -Zbare-any hides;
 +           |negate scala.Universal.eq instead"""
 +     else
++       // a cast is the one which `Universal` has under another name
++       val method = if name == nme.asInstanceOf_ then "cast" else name.toString
 +       em"""$name is a universal member of $owner, which -Zbare-any hides;
-+           |call scala.Universal.$name instead"""
++           |call scala.Universal.$method instead"""
 +
 
 @ 1 0 0 0872431be91a207317f8b30fe9fc1743

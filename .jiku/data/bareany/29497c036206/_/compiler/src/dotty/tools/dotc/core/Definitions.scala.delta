@@ -1,6 +1,15 @@
 jiku 2 patch
 
 @ 2 0 0 02335001087179a514044a83296c87d0
++   /** `scala.Universal`, through which the universal members that `-Zbare-any`
++    *  hides are called, if it is on the classpath
++    */
++   @tu lazy val UniversalModule: Symbol = getModuleIfDefined("scala.Universal")
++
++   /** Is `sym` the method `scala.Universal.cast`, which stands for `asInstanceOf`? */
++   def isUniversalCast(sym: Symbol)(using Context): Boolean =
++     sym.name == termName("cast") && UniversalModule.exists && sym.owner == UniversalModule.moduleClass
++
 +   /** The universal members which `-Zbare-any` hides from selection: they stay
 +    *  members, for the code which the compiler generates and for compiled code,
 +    *  but a reference to one in source finds nothing. Those which are not
@@ -9,7 +18,7 @@ jiku 2 patch
 +   @tu lazy val hiddenUniversalMethods: Set[Symbol] = Set(
 +     Object_wait, Object_waitL, Object_waitLI, Object_notify, Object_notifyAll,
 +     Object_finalize, Object_clone, Any_getClass, Any_equals, Any_toString,
-+     Object_eq, Object_ne, Object_synchronized)
++     Object_eq, Object_ne, Object_synchronized, Any_asInstanceOf)
 +     // `Predef` gives a nullable reference an `eq` and a `ne` of its own, which
 +     // would stand in for the hidden ones
 +     ++ ScalaPredefModule.info.member(nme.eq).alternatives.map(_.symbol)
