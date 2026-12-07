@@ -1,0 +1,25 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Mon, 7 Dec 2026 10:40:36 +0100
+
+Leave a class a specialized trait's members were kept out of unchecked for them
+
+A simple anonymous class of a specialized trait, `new A[Int](2) {}`, is not
+given copies of the trait's members: Erasure replaces it with an instance of
+the trait's implementation class. Nor is a class which extends the trait at a
+type that still has a type parameter in a specialized position, as in
+
+    inline def make[T: Specialized](x: T): A[T] = new A[T](x) {}
+
+which is specialized where `make` is called. RefChecks accepts both, since
+the trait's members are concrete when it runs. PruneInlineTraits then makes
+those members deferred, and capture checking, which runs the override checks
+a second time after that, found such a class to implement none of them:
+"object creation impossible, since def foo: Int in trait A is not defined".
+
+CheckCaptures now leaves these classes out of its override check, by the
+tests Inlines.inlineParentInlineTraits uses to leave the members out. The
+implementation class, which holds the members, is checked as before.
+
+Written with the assistance of an LLM (Claude).
+
+Proscala-Patch: anonrecheck

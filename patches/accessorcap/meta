@@ -1,0 +1,1 @@
+needed-from   29497c036206d8cf4882b9b8374b2375c031adbc   # the reproduction fails on upstream from 3.10.0 on, and compiles on 3.9; what on main made the capability's owner matter there arose after 3.9 branched (exact commit not recorded)

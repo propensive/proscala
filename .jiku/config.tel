@@ -315,6 +315,15 @@ axis
   value
     name arraycapset
     parent bareany
+  value
+    name anonrecheck
+    parent arraycapset
+  value
+    name keepreader
+    parent accessorcap
+  value
+    name accessorcap
+    parent anonrecheck
 axis
   name upstream
   kind git

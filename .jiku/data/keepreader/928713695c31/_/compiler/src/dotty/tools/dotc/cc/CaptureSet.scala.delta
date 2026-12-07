@@ -1,0 +1,7 @@
+jiku 2 patch
+
+@ 0 1 0 0e43daa4995efb52119c5d81a354613c
++    *   - set mutability to Writer unless it is already known (for normal Vars)
+
+@ 1 1 0 00f35dba7ff668350e9cf3a47542a4e4
++       if mutability == Ignored then mutability = Writer

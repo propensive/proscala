@@ -1,0 +1,36 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Mon, 7 Dec 2026 12:01:43 +0100
+
+Do not charge a consumed value for an accessor's capability made elsewhere
+
+Setup gives the type of a symbol its capture-checking form the first time the
+symbol's info is asked for in the capture checking phases, mapping each
+`caps.any` in it to a root capability of its own, owned by the context's owner
+where the symbol is a parameter. For a parameter accessor of a class, such as
+`words` in
+
+    class Bits(private val words: Array[Long]^) extends caps.Mutable
+
+that owner is whichever definition first mentions the class, where the class
+was not set up before: a local value in some method, in whatever file comes
+first. There is one such capability, so every value of the class, anywhere in
+the run, has it in the capture refinement of its type.
+
+Passing a value to a `consume` parameter charges its deep capture set to the
+enclosing closures, methods and classes. The accessor's capability is in that
+set, and where it belongs to a definition somewhere else it was charged as a
+reference to something outside:
+
+    Reference `any` is not included in the allowed capture set {}
+    of the enclosing object Tests
+
+So whether a file passed capture checking depended on which other files were
+compiled with it, and in what order.
+
+Such a capability is now left out of what is charged. There it stands for
+what the consumed value itself holds, which is charged as the value; where
+the class is set up first, the set has no such element at all.
+
+Written with the assistance of an LLM (Claude).
+
+Proscala-Patch: accessorcap
