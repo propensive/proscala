@@ -43,11 +43,11 @@ So a search which succeeds never sees it; nor does a dead end inside one, a `Not
 ```scala
 def explained: Tree = arg.tpe match
   case _: AmbiguousImplicits | _: DiagnosticFailure => arg
-  case _: SearchFailureType if /* enabled, and the phase allows a search */ =>
+  case _: SearchFailureType if /* enabled, the phase allows a search, and `pt` is not an error */ =>
     allImplicits(ctx.implicits).find(ref => isExplanation(ref.underlyingRef.symbol)) match
       case Some(ref) =>
         val cand = Candidate(ref, Candidate.Value, 0)
-        val typingCtx = ctx.fresh.setNewTyperState().setFreshGADTBounds
+        val typingCtx = ctx.fresh.setExploreTyperState().setFreshGADTBounds
         typedImplicit(cand, pt, EmptyTree, arg.span)(using typingCtx) match
           case SearchFailure(tree) if tree.tpe.isInstanceOf[DiagnosticFailure] => arg.withType(tree.tpe)
           case _ => arg
@@ -56,6 +56,8 @@ def explained: Tree = arg.tpe match
 ```
 
 The explanation is asked for the type which was *sought*, once. Under searchdiag the message which survived was the first candidate's to abort, which was often the catch-all's account of some requirement deep in a chain, with nothing to say how the search came to need it. Now the macro starts from the top, and what it finds beneath is its own to follow: Frontier's tree runs from the type summoned, through each candidate and requirement, to what is missing.
+
+The state is an exploring one, as the state a search types its own candidates in is: nothing typed there is kept, and the typer does not hold its trees to having positions, which an inferred type argument of the given need not have. A type sought which is itself an error (`summon[Unknown[Int]]`, where `Unknown` is not found) is not explained: the error in the type has been reported, and is the one to fix. Before 1.6.1 the state was a committable one, and such a search stopped the compiler on the assertion `position not set for … InferredTypeTree`.
 
 An `@internal.diagnostic` given is unchanged, and the two work together: a type's own diagnostic given is a candidate in the searches the explanation's macro makes, and its account is there in the failure for the macro to pass on.
 

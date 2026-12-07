@@ -25,11 +25,13 @@ jiku 2 patch
 +     def explained: Tree = arg.tpe match
 +       case _: AmbiguousImplicits | _: DiagnosticFailure => arg
 +       case _: SearchFailureType
-+       if explanationsEnabled && ctx.phase.allowsImplicitSearch =>
++       if explanationsEnabled && ctx.phase.allowsImplicitSearch && !pt.isErroneous =>
 +         allImplicits(ctx.implicits).find(ref => isExplanation(ref.underlyingRef.symbol)) match
 +           case Some(ref) =>
 +             val cand = Candidate(ref, Candidate.Value, 0)
-+             val typingCtx = ctx.fresh.setNewTyperState().setFreshGADTBounds
++             // An exploring state, as a search's own candidates are typed in: nothing typed
++             // here is kept, and its trees need not all have positions.
++             val typingCtx = ctx.fresh.setExploreTyperState().setFreshGADTBounds
 +             typedImplicit(cand, pt, EmptyTree, arg.span)(using typingCtx) match
 +               case SearchFailure(tree) if tree.tpe.isInstanceOf[DiagnosticFailure] =>
 +                 arg.withType(tree.tpe)
