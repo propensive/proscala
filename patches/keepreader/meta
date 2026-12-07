@@ -1,0 +1,1 @@
+obsolete-from eef956ac7e0eac556bd263e42498739e9dd10d82   # fixed upstream by #27528 (Tweak associateWithStateful), which this patch is; in 3.10.2-RC1 and on main

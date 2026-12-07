@@ -40,9 +40,11 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 
 | Feature | Description | Streams | Kind | Repro | Flag |
 | ------- | ----------- | ------- | ---- | ----- | ---- |
+| [accessorcap](accessorcap/accessorcap.md) | Do not charge a consumed value for an accessor's capability made elsewhere | 3.10 | bug fix | yes | always on |
 | [adaptpath](adaptpath/adaptpath.md) | Keep a reference whose intersection type needed no box adaptation | 3.10 | bug fix | yes | always on |
 | [aliascap](aliascap/aliascap.md) | Keep root capabilities global in type alias infos | 3.9, 3.10 | bug fix | yes | `-Zalias-captures` |
 | [anonascribe](anonascribe/anonascribe.md) | Treat an anonymous class instance's ascription as inferred | 3.10 | bug fix | yes | always on |
+| [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
 | [anonspec](anonspec/anonspec.md) | Treat non-specialized anonymous-class parents as such, not as a crash | — | bug fix (crash) | yes | always on |
 | [anykindcap](anykindcap/anykindcap.md) | Do not constrain type arguments by an `AnyKind` bound's capture set | 3.10 | bug fix | yes | always on |
 | [arraycapset](arraycapset/arraycapset.md) | Accept a capture set on `Array` in code compiled without separation checking | 3.10 | bug fix | yes | always on |
@@ -84,6 +86,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [inlinetraittrace](inlinetraittrace/inlinetraittrace.md) | Give the inline calls expanded in an inline trait's child their call traces | 3.10 | bug fix (crash) | yes | always on |
 | [inlineupdate](inlineupdate/inlineupdate.md) | Propagate update classification to inline accessors | 3.9, 3.10 | bug fix | yes | always on |
 | [integratemap](integratemap/integratemap.md) | Evaluate IntegrateMap symbols in the spliced run context | 3.10 | bug fix (crash) | yes | always on |
+| [keepreader](keepreader/keepreader.md) | Keep a capture set read-only where a capturing type is formed over it again | 3.9 | bug fix | yes | always on |
 | [lazycycle](lazycycle/lazycycle.md) | Guard against cyclic LazyRef graphs in capture-checking Setup | 3.9 | bug fix (crash) | FIXME (not triggered by current Soundness) | always on |
 | [literate](literate/literate.md) | Re-type literals through a `Literate` instance in scope | 3.9, 3.10 | feature | yes | `-Zliterate-literals` |
 | [macroalias](macroalias/macroalias.md) | Strip ordinary aliases when the macro-expansion check reveals opaques | — | bug fix | yes | always on |

@@ -1,0 +1,32 @@
+jiku 2 patch
+
+@ 0 1 0 06876dff877e8fae1cb23fd64fc89a7f
++ import transform.{Recheck, PreRecheck, CapturedVars, ContextFunctionResults, Specialization}
+
+@ 2 0 0 0e76ee62f965511b1458e051c27d5a2c
++       /** Is `cls` a class which was deliberately not given copies of the members of a
++        *  specialized trait it extends (see `Inlines.inlineParentInlineTraits`)? That is
++        *   - an anonymous class which Erasure replaces with an instance of the trait's
++        *     implementation class, or
++        *   - a class extending the trait at a type which still has a type parameter in
++        *     a specialized position, which is specialized where the enclosing inline
++        *     method is called.
++        *  `PruneInlineTraits` has made the trait's own members deferred by now, so such
++        *  a class would be found to implement none of them.
++        */
++       def lacksSpecializedTraitMembers(cls: ClassSymbol, impl: Template)(using Context): Boolean =
++         def erasedToImplementation = cls.isAnonymousClass && impl.parents.exists: parent =>
++           parent.tpe.stripCapturing match
++             case Specialization(spec) =>
++               (spec.isSpecialized || spec.isFullySpecializedToTopClassesOrNothing)
++               && Specialization.isSimpleAnonymousClass(impl.parents, impl.body, spec)
++             case _ => false
++         def specializedLater = cls.baseClasses.exists: base =>
++           base != cls && base.isInlineTrait && (cls.thisType.baseType(base).stripCapturing match
++             case Specialization(spec) => spec.hasSpecializedParams && !spec.isFullySpecialized
++             case _ => false)
++         erasedToImplementation || specializedLater
++
+
+@ 0 1 0 06a96d7e415654a100e43a71a857c1bf
++           case t: Template if !lacksSpecializedTraitMembers(ctx.owner.asClass, t) =>

@@ -1,0 +1,20 @@
+jiku 2 patch
+
+@ 0 2 0 0be625893778d3431a579ef9ea551fe3
++         // Leave out a root capability which a parameter accessor of a class was given
++         // somewhere else. The type of an accessor is transformed where it is first
++         // asked for, and for a class which was not set up first, that makes the owner
++         // of the `any` in it whichever definition mentioned the class first. It comes
++         // here through the capture refinement of `arg`'s type, where it stands for
++         // what `arg` itself holds, and that is charged as `arg`: it is no reference
++         // to that other definition, in whose scope it would otherwise be accounted.
++         def isStrayAccessorCap(c: Capability) = c match
++           case c: LocalCap =>
++             c.origin match
++               case Origin.InDecl(sym, _) =>
++                 sym.is(ParamAccessor) && sym.owner.isClass && !c.owner.isContainedIn(sym.owner)
++               case _ => false
++           case _ => false
++         val consumed = argType.deepCaptureSet.filter(!isStrayAccessorCap(_))
++         capt.println(i"charging deep capture set of $arg: ${argType} = $consumed")
++         markFree(consumed, arg)

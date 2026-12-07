@@ -1,0 +1,1 @@
+needed-from   3adfcbd32a00cb078db0d80ec4f147309e59895a   # upstream #26156 (Inline Traits & Specialized Traits) introduced the classes this is about; there are no inline traits before it

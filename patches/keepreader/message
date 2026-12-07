@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Mon, 7 Dec 2026 11:34:27 +0100
+
+Keep a capture set read-only where a capturing type is formed over it again
+
+A capture set variable which is given to a type extending `Stateful` is made
+a writer's, since a value of such a type may be written through unless
+something says otherwise. `associateWithStateful` did that each time a
+capturing type was formed over the variable, also after the variable had been
+found to be read-only, and a capturing type is formed again whenever the type
+is mapped: taking a base type of it, to see a member whose signature names a
+type parameter of the class, is enough. So a value with the capture set `{}`
+could call such an update method, while it was correctly refused one whose
+signature names no type parameter.
+
+The variable is now made a writer's only while its mutability is still
+unknown. This is upstream's fix, scala/scala3 #27528 (eef956ac7e), for the
+lines of history which do not have it.
+
+Written with the assistance of an LLM (Claude).
+
+Proscala-Patch: keepreader
