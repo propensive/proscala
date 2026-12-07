@@ -42,13 +42,18 @@ and `text.scala`, which compares two points with `eq` and calls `toString`:
     toString is a universal member of Any, which -Zbare-any hides;
     call scala.Universal.toString instead
 
+and `cast.scala`, which casts a value with `asInstanceOf`:
+
+    asInstanceOf is a universal member of Any, which -Zbare-any hides;
+    call scala.Universal.cast instead
+
 and so is `final.scala`, which overrides `toString` and `clone`:
 
     toString is a universal member of Any, which -Zbare-any makes final;
     it cannot be overridden
 
 Without `-Zbare-any`, as upstream has it, `monitor.scala`, `equality.scala`,
-`text.scala` and `final.scala` compile, and
+`text.scala`, `cast.scala` and `final.scala` compile, and
 `record.scala` does not, because each name finds the member of `Object`:
 
     too many arguments for method notifyAll in class Object: (): Unit

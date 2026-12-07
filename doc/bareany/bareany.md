@@ -1,6 +1,6 @@
 # Hide the universal members of `Any` and `AnyRef`, and forbid overriding them
 
-Stops source code from finding `toString`, `equals`, `getClass`, `eq`, `ne`, `synchronized`, `wait`, `notify`, `notifyAll`, `clone` and `finalize` as members of every type, leaving their names free for a type's own vocabulary, with `scala.Universal` as the explicit way to call them; and treats `toString`, `clone` and `finalize` as final.
+Stops source code from finding `toString`, `equals`, `getClass`, `asInstanceOf`, `eq`, `ne`, `synchronized`, `wait`, `notify`, `notifyAll`, `clone` and `finalize` as members of every type, leaving their names free for a type's own vocabulary, with `scala.Universal` as the explicit way to call them; and treats `toString`, `clone` and `finalize` as final.
 
 Enabled by `-Zbare-any` ([zflags](../zflags/zflags.md)); without it, upstream's code runs at every site this patch touches. `scala.Universal` ships in the supplementary `proscala-library` jar, not in `scala3-library`; see [compatibility.md](../compatibility.md).
 
@@ -71,7 +71,7 @@ names the hidden set:
 @tu lazy val hiddenUniversalMethods: Set[Symbol] = Set(
   Object_wait, Object_waitL, Object_waitLI, Object_notify, Object_notifyAll,
   Object_finalize, Object_clone, Any_getClass, Any_equals, Any_toString,
-  Object_eq, Object_ne, Object_synchronized)
+  Object_eq, Object_ne, Object_synchronized, Any_asInstanceOf)
 ```
 
 A selection already discards the alternatives it may not access before
@@ -107,6 +107,30 @@ Only the exact symbols are hidden, with one exception. A member which
 overrides one is that type's own choice, and is selected as usual:
 `array.clone()`, `bitSet.clone()`. `clone` and `finalize` are `protected`, so
 `Universal` has no method for them.
+
+A cast is `Universal.cast[T](value)`, the one member which `Universal` has
+under another name, and the one which is not left to be inlined. The compiler
+puts `value.asInstanceOf[T]` in place of the call as soon as it is typed, with
+the type argument as it was written, in `Inlines.inlineCall`:
+
+```scala
+if defn.isUniversalCast(symbol0) then
+  tree0 match
+    case Apply(TypeApply(_, targ :: Nil), arg :: Nil) =>
+      return arg.select(defn.Any_asInstanceOf).appliedToTypeTree(targ).withSpan(tree0.span)
+```
+
+An inlined body would not be the same cast. Its type argument would be a type
+put in the place of `T`, and capture checking takes a type which was written
+as it stands, but infers the capture sets of one which was not: a cast to
+`Array[Byte]` was checked differently through an inlined wrapper. And a macro
+which is given the call as an argument, before anything is inlined, would see
+a method call where it looks for a cast. For the same reason every parameter
+of `Universal`'s other methods is `inline`: the argument is then the receiver
+itself, where a value passed to a method may not be a fresh capability.
+
+Only the cast written in source is hidden: a pattern `case text: String`, and
+the casts the compiler writes for it, are as before, and so is `isInstanceOf`.
 
 The exceptions are `equals` and `toString`, which are hidden with their
 overrides, on every type: hiding only `Any`'s would make a case class's own

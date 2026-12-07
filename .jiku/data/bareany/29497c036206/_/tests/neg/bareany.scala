@@ -59,3 +59,14 @@ def universal(label: Label, text: String, any: Any, builder: java.lang.StringBui
   label eq label // error
   text ne text // error
   label.synchronized(text) // error
+
+class Shape:
+  def circle: Circle = asInstanceOf[Circle] // error
+
+class Circle extends Shape
+
+def casts(shape: Shape, any: Any, number: Int) =
+  shape.asInstanceOf[Circle] // error
+  any.asInstanceOf[String] // error
+  number.asInstanceOf[Long] // error
+  val f: Any => String = _.asInstanceOf[String] // error

@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 2 0 0 1763f709351df9bb119757f2448e8062
++     // `Universal.cast[T](value)` is `value.asInstanceOf[T]` itself, and not an
++     // expansion which contains it: the type argument stays the tree which was
++     // written, where an expansion would have a type put in its place, and capture
++     // checking takes a type which was written as it stands, but infers the
++     // capture sets of one which was not.
++     if defn.isUniversalCast(tree0.symbol) then
++       tree0 match
++         case Apply(TypeApply(_, targ :: Nil), arg :: Nil) =>
++           return arg.select(defn.Any_asInstanceOf).appliedToTypeTree(targ).withSpan(tree0.span)
++         case _ =>
++
