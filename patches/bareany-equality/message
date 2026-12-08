@@ -16,7 +16,10 @@ With nothing in scope the comparison is an error.
 A pattern which compares by equality, a literal or a stable identifier, was
 already checked by typing `pattern == selector`, so under the flag it needs
 the same extension method and evidence. The comparison it makes when it runs
-is the one it always made.
+is the one it always made. A pattern which is a literal, a constant, an object
+or an enum case is not checked so: what it matches does not depend on any
+definition of equality for the selector's type, and the evidence would be
+asked for of every type that is matched on.
 
 `scala.Universal.equal(left, right)` is the comparison which was hidden. As
 with `Universal.cast`, the compiler puts `left == right` in place of the call

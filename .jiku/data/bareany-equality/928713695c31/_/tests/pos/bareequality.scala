@@ -64,3 +64,28 @@ def mixedInline(a: Int, b: Long, s: String, t: String): Boolean = a === b && s =
 
 inline def foldedInline(inline n: Int): String = inline if n === 0 then "zero" else "other"
 def useFoldedInline: String = foldedInline(0) + foldedInline(1)
+
+// a pattern which is a literal, a constant, an object or an enum case needs no evidence,
+// whatever the selector's type; any other stable identifier is compared, and needs it
+object Lone
+
+final val Three = 3
+
+def singletons(x: Any, colour: Colour, byte: Byte, s: String, t: String): Int = x match
+  case 1 => 1
+  case "one" => 2
+  case null => 3
+  case None => 4
+  case Lone => 5
+  case Colour.Red => 6
+  case Three => 7
+  case _ =>
+    colour match
+      case Colour.Green => 8
+      case _ =>
+        byte match
+          case Three => 9
+          case _ =>
+            s match
+              case `t` => 10
+              case _ => 11

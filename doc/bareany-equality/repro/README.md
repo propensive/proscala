@@ -3,10 +3,11 @@
 `typeclass.scala` defines evidence that two types may be compared,
 `Comparable`, and extension methods `==` and `!=` which ask for it, then
 compares numbers, text, a class of its own whose instance ignores case, and
-text against a literal pattern. `mutable.scala` has the same extension method
-and compares two arrays, and an `Int` with a `Long`, for neither of which
-there is evidence. `bare.scala` has no extension method at all. `nulls.scala`
-has inline ones which are `scala.Universal.equal`.
+text against a pattern which is a stable identifier. `mutable.scala` has the
+same extension method and compares two arrays, and an `Int` with a `Long`, for
+neither of which there is evidence. `bare.scala` has no extension method at
+all. `nulls.scala` has inline ones which are `scala.Universal.equal`.
+`patterns.scala` matches a value against patterns which need no evidence.
 
 ## To reproduce
 
@@ -31,7 +32,16 @@ scope:
     == is hidden by -Zbare-equality, and no extension method == applies;
     call scala.Universal.equal for the comparison it made
 
-for its `==`, its `!=` and its literal pattern. Without the flag both compile.
+for its `==`, its `!=` and its pattern, which is a stable identifier. Without
+the flag both compile.
+
+    scalac -Zbare-equality -experimental -d e patterns.scala
+    java -cp e:<the compiler's classpath> Patterns
+
+prints `one three two null none lone red other`. Its only evidence is for
+comparing one class of its own, yet a selector of type `Any` is matched against
+a literal, a constant, `null`, an object and an enum case: those patterns are
+not checked by typing `pattern == selector`.
 
     scalac -Zbare-equality -experimental -Yexplicit-nulls -d d nulls.scala
     java -cp d:<the compiler's classpath> Nulls

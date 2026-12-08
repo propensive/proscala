@@ -76,11 +76,19 @@ What follows from that:
   every conversion would seem to provide it.
 - **With none in scope the comparison is an error**, which names
   `scala.Universal.equal`.
-- **A pattern is checked too.** The compiler already checks a literal or
-  stable-identifier pattern by typing `pattern == selector`, so under the flag
-  that needs the extension method and its evidence. Only the check changes:
-  the comparison made when the pattern runs is still `Any`'s, whatever the
-  extension method would have done.
+- **A pattern which is a stable identifier is checked too.** The compiler
+  already checks a literal or stable-identifier pattern by typing
+  `pattern == selector`, so under the flag that needs the extension method and
+  its evidence. Only the check changes: the comparison made when the pattern
+  runs is still `Any`'s, whatever the extension method would have done.
+- **A pattern for a single value is not.** A literal (`null` is one), a
+  reference to a constant, to an object or to an enum case matches the same
+  values whatever equality the selector's type has: a literal or a constant is
+  compared as the primitive or the string it is, and an object or an enum case
+  is matched by being that object. Checking those would ask for evidence of
+  every type that is ever matched on — of `Any`, to write `case None` against
+  one — so `case 1`, `case "two"`, `case None` and `case Colour.Red` are
+  accepted against a selector of any type, as they are without the flag.
 - **Nothing the compiler writes is affected**: a case class's `equals`, a
   pattern's test, and code inlined from a library compiled without the flag.
   Nor is anything which calls `equals` itself, as a `HashMap` does.
