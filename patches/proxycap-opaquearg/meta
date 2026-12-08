@@ -1,0 +1,2 @@
+needed-from 98e67a194cc755b137cc44360c58090e0e9ba387   # as proxycap, whose choice of a proxy's type this applies to a closure inside a cast
+needed-from 1b651c85787ac95fb7b1486f7c2b8aa68267ee98   # as proxycap, whose choice of a proxy's type this applies to a closure inside a cast

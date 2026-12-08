@@ -1,0 +1,30 @@
+jiku 2 patch
+
+@ 1 0 0 0ae29ca7a78c7e040daae310821d7f18
++    *  Also on the ascription of a closure argument inside a cast, for the same purpose.
+
+@ 0 1 0 1d54cfd1821e5c3212b554b6a82dd129
++     def proxyType(tp: Type, arg: Tree = arg): Type =
+
+@ 2 0 0 16515594e583e0c30108b6580c323c7e
++     // A closure whose type mentions an object with opaque types arrives cast to that type
++     // as seen through the object's opaque proxy (see `mapOpaquesInValueArg`). Capture
++     // checking gives the operand of a cast no expected type, so the closure would be
++     // checked as if its parameters declared no capture sets, and could let one of them
++     // escape. Inside the cast, it is ascribed the type a closure's proxy is checked at.
++     val checkedArg = arg match
++       case cast @ TypeApply(fn @ Select(closure @ closureDef(_), _), targs)
++       if Feature.ccEnabled && fn.symbol == defn.Any_typeCast && !isByName =>
++         val closureType = closure.tpe.widen
++         val checkedType = proxyType(closureType, closure)
++         val checkedInferred = proxyInferred
++         proxyInferred = false
++         val ascribed = Typed(closure, TypeTree(closureType)).withSpan(closure.span)
++         if (checkedType ne closureType) || checkedInferred then
++           ascribed.putAttachment(ProxyCaptures, (checkedType, checkedInferred))
++         cpy.TypeApply(cast)(cpy.Select(fn)(ascribed, fn.name), targs)
++       case _ => arg
++
+
+@ 0 1 0 061b1d03de0b13951f9c7d27d1089a17
++       var newArg = checkedArg.changeOwner(ctx.owner, boundSym)

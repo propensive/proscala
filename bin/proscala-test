@@ -265,6 +265,7 @@ while IFS= read -r c; do
   while IFS= read -r f; do
     read -r root kind opts <<<"$(test_root "$f")"
     [ -n "$root" ] || continue
+    case "$f" in *.check) continue ;; esac   # a test's expected output, not a unit of its own
     rest="${f#"$root"/}"
     case "$rest" in */*) unit="$root/${rest%%/*}" ;; *) unit="$f" ;; esac
     units["$unit"]="$kind $opts"
