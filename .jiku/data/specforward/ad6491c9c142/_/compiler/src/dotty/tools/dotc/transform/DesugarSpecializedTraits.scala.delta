@@ -1,0 +1,37 @@
+jiku 2 patch
+
+@ 2 0 0 1ffbc0193c9ab41019503e08481bdd58
++     // The expansions of the calls found in the bodies of inline methods and inline traits
++     val expansionsInInlineBodies = mutable.ListBuffer.empty[Tree]
++
+
+@ 0 2 0 15d99818236cf950134f87146c1ce310
++           if methSpec.isSpecialized || methSpec.isFullySpecializedToTopClassesOrNothing => 
++             // The call may have come with the body of an inline trait, from another file,
++             // which is then the file its arguments are written in.
++             val inlinedTree = Inlines.inlineCall(tree)(using specializedTraitCtx.withSource(tree.source))
+
+@ 0 1 0 123134a591d1cf9d01b91f1bfe192752
++             val expansion = transformFollowingDeep(super.transform(inlinedTree))(using newInlineCtx)
++             // The body of an inline method or an inline trait is what TASTy keeps of it, to
++             // be expanded wherever a later run uses it, and it cannot hold the expansion of
++             // a call: the call's arguments are marked in it as written at the call site,
++             // where no later expansion substitutes anything. The call stays, to be expanded
++             // where the body goes, which can be after this phase; so the specializations
++             // its expansion names are still generated here.
++             if inInlineBody then
++               expansionsInInlineBodies += expansion
++               tree
++             else expansion
+
+@ 0 1 0 071dcfacccb06ac6103da96564491c50
++     collectReferencedSpecializations(stats ::: expansionsInInlineBodies.toList, localCache)
+
+@ 3 0 0 088f4a9f6cfd520b1b3efe7be2d53bab
++   /** Is the owner inside an inline method, or an inline trait written in source? A generated
++    *  interface trait is an inline trait too, but nothing is inlined from its body.
++    */
++   private def inInlineBody(using Context): Boolean =
++     ctx.owner.ownersIterator.exists: sym =>
++       sym.isInlineMethod || sym.isInlineTrait && !sym.isSpecializedTraitInterface
++

@@ -1,0 +1,29 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 16:44:31 +0100
+
+Use the specialization of a trait which the classpath already has
+
+Every run which names a specialization of a specialized trait generated its
+interface trait, and its implementation class if it instantiated it, whether
+or not an earlier run had put the same classes on the classpath. Two modules
+then held classes of one name, compiled from different sources, and which was
+loaded depended on the order of the classpath (issue 103).
+
+For a trait read from the classpath, a specialization the classpath has is
+now used as it is, and nothing is generated for it. For a trait this run
+compiles, anything the classpath has was generated from the trait as it used
+to be, and is generated again as before.
+
+An implementation class can be generated in a later run than its interface
+trait, which a type test alone generates. Two things about an interface read
+from TASTy are then put right. It holds the definitions the trait gave it,
+which read back as an inline body, though in the run which generates it it
+has none: `defsToInline` gives none, so that its implementation class is not
+given them twice. And its copies of the trait's parameters, private fields
+without a right-hand side, read back as deferred, so the implementation class
+was told it does not define them: they are made as they were.
+
+Written with the assistance of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: specreuse

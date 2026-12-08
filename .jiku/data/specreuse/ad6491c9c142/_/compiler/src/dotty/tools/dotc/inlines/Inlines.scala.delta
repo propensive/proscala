@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 0 1 0 11399cc49ade8b1f124deadd3b9ce753
++       // A generated interface trait holds the definitions it was given by the trait it
++       // specializes, which its implementation class is given by that trait as well. In the
++       // run which generates it, it has no body to inline; read from TASTy it has, and it is
++       // not to be inlined a second time.
++       case Block(defs, _) if traitSym.isInlineTrait && !traitSym.isSpecializedTraitInterface => defs

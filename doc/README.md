@@ -121,7 +121,10 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [sharedunscoped](sharedunscoped/sharedunscoped.md) | A shared, level-exempt classifier: `caps.SharedUnscoped` | 3.9, 3.10 | feature | yes | always on |
 | [skolemcap](skolemcap/skolemcap.md) | Widen skolems in retains sets to the top capability | 3.9, 3.10 | bug fix | yes | `-Zretains-skolems` |
 | [smap](smap/smap.md) | `-Zinline-source-maps`: JSR-45 SMAP attributes mapping inlined code to its source files | 3.9, 3.10 | feature | yes | `-Zinline-source-maps` |
+| [specforward](specforward/specforward.md) | Leave a specialized call in an inline body to be expanded where the body goes | 3.10 | bug fix | yes | always on |
 | [speclocal](speclocal/speclocal.md) | Inline the traits of a class which a specialized method call brings with it | 3.10 | bug fix | yes | always on |
+| [specparams](specparams/specparams.md) | Know a specialized trait's type parameters by symbol when substituting them | 3.10 | bug fix | yes | always on |
+| [specreuse](specreuse/specreuse.md) | Use the specialization of a trait which the classpath already has | 3.10 | bug fix | yes | always on |
 | [specsuper](specsuper/specsuper.md) | Keep the class a specialized trait extends as its specializations' superclass | 3.10 | bug fix | yes | always on |
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
 | [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9, 3.10 | bug fix | yes | always on |
