@@ -39,6 +39,8 @@ val d: Text = Text("hello").decompose
 // error: Text is a pure type, it makes no sense to add a capture set to it
 ```
 
+Upstream #27730 (on `main`, in the 3.11 cycle) stopped the setup phase mapping a type twice, which is what made the empty capture set in this example: from there on it compiles without the flag.
+
 **2. Broken override via a boxed pure tuple.** A tuple of pure element types in a type-member (invariant) position was given a fresh capture variable, so the derived instance's method type became `Quanta{ type Form = (Pounds, Stones)^'s1 }` and no longer overrode the trait's pure `text(value: Self)`:
 
 ```scala

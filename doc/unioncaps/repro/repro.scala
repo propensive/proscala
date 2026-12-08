@@ -1,8 +1,7 @@
 import language.experimental.captureChecking
 import language.experimental.separationChecking
-type U = Int | Array[Int]^{} | Array[Long]^{}
 object O:
-  def m(): U = 1
-  def use(): U =
+  def m(): Int | Array[Int] = 1
+  def use(): Int | Array[Int] =
     val r = m()
     r

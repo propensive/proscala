@@ -40,6 +40,10 @@
 #   reports <regex> <args>          its output must match <regex>, either way
 #   runs <regex> <classpath> <main> running <main> must print a match for <regex>
 #   skip <reason>                   this spec does not apply here
+#   upstream_has <commit>           true if the compiler under test is built from
+#                                   an upstream which has that scala/scala3 commit
+#                                   (with --stock, the release's tag): for a spec
+#                                   whose result an upstream change alters
 #
 # scalac runs with -color:never; $DIST is the distribution directory, $TARGET
 # the upstream commit, $SCALA_VERSION the version the tree builds as, and
@@ -87,12 +91,15 @@ else
   JAVA_CP="$DIST/lib/*:$DIST/deps/*"
   COMPILER_CP="$(ls "$DIST"/lib/scala3-compiler*.jar | head -1)"
 fi
-export DIST TARGET SCALA_VERSION COMPILER_CP
+# the upstream commit the compiler under test is built from
+if [ -n "$stock" ]; then COMPILER_COMMIT="$(resolve_target "$stock")"; else COMPILER_COMMIT="$TARGET"; fi
+export DIST TARGET SCALA_VERSION COMPILER_CP COMPILER_COMMIT
 
 # --- spec helpers (run inside a spec's subshell) -------------------------------------
 LOG=""
 fail() { echo "FAILED: $*" >> "$LOG"; exit 1; }
 skip() { echo "SKIPPED: $*" >> "$LOG"; exit 77; }
+upstream_has() { is_anc "$1" "$COMPILER_COMMIT"; }
 _scalac() { # _scalac <args> — run, log, and leave the output in $OUTPUT and status in $STATUS
   echo "\$ scalac $*" >> "$LOG"
   set +e; OUTPUT="$(scalac_cmd -color:never "$@" 2>&1)"; STATUS=$?; set -e
