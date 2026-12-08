@@ -1,0 +1,30 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 16:30:29 +0100
+
+-Zbare-equality: hide == and !=, so that each means an extension method
+
+`==` and `!=` are members of every type, so neither can be given a meaning by
+an extension method: a member always wins. Under `-Zbare-equality` a reference
+in source no longer finds them, as `-Zbare-any` hides the other universal
+members and by the same means, so that `a == b` is a call of whichever
+extension method `==` is in scope, which can ask for evidence that the two
+types may be compared and decide how. Hidden with `Any`'s are the `==` and
+`!=` which each primitive class defines for itself, which are what `1 == 2`
+and `1 == 2L` select; a `==` which any other class defines is its own member.
+With nothing in scope the comparison is an error.
+
+A pattern which compares by equality, a literal or a stable identifier, was
+already checked by typing `pattern == selector`, so under the flag it needs
+the same extension method and evidence. The comparison it makes when it runs
+is the one it always made.
+
+`scala.Universal.equal(left, right)` is the comparison which was hidden. As
+with `Universal.cast`, the compiler puts `left == right` in place of the call
+as soon as it is typed, choosing a primitive class's own `==` as overloading
+resolution would: two numbers are compared as numbers, a constant is folded,
+and a reference compared with `null` is known not to be null afterwards, also
+where the call is in an inline method and where it is negated there. An
+extension method `==` does not get the warning that it can never be selected.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bareany-equality

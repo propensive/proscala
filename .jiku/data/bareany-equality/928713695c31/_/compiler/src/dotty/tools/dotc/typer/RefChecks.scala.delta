@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 0f5476ec8cd581df066eda6a372bb383
++               // a `==` which `-Zbare-equality` hides stands in no extension method's way
++               && !(config.Proscala.enabled(config.Proscala.BareEquality)
++                   && defn.isHiddenEquality(member.symbol))

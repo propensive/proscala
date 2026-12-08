@@ -1793,6 +1793,9 @@ project p proscala
     error 261
       source dotc/typer/Typer.scala
       template  Context bound `{}` cannot have a capture set.
+    error 262
+      source dotc/typer/Typer.scala
+      template  {} is hidden by -Zbare-equality, and no extension method {} applies; |{} scala.Universal.equal for the comparison it made
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging

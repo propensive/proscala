@@ -314,7 +314,7 @@ axis
     parent searchdiag-explanation
   value
     name arraycapset
-    parent bareany
+    parent bareany-equality
   value
     name anonrecheck
     parent arraycapset
@@ -327,6 +327,9 @@ axis
   value
     name aliasrun
     parent accessorcap
+  value
+    name bareany-equality
+    parent bareany
 axis
   name upstream
   kind git

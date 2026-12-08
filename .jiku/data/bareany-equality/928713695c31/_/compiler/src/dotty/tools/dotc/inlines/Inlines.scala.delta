@@ -1,0 +1,40 @@
+jiku 2 patch
+
+@ 1 0 0 0bca5758a78f7f58144b8d86a90a1693
++ import Nullables.computeNullable
+
+@ 2 0 0 000bfd93d6b309a20d6523aa870bfb3d
++   /** `left == right`, as it is without `-Zbare-equality`: the `==` of `left`'s
++    *  primitive class for a `right` of a primitive class, as overloading
++    *  resolution would choose it, and otherwise that of `Any`.
++    */
++   private def universalEquality(left: Tree, right: Tree)(using Context): Apply =
++     val operand = right.tpe.widen.dealias.classSymbol
++     val primitive =
++       if !operand.isPrimitiveValueClass then NoSymbol
++       else
++         left.tpe.widen.member(nme.EQ).alternatives.map(_.symbol).find: alt =>
++           alt.owner.isPrimitiveValueClass && alt.info.firstParamTypes.match
++             case param :: Nil => param.classSymbol == operand
++             case _ => false
++         .getOrElse(NoSymbol)
++     tpd.Apply(left.select(if primitive.exists then primitive else defn.Any_==), right :: Nil)
++
+
+@ 3 0 0 0fb9a73cf6064ec613189525aa2cbadf
++     // `Universal.equal(left, right)` is `left == right` itself, for the same
++     // reason: what tells whether a reference is null, and what folds a constant,
++     // know the comparison by its symbol.
++     if defn.isUniversalEqual(tree0.symbol) then
++       tree0 match
++         case Apply(_, left :: right :: Nil) =>
++           // an argument which was itself an inline parameter's is wrapped or
++           // ascribed, and a null which is either is not known for one
++           def bare(operand: Tree): Tree = stripInlined(operand) match
++             case literal @ Literal(Constant(null)) => literal
++             case Typed(expr, _) if bare(expr).isInstanceOf[Literal] => bare(expr)
++             case _ => operand
++           return ConstFold.Apply(universalEquality(bare(left), bare(right)))
++             .withSpan(tree0.span).computeNullable()
++         case _ =>
++

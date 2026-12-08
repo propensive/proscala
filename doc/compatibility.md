@@ -183,6 +183,12 @@ has no reference to it once compiled: only compiling such code needs the class
 on the classpath. `-Zbare-any` itself changes which programs are accepted, not
 what is generated for them, and nothing that is pickled.
 
+[bareany-equality](bareany-equality/bareany-equality.md) adds `equal` to that
+object, which the compiler replaces with the comparison itself where it is
+called. `-Zbare-equality` changes which programs are accepted, and which
+method a `==` or `!=` in source calls; nothing that is pickled differs but for
+that call.
+
 Those classes do not live in Proscala's `scala3-library`. The fork's five
 standard-library additions — `scala.Literate`, `scala.Spreadable`,
 `scala.Gatherable`, `scala.caps.SharedUnscoped` and
