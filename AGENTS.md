@@ -506,8 +506,10 @@ its `release/<name>/`. For each patch the tree carries, it runs:
   ```
 
   with the helpers `compiles`, `fails_with <regex>`, `reports <regex>` (output
-  must match, success or not), `runs <regex> <classpath> <main>`, `fail` and
-  `skip`, and `$DIST`, `$COMPILER_CP` and `$SCALA_VERSION` for anything else. A
+  must match, success or not), `runs <regex> <classpath> <main>`, `fail`,
+  `skip` and `upstream_has <commit>` (whether the compiler under test is built
+  from an upstream with that commit, for a spec whose result an upstream change
+  alters), and `$DIST`, `$COMPILER_CP` and `$SCALA_VERSION` for anything else. A
   gated patch's `without_feature` is run too, on the same compiler without the
   flag, which proves the gate.
 - **its own tests** — every upstream-style test the patch adds under `tests/`,

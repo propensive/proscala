@@ -36,7 +36,7 @@ fix a *use site*.
 
 ## Reproduction
 
-Eight lines ([repro/repro.scala](repro/repro.scala)), no compiler flags at
+Eight lines ([repro/aliased.scala](repro/aliased.scala)), no compiler flags at
 all — the two language imports are the whole configuration, and both are
 needed (without `separationChecking` there is no strict mutability and the
 file compiles unpatched):
@@ -66,6 +66,12 @@ cannot flow into capture set 's2 of Unscoped elements.
 and that fresh classifies as `Any` rather than `Unscoped`, so it cannot flow
 into the local set. Replacing the union with a bare `Array[Int]^{}` compiles
 unpatched. With the patch, the file compiles as written.
+
+Upstream #27730 (on `main`, in the 3.11 cycle) stopped `cc.Setup` mapping a
+type twice, and since then the union above keeps its `^{}` and compiles
+unpatched. The classifier gap remains on every upstream: the same file with
+the members written `Int | Array[Int]`, without the `^{}`
+([repro/repro.scala](repro/repro.scala)), still fails with the same note.
 
 ## The solution
 
