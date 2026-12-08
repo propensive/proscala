@@ -1,0 +1,16 @@
+jiku 2 patch
+
+@ 2 0 0 173e85aed258d3120f0243fb3a2a9fb5
++   /** Is `sym` the method `scala.Universal.equal`, which stands for `==`? */
++   def isUniversalEqual(sym: Symbol)(using Context): Boolean =
++     sym.name == termName("equal") && UniversalModule.exists && sym.owner == UniversalModule.moduleClass
++
++   /** Is `sym` a `==` or a `!=` which `-Zbare-equality` hides: that of `Any`, or
++    *  one of those which a primitive class defines for itself, which are what
++    *  `1 == 2` and `1 == 2L` select? A `==` which any other class defines is its
++    *  own member.
++    */
++   def isHiddenEquality(sym: Symbol)(using Context): Boolean =
++     sym == Any_== || sym == Any_!=
++     || (sym.name == nme.EQ || sym.name == nme.NE) && sym.owner.isPrimitiveValueClass
++

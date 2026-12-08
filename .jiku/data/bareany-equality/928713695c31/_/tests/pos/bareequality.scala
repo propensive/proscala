@@ -1,0 +1,66 @@
+//> using options -Zbare-equality -Yexplicit-nulls -experimental
+
+import scala.Universal
+
+trait Eq[-L, -R]:
+  def equal(left: L, right: R): Boolean
+
+object Eq:
+  given Eq[Int, Int] = (left, right) => Universal.equal(left, right)
+  given Eq[Int, Long] = (left, right) => Universal.equal(left, right)
+  given Eq[Boolean, Boolean] = (left, right) => Universal.equal(left, right)
+  given Eq[String, String] = (left, right) => Universal.equal(left, right)
+  given Eq[Option[Int], None.type] = (left, right) => Universal.equal(left, right)
+
+extension [L](left: L)
+  def ==[R](right: R)(using eq: Eq[L, R]): Boolean = eq.equal(left, right)
+  def !=[R](right: R)(using eq: Eq[L, R]): Boolean = !eq.equal(left, right)
+
+class Own:
+  def ==(that: Own): Boolean = true
+
+def test(a: Int, b: Int, l: Long, s: String, t: String, own: Own, option: Option[Int]): Boolean =
+  a == b && a != b && a == l && s == t && s != t && true == false && own == own
+  && a.==(b) && option == None
+
+def matched(a: Int, s: String): Int =
+  val one = a match
+    case 1 => 1
+    case _ => 2
+  val two = s match
+    case "one" => 1
+    case _ => 2
+  one + two
+
+// the comparison is itself: a reference compared with null is not null afterwards
+def length(text: String | Null): Int =
+  if Universal.equal(text, null) then 0 else text.length
+
+def lengthNot(text: String | Null): Int =
+  if !Universal.equal(text, null) then text.length else 0
+
+// a constant is folded
+inline def folded(inline n: Int): String =
+  inline if Universal.equal(n, 0) then "zero" else "other"
+
+def useFolded: String = folded(0) + folded(1)
+
+// primitives are compared as primitives, of either type
+def primitive(a: Int, l: Long, c: Char, d: Double, flag: Boolean): Boolean =
+  Universal.equal(a, l) && Universal.equal(c, a) && Universal.equal(d, a) && Universal.equal(flag, true)
+
+case class Pair(left: Int, right: String)
+enum Colour:
+  case Red, Green
+
+// an inline method which makes the comparison is the comparison too
+extension [L](inline left: L)
+  transparent inline def ===[R](inline right: R): Boolean = Universal.equal(left, right)
+  transparent inline def =!=[R](inline right: R): Boolean = !Universal.equal(left, right)
+
+def lengthInline(text: String | Null): Int = if text === null then 0 else text.length
+def lengthNotInline(text: String | Null): Int = if text =!= null then text.length else 0
+def mixedInline(a: Int, b: Long, s: String, t: String): Boolean = a === b && s === t && a =!= b
+
+inline def foldedInline(inline n: Int): String = inline if n === 0 then "zero" else "other"
+def useFoldedInline: String = foldedInline(0) + foldedInline(1)

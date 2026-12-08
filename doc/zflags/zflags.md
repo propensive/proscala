@@ -66,6 +66,7 @@ The names, one per gated patch:
 | --- | --- | --- |
 | `-Zalias-captures` | [aliascap](../aliascap/aliascap.md) | root capabilities stay global in type alias infos |
 | `-Zbare-any` | [bareany](../bareany/bareany.md) | `toString`, `equals`, `getClass`, `asInstanceOf`, `eq`, `ne`, `synchronized`, `wait`, `notify`, `notifyAll`, `clone` and `finalize` hidden from selection; `scala.Universal` reaches them; `toString`, `clone` and `finalize` may not be overridden |
+| `-Zbare-equality` | [bareany-equality](../bareany-equality/bareany-equality.md) | `==` and `!=` hidden from selection, on every type and on the primitive types, so that each is an extension method in scope; `scala.Universal.equal` is the comparison they made |
 | `-Zbolt-codes` | [boltcodes](../boltcodes/boltcodes.md) | every error and warning labelled with its bolt code |
 | `-Zcheck-inlined-closures` | [inlinedclosures](../inlinedclosures/inlinedclosures.md) | bodies of closures inlined from compiled code capture-checked |
 | `-Zdeterministic` | [deterministic](../deterministic/deterministic.md) | output independent of source order, working directory and other compilations in the JVM |
