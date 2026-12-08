@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 2 0 0 06ff466b6432c8f202a7b4ff6dd35802
++   /** `left == right`, as it is on every type without `-Zbare-equality`: the
++    *  comparison of two numbers or two booleans, whether `right` is null too if
++    *  `left` is null, and otherwise `left.equals(right)`. There is no `!=`:
++    *  negate this.
++    *
++    *  The compiler puts the comparison itself in place of a call, as soon as it
++    *  has typed it, so that a primitive is compared as one, a constant is folded
++    *  and a reference compared with `null` is known not to be null afterwards.
++    */
++   transparent inline def equal(inline left: Any, inline right: Any): Boolean = left == right
++

@@ -1,0 +1,23 @@
+jiku 2 patch
+
+@ 0 1 0 0bde83f58e5aefc71d17e724353e15a5
++     (config.Proscala.enabled(config.Proscala.BareAny)
++       || config.Proscala.enabled(config.Proscala.BareEquality))
+
+@ 0 1 0 170aff4bc4d3c0d811f89b5c4bdb22d4
++     val universals = config.Proscala.enabled(config.Proscala.BareAny)
++     val equality = config.Proscala.enabled(config.Proscala.BareEquality)
++     denot.filterWithPredicate: alt =>
++       !(universals && defn.isHiddenUniversal(alt.symbol))
++       && !(equality && defn.isHiddenEquality(alt.symbol))
+
+@ 1 0 0 1689d02f0a8dcf5e13187953b647fb09
++     if name == nme.EQ || name == nme.NE then
++       val negated = if name == nme.NE then "negate" else "call"
++       return em"""$name is hidden by -Zbare-equality, and no extension method $name applies;
++                  |$negated scala.Universal.equal for the comparison it made"""
+
+@ 0 1 0 04a7692dab9ae67b1cae722036d60c42
++     else if hidesUniversals && config.Proscala.enabled(config.Proscala.BareAny)
++         && defn.hiddenUniversalMethods.exists(_.name == name)
++     then

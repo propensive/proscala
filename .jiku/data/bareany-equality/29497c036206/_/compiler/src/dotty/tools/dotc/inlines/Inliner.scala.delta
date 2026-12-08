@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 0 1 0 19f80a2714eae6730acc733ffb500d5e
++ import Nullables.{computeNullable, computeNullableDeeply}
+
+@ 0 1 0 0120e5da5287523b1544f8f7c2ef2ab7
++           // Under `-Zbare-equality` a `!=` is an inline method which negates
++           // `Universal.equal`: what that tells about a reference compared with
++           // null has to pass through the negation here, as it does in source.
++           if res.symbol == defn.Boolean_! && config.Proscala.enabled(config.Proscala.BareEquality)
++           then res.computeNullable()
++           else res

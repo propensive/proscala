@@ -19,6 +19,8 @@ object Proscala:
       "Keep root capabilities global in type alias infos under capture checking.")
     case BareAny extends Feature("bare-any", "bareany",
       "Hide equals, getClass and the monitor, clone and finalize members of AnyRef from selection; scala.Universal reaches them.")
+    case BareEquality extends Feature("bare-equality", "bareany-equality",
+      "Hide == and != from selection, on every type and on the primitive types which define their own, so that each means an extension method which is in scope; scala.Universal.equal is the comparison they made.")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",
       "Capture-check the bodies of closures inlined from compiled code.")
     case DiagnosticGivens extends Feature("diagnostic-givens", "searchdiag",
