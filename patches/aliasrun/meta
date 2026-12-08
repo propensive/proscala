@@ -1,0 +1,1 @@
+needed-from   def595b7642017ba7b70fcce89055caaeee3c90a   # the crash shows from upstream #27730 (ec90b73676) on; carried from the 3.10 stream's commit, just before it, where the code is the same and the fix changes nothing, so that the stream tests it

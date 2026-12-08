@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 0 1 0 045bc0ff048e43b7062fcda78a4eb9a7
++         // In the map's context, not the one the map was made in: a lazy reference
++         // which is forced in a later run is mapped in that run (see `mapOver`).
++         val t1 = t.dealiasKeepAnnotsAndOpaques(using mapCtx)

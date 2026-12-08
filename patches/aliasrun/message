@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 10:35:09 +0100
+
+Follow an alias in the run a lazy reference is forced in
+
+A type map which follows aliases, as the one with which capture checking
+rewrites the types of a compilation is, looks up the alias in the context the
+map was made in. A lazy reference which the map leaves in a type may be forced
+in a later run, when a file which was suspended for a macro is compiled:
+`TypeMap.mapOver` then maps what it refers to in that run, by replacing the
+map's own context, `mapCtx`, for as long as it takes. `FollowAliasesMap` did
+not use `mapCtx`, but the context its constructor was given, so a type in the
+later run had its alias looked up in the earlier one, and the compiler stopped
+with "denotation ... invalid in run".
+
+It shows from upstream #27730 on, which has the map follow the aliases of a
+type it has not yet mapped: the alias of an opaque type from a library, read
+for the first time in the second run, where the first run had mapped the info
+of the package the type is in.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: aliasrun
