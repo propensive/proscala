@@ -717,7 +717,8 @@ $(PC_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(DEPS_STAMP) $(shell find presentation-
 	@rm -rf $(CLASSES)/pc $(GEN)/pc-mtags $(GEN)/pc-buildinfo
 	@mkdir -p $(CLASSES)/pc $(GEN)/pc-mtags $(GEN)/pc-buildinfo/dotty/tools/pc/buildinfo $(LIB)
 	@printf '%s\n' 'package dotty.tools.pc.buildinfo' \
-	  'object BuildInfo {' '  val scalaVersion: String = "$(VERSION)"' '}' \
+	  'object BuildInfo {' '  val scalaVersion: String = "$(VERSION)"' \
+	  '  val version: String = "$(VERSION)"' '}' \
 	  > $(GEN)/pc-buildinfo/dotty/tools/pc/buildinfo/BuildInfo.scala
 	@rm -rf $(BUILD)/mtags-shared && mkdir -p $(BUILD)/mtags-shared
 	@cd $(BUILD)/mtags-shared && jar xf $(MTAGS_SHARED_SRC)
