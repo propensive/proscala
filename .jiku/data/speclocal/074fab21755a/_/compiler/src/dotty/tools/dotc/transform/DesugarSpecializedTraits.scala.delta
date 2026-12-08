@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 0 1 0 01c75cf9b89883150c6d4e0ad8e47d3a
++             // This runs once the unit has been traversed, so `specializeInlineTraits` never
++             // sees a class which the call brings with it. One which is replaced by an
++             // implementation class needs nothing more; any other still needs the bodies of
++             // its inline traits, which were held back until its type arguments were known.
++             val newInlineCtx = ctx.fresh.setInlineTraitState(
++               ctx.inlineTraitState.copyInPhase(InlineTraitState.InlineContext.InlineTraits)
++             )
++             transformFollowingDeep(super.transform(inlinedTree))(using newInlineCtx)

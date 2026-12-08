@@ -102,6 +102,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [parenarrow](parenarrow/parenarrow.md) | Forget a parenthesized type's elements once it is not a parameter list | 3.9 | bug fix (crash) | yes | always on |
 | [permitlazy](permitlazy/permitlazy.md) | Lazy resolution of permitted subclasses in classfile parsing | 3.9 | bug fix | yes | always on |
 | [proxycap](proxycap/proxycap.md) | Capture-check inline argument proxies within their parameters' bounds | 3.10 | bug fix | yes | always on |
+| [proxycap-opaquearg](proxycap-opaquearg/proxycap-opaquearg.md) | Check a closure argument of an inline call inside the cast to its opaque proxies | 3.10 | bug fix | yes | always on |
 | [proxyskolem](proxyskolem/proxyskolem.md) | No skolem-typed inline argument proxies under capture checking | 3.9, 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [proxywrite](proxywrite/proxywrite.md) | Let the reference decide whether an intersection with it may be written through | 3.10 | bug fix | yes | always on |
 | [prunecomplete](prunecomplete/prunecomplete.md) | Do not force completion when filtering prunable inline methods | — | bug fix (crash) | yes | always on |
@@ -120,6 +121,8 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [sharedunscoped](sharedunscoped/sharedunscoped.md) | A shared, level-exempt classifier: `caps.SharedUnscoped` | 3.9, 3.10 | feature | yes | always on |
 | [skolemcap](skolemcap/skolemcap.md) | Widen skolems in retains sets to the top capability | 3.9, 3.10 | bug fix | yes | `-Zretains-skolems` |
 | [smap](smap/smap.md) | `-Zinline-source-maps`: JSR-45 SMAP attributes mapping inlined code to its source files | 3.9, 3.10 | feature | yes | `-Zinline-source-maps` |
+| [speclocal](speclocal/speclocal.md) | Inline the traits of a class which a specialized method call brings with it | 3.10 | bug fix | yes | always on |
+| [specsuper](specsuper/specsuper.md) | Keep the class a specialized trait extends as its specializations' superclass | 3.10 | bug fix | yes | always on |
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
 | [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9, 3.10 | bug fix | yes | always on |
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |

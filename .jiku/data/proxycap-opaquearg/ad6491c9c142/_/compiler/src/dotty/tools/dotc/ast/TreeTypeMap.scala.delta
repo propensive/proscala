@@ -1,0 +1,9 @@
+jiku 2 patch
+
+@ 2 0 0 17f9aaf3be9431191307d187ef8ef989
++         case typed: Typed if typed.hasAttachment(inlines.Inliner.ProxyCaptures) && !ctx.erasedTypes =>
++           // likewise the type a closure argument is checked at, inside a cast
++           val res = super.transform(typed)
++           val (proxyType, inferred) = typed.attachment(inlines.Inliner.ProxyCaptures)
++           res.putAttachment(inlines.Inliner.ProxyCaptures, (mapType(proxyType), inferred))
++           res
