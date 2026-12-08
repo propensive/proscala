@@ -1,0 +1,30 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 12:00:12 +0100
+
+Inline the traits of a class which a specialized method call brings with it
+
+A class defined in a specialized inline method — a local class, or an anonymous
+class with members or parents of its own — was left without the bodies of the
+specialized traits it extends, once the method was called with its type
+arguments:
+
+    inline def make[T: Specialized](x: T): Holder[T] =
+      class Local extends Holder[T](x)
+      new Local
+
+    make[Int](9).first
+    // AbstractMethodError: ... does not define or inherit an implementation
+    // of the resolved method 'abstract int first()' of interface Holder$$sp$scala$Int
+
+In the method the bodies are held back, as the type arguments are not known
+there. The call is inlined by `desugarSpecializedTraits` once the unit has been
+traversed, so `specializeInlineTraits`, which would have inlined them, never
+saw the class. Only an anonymous class which is replaced by an implementation
+class was provided for.
+
+The trees such a call is inlined to are now given to the phases which follow.
+
+Written with the assistance of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: speclocal

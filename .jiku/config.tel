@@ -320,13 +320,22 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent aliasrun
+    parent proxycap-opaquearg
   value
     name accessorcap
     parent anonrecheck
   value
     name aliasrun
     parent accessorcap
+  value
+    name specsuper
+    parent aliasrun
+  value
+    name speclocal
+    parent specsuper
+  value
+    name proxycap-opaquearg
+    parent speclocal
 axis
   name upstream
   kind git

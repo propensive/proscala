@@ -1,0 +1,27 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 12:00:11 +0100
+
+Keep the class a specialized trait extends as the superclass of its specializations
+
+A specialized inline trait which extends a class crashed the backend:
+
+    abstract class Base[A]
+    inline trait Holder[A: Specialized](value: A) extends Base[A]
+    final class IntHolder extends Holder[Int](1)
+
+    assertion failed: Invalid interfaces in LHolder$$sp$scala$Int;: List(LHolder;, LBase;)
+
+The trait made for a specialization, `Holder$$sp$scala$Int`, was given `Object`
+as its first parent, and the original trait's parents after it, the class among
+them. The parents which follow the first are interfaces, so the backend was
+handed a class as one.
+
+A trait's first parent is its superclass, so the specialization now keeps the
+original trait's: `Object`, or the class it extends. Erasure replaces the
+superclass of a trait by `Object`, as it does for any trait which extends a
+class.
+
+Written with the assistance of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: specsuper

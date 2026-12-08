@@ -1,0 +1,35 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 12:10:51 +0100
+
+Check a closure argument of an inline call inside the cast to its opaque proxies
+
+A block passed to an inline method could let its exclusive parameter escape,
+where the same call not inlined is rejected:
+
+    opaque type Table = Array[Int]
+    object Table:
+      class Builder extends Mutable
+      def build(lambda: Builder^ => Unit): Table
+      inline def viaInline(lambda: Builder^ => Unit): Table = build(lambda)
+
+    var later: () => Unit = () => ()
+    Table.viaInline { table => later = () => table.put(1) }   // accepted
+    later()
+
+An argument whose type mentions an object with opaque types is cast to that
+type as seen through the object's opaque proxy, before it is bound to its own
+proxy. Capture checking gives the operand of a cast no expected type, so the
+closure was checked as if its parameter declared no capture set: nothing made
+the parameter's capability local to the closure, and nothing stopped it
+leaving. The proxy's own type, which keeps a closure's parameters declared,
+was never checked against, since the cast stands between the two.
+
+Inside the cast, the closure is now ascribed the type a closure's proxy is
+checked at: its parameters and result as declared, its own capture set as the
+parameter's function type allows. The ascription carries that type as the
+proxy does, in the `ProxyCaptures` attachment which only cc Setup reads.
+
+Written with the assistance of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: proxycap-opaquearg
