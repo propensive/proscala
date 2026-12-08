@@ -1,0 +1,27 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 8 Dec 2026 16:44:31 +0100
+
+Leave a specialized call in an inline body to be expanded where the body goes
+
+`DesugarSpecializedTraits` expands every call of a specialized inline method
+whose type arguments name a type to specialize on, and did so in the body of
+an inline method or an inline trait as well. That body is what TASTy keeps,
+to be expanded at each use in a later run, and the expanded call in it holds
+its arguments marked as written at the call site, which the inliner leaves
+alone. So `inline def forward[K: Specialized] = make[K, Float]` could not be
+called from another run: the evidence for `K` stayed that of `forward`'s own
+parameter (issue 102). A call in the body of an inline trait failed in the
+same way once a later run inlined the trait.
+
+Such a call is now left as written in the body, and is expanded where the
+body is inlined, as any other inline call is. Its expansion is still made, and
+the specializations it names are still generated from it, since the body can
+be inlined after this phase, by the inliner, when the method around the call
+has no specialized type parameter of its own. A call which came with a
+trait's body is expanded in the context of the file it is written in, which
+is not the file being compiled.
+
+Written with the assistance of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: specforward

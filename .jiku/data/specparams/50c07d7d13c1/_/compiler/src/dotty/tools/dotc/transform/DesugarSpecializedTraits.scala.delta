@@ -1,0 +1,23 @@
+jiku 2 patch
+
+@ 1 2 0 1c3254104b27ff3708c2eb6e29a7dd4b
++     val freshTypeVarMap = Specialization.typeParamMap(tpMap)
+
+@ 1 2 0 156858ca546c46ac0e1acf379b3f273b
++     val freshTypeVarMap = Specialization.typeParamMap(tpMap)
+
+@ 0 3 0 12e11c30896321c20813d7d47ddf95f9
++   def getTypeMap(using Context) = Specialization.typeParamMap(specializedTypeParamsToTypeArgumentsMap)
+
+@ 4 0 0 1941109c8dfcb2b911772c43301c5e1f
++   /** A map replacing references to type parameters as `substitution` says. A reference is
++    *  known by its symbol: one read from TASTy can name its parameter where one from source
++    *  holds the symbol, and the two are then different types for the same parameter.
++    */
++   def typeParamMap(substitution: Map[Type, Type])(using Context): TypeMap =
++     val bySymbol = substitution.map((param, tp) => param.typeSymbol -> tp)
++     new TypeMap:
++       def apply(tp: Type): Type = tp match
++         case tp: TypeRef => bySymbol.getOrElse(tp.symbol, mapOver(tp))
++         case _ => mapOver(tp)
++

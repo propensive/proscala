@@ -1,0 +1,49 @@
+jiku 2 patch
+
+@ 1 0 0 1478afc73bcdd9c70c6c45ae93fe44e2
++   /** The class of this name which an earlier run generated for `spec`, if the classpath has
++    *  it. It is used as it is: generating it again would put a second class of the same name,
++    *  compiled from another source, into this run's output. That holds only for a trait which
++    *  is itself read from the classpath: for one this run compiles, a class the classpath has
++    *  was generated from the trait as it used to be.
++    */
++   def classpathClass(spec: Specialization, name: TypeName)(using Context): Option[ClassSymbol] =
++     if !spec.symbol.isDefinedInBinary then None
++     else
++       val sym = spec.symbol.owner.enclosingPackageClass.info.decl(name).symbol
++       if sym.isClass && sym.isDefinedInBinary then Some(sym.asClass) else None
++
+
+@ 0 3 0 1c36c9e3126f06a606545e2ac35c36fc
++     else SpecializationCache.classpathClass(spec, spec.newSpecializedTraitName) match
++       case Some(sym) =>
++         // The interface holds the trait's parameters as private fields without a
++         // right-hand side, which its implementation class defines under the same names.
++         // Read from TASTy, a field without a right-hand side is deferred, and an
++         // implementation class generated in this run would be told it does not define it.
++         for field <- sym.info.decls do
++           if field.isTerm && field.isAllOf(Flags.Private | Flags.Deferred) then
++             field.resetFlag(Flags.Deferred)
++         copy(interfaceSymbols = interfaceSymbols + (spec -> sym))
++       case None =>
++         val (targetSymbol, resultingCache) = genInterfaceSymbol(spec, this)
++         resultingCache.copy(newInterfaceSymbols = resultingCache.newInterfaceSymbols + (spec -> targetSymbol))
+
+@ 0 5 0 1f1ed3985c9a40fa0a97ce549df5fba9
++     else SpecializationCache.classpathClass(erased, erased.newImplementationClassName) match
++       case Some(cls) => copy(implementationSymbols = implementationSymbols + (erased -> cls))
++       case None =>
++         copy(
++           newImplementationSymbols = 
++             newImplementationSymbols + (erased -> genImplementationSymbol(erased, getInterfaceSymbol(erased)))
++         )
+
+@ 0 4 0 014ada00452643291852e8d88344cbc0
++       SpecializationCache.classpathClass(spec, spec.newImplementationClassName) match
++         case Some(cls) =>
++           withInterface.copy(implementationSymbols = withInterface.implementationSymbols + (spec -> cls))
++         case None =>
++           withInterface.copy(
++             newImplementationSymbols = 
++               withInterface.newImplementationSymbols + (spec -> genImplementationSymbol(spec, withInterface.getInterfaceSymbol(spec)))
++           )
