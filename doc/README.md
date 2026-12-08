@@ -43,6 +43,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [accessorcap](accessorcap/accessorcap.md) | Do not charge a consumed value for an accessor's capability made elsewhere | 3.10 | bug fix | yes | always on |
 | [adaptpath](adaptpath/adaptpath.md) | Keep a reference whose intersection type needed no box adaptation | 3.10 | bug fix | yes | always on |
 | [aliascap](aliascap/aliascap.md) | Keep root capabilities global in type alias infos | 3.9, 3.10 | bug fix | yes | `-Zalias-captures` |
+| [aliasrun](aliasrun/aliasrun.md) | Follow an alias in the run a lazy reference is forced in | 3.10 | bug fix | yes | always on |
 | [anonascribe](anonascribe/anonascribe.md) | Treat an anonymous class instance's ascription as inferred | 3.10 | bug fix | yes | always on |
 | [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
 | [anonspec](anonspec/anonspec.md) | Treat non-specialized anonymous-class parents as such, not as a crash | — | bug fix (crash) | yes | always on |
