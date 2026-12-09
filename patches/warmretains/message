@@ -1,0 +1,17 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 9 Dec 2026 19:38:51 +0100
+
+Keep a capture set through a type map in a run without capture checking
+
+A type map dropped a @retains annotation from the type it mapped unless
+some unit of the run was capture checked. The type of a method read from
+TASTy is made by such maps, once, by the run which first uses it, and a
+compiler which compiles several runs keeps it: a method of a capture-checked
+library, first used by a run without capture checking, had lost the capture
+sets written in its signature for every later run, though its owner still
+said it was capture checked, so that they were taken to be pure.
+
+The annotation is now mapped whatever the run checks.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: warmretains
