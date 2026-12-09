@@ -1796,6 +1796,12 @@ project p proscala
     error 262
       source dotc/typer/Typer.scala
       template  {} is hidden by -Zbare-equality, and no extension method {} applies; |{} scala.Universal.equal for the comparison it made
+    error 263
+      source dotc/typer/RefChecks.scala
+      template  {} is a universal member of Any, which -Zbare-equality makes final; |equality and hashing are defined by a typeclass, and not by overriding it
+    error 264
+      source dotc/typer/Typer.scala
+      template  {} is hidden by -Zbare-equality, as a hash agrees with one equality only; |call scala.Universal.{} for the hash it gave
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging
