@@ -1,0 +1,61 @@
+jiku 2 patch
+
+@ 1 0 0 056e8d5af28d2b3d0d1fd10433dfb60f
++       val setupId = if ctx.base.setupUnlinked then NoPhaseId else ctx.base.checkCapturesPhaseId - 1
+
+@ 1 0 0 1962c3559e8fb11e038b266e06291136
++         if setupId > NoPhaseId then d.reopenForSetup(setupId)
+
+@ 2 0 0 0bfcffad0905a5a800b8a247e6b575d3
++     /** If this version of a symbol's denotation, brought forward from an earlier run, is valid
++      *  on both sides of capture checking's `Setup`, whose phase is `setupId`, it was not
++      *  transformed by `Setup` when it was made: the earlier run did no capture checking, and
++      *  had unlinked that transformer, or first asked for it after rechecking, when the
++      *  transformer no longer does anything. This run may check captures, so end this version
++      *  at `Setup`, for the transformer to make the next one anew. The phases after the checker
++      *  see what they saw: a copy of this version, as `Recheck.transformSym` makes one, where
++      *  later versions follow it, which must stay as they are (those of a symbol from an
++      *  earlier run's source were installed by tree transformers, which will not run again);
++      *  and where none does, whatever the transformers make.
++      */
++     private def reopenForSetup(setupId: PhaseId)(using Context): Unit = this match
++       case symd: SymDenotation
++       if validFor.firstPhaseId <= setupId && setupId < validFor.lastPhaseId
++           && !symd.flagsUNSAFE.is(Package) =>
++         val valid = validFor
++         val checkerId = setupId + 1
++         // the next version has yet to be brought forward: compare phases, not periods
++         val isLatest = nextInRun.validFor.firstPhaseId <= valid.firstPhaseId
++         if isLatest || valid.lastPhaseId <= checkerId then
++           validFor = Period(valid.runId, valid.firstPhaseId, setupId)
++         else if symd.isCompleted then
++           val later: SingleDenotation = symd.copySymDenotation()
++           validFor = Period(valid.runId, valid.firstPhaseId, setupId)
++           later.insertAfter(this)
++           later.validFor = Period(valid.runId, checkerId + 1, valid.lastPhaseId)
++       case _ =>
++
+
+@ 0 4 0 17d56683601a9b8f1e6abf82daa234db
++         // a version ended for `Setup` to follow it (`reopenForSetup`): go forward from it
++         var gap = false
++         while !gap && next.validFor > valid && !next.validFor.contains(currentPeriod) do
++           if next.validFor.firstPhaseId > currentPeriod.lastPhaseId then gap = true
++           else
++             cur = next
++             next = next.nextInRun
++         if !gap && next.validFor > valid then
+
+@ 2 0 0 1c8e609cea6a24ce0003932acd03f5bf
++         var before: SingleDenotation | Null = null // the latest version which ends before currentPeriod
+
+@ 1 0 0 049a22a672c1933f163c62c73f1ad15f
++           if cur.validFor.lastPhaseId < currentPeriod.firstPhaseId
++             && (before == null || before.validFor.lastPhaseId < cur.validFor.lastPhaseId)
++           then before = cur
+
+@ 1 0 0 183aa759c4b90d7807b79c661ac7de7a
++           if (cur eq this) && before != null then
++             // No version contains currentPeriod, which follows one that was ended for
++             // `Setup` to follow it (`reopenForSetup`): go forward from that.
++             return before.current

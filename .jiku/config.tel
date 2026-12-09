@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent bareany-equality-patterns
+    parent warmretains
   value
     name accessorcap
     parent anonrecheck
@@ -351,6 +351,12 @@ axis
   value
     name bareany-equality-patterns
     parent specreuse
+  value
+    name warmsetup
+    parent bareany-equality-patterns
+  value
+    name warmretains
+    parent warmsetup
 axis
   name upstream
   kind git

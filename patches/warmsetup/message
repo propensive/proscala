@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 9 Dec 2026 19:37:33 +0100
+
+Have Setup transform a denotation brought forward from a run without it
+
+A compiler which compiles several runs keeps the denotations of the symbols
+it read from the classpath, every version of each: a new run takes them
+with their phases as they were. A run in which no unit is capture checked
+unlinks Setup as a denotation transformer, so a version made in it is valid
+from before Setup to after the checker, and a later run which does check
+captures found a library method's type as it was read, without the capture
+sets Setup implies, where a method the earlier run had not used had them. A
+capture error was lost, or a spurious one reported, by what an earlier run
+had touched.
+
+Where a run has not unlinked Setup, a version brought forward which is
+valid on both sides of it now ends at it, and the phases after the checker
+keep what they had, as a copy. The searches of Denotation.current learn
+that a version may be missing between two others.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: warmsetup

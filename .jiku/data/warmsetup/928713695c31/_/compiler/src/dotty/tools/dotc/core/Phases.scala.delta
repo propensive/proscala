@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 3 0 0 0e5a30b9896757771b0ff3fba5049303
++     /** Has this run unlinked capture checking's `Setup` as a denotation transformer, as
++      *  one in which no unit is capture checked does after its first phase? Until it has, a
++      *  denotation brought forward from an earlier run is made ready for `Setup`: see
++      *  `SingleDenotation.reopenForSetup`.
++      */
++     var setupUnlinked: Boolean = false
++
