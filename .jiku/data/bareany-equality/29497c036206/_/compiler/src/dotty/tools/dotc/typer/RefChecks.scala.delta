@@ -1,5 +1,16 @@
 jiku 2 patch
 
+@ 1 0 0 0b2ddcaeaed3b7120ce073b0d3b69b1c
++     else if config.Proscala.enabled(config.Proscala.BareEquality)
++       && sym.is(Method) && sym.owner.isClass && !sym.is(Synthetic)
++       && (defn.isUniversalEquals(sym) || sym.name == nme.hashCode_ && defn.isUniversalHash(sym))
++       && sym.allOverriddenSymbols.nonEmpty
++     then
++       report.error(
++         em"""${sym.name} is a universal member of Any, which -Zbare-equality makes final;
++             |equality and hashing are defined by a typeclass, and not by overriding it""",
++         sym.srcPos)
+
 @ 1 0 0 0f5476ec8cd581df066eda6a372bb383
 +               // a `==` which `-Zbare-equality` hides stands in no extension method's way
 +               && !(config.Proscala.enabled(config.Proscala.BareEquality)

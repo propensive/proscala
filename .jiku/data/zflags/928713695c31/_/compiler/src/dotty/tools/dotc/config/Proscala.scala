@@ -20,7 +20,9 @@ object Proscala:
     case BareAny extends Feature("bare-any", "bareany",
       "Hide equals, getClass and the monitor, clone and finalize members of AnyRef from selection; scala.Universal reaches them.")
     case BareEquality extends Feature("bare-equality", "bareany-equality",
-      "Hide == and != from selection, on every type and on the primitive types which define their own, so that each means an extension method which is in scope; scala.Universal.equal is the comparison they made.")
+      "Hide ==, !=, hashCode and ## from selection, on every type and on the primitive types which define their own, and forbid overriding equals and hashCode, so that == means an extension method which is in scope; scala.Universal.equal is the comparison they made.")
+    case BarePatterns extends Feature("bare-patterns", "bareany-equality-patterns",
+      "Match a stable-identifier pattern by the == which is in scope where it is written, as -Zbare-equality checks it, in place of equals.")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",
       "Capture-check the bodies of closures inlined from compiled code.")
     case Deterministic extends Feature("deterministic", "deterministic",

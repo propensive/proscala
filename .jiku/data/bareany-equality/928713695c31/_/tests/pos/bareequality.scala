@@ -89,3 +89,19 @@ def singletons(x: Any, colour: Colour, byte: Byte, s: String, t: String): Int = 
             s match
               case `t` => 10
               case _ => 11
+
+// a hash is `Universal`'s, as `hashCode` and `##` are hidden with `==`; a case class
+// is still given its own, and a collection of Java's still calls it
+def hashes(x: Any, s: String, pair: Pair): Int =
+  Universal.hashCode(x) + Universal.hash(s) + Universal.hash(1.0)
+
+def keyed(pair: Pair): Boolean =
+  val set = new java.util.HashSet[Pair]
+  set.add(pair)
+  set.contains(Pair(pair.left, pair.right))
+
+// a method of another shape is not the universal one
+class Hashed:
+  def hashCode(seed: Int): Int = seed
+  def equals(that: Hashed): Boolean = true
+  def use: Int = hashCode(1)

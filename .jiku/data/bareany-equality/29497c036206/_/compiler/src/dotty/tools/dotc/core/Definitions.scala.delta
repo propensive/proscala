@@ -13,4 +13,35 @@ jiku 2 patch
 +   def isHiddenEquality(sym: Symbol)(using Context): Boolean =
 +     sym == Any_== || sym == Any_!=
 +     || (sym.name == nme.EQ || sym.name == nme.NE) && sym.owner.isPrimitiveValueClass
++     || isUniversalHash(sym)
 +
++   /** Is `sym` `##`, `hashCode` or an override of `hashCode`, which
++    *  `-Zbare-equality` hides with `==`, as a hash is only as good as the
++    *  equality it agrees with? `hashCode` is overridden wherever `equals` is, so
++    *  it is hidden on every type alike, and that is decided by its parameters,
++    *  as the `hashCode` which a case class is given does not exist yet when its
++    *  own source is typed.
++    */
++   def isUniversalHash(sym: Symbol)(using Context): Boolean =
++     sym == Any_##
++     || sym.name == nme.hashCode_ && sym.is(Method) && sym.owner.isClass && {
++       sym.info match
++         case info: MethodType => info.paramInfos.isEmpty && !info.resType.isInstanceOf[MethodType]
++         case _: ExprType => true
++         case _ => false
++     }
++
++   /** Is `sym` an `equals` which takes any value, as that of `Any` does? */
++   def isUniversalEquals(sym: Symbol)(using Context): Boolean =
++     sym.name == nme.equals_ && sym.is(Method) && sym.owner.isClass && {
++       sym.info match
++         case info: MethodType =>
++           info.paramInfos match
++             case param :: Nil => param.isAny || param.isAnyRef || param.isFromJavaObject
++             case _ => false
++         case _ => false
++     }
++
+
+@ 0 8 0 03b156595cf8062717dedd810ec2a4a3
++     || isUniversalEquals(sym)

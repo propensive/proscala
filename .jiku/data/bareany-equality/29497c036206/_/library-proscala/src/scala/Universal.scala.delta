@@ -12,3 +12,15 @@ jiku 2 patch
 +    */
 +   transparent inline def equal(inline left: Any, inline right: Any): Boolean = left == right
 +
++   /** `value.hashCode`: the hash which `value`'s class gives it, which agrees
++    *  with its `equals`, or that of `Any` if it gives none. `-Zbare-equality`
++    *  hides it with `==`; this is for the code which has to give a hash to a
++    *  collection of Java's.
++    */
++   inline def hashCode(inline value: Any): Int = value.asInstanceOf[AnyRef].hashCode
++
++   /** `value.##`: as `hashCode`, but the same for two numbers which `==` takes
++    *  for equal, and `0` for `null`.
++    */
++   inline def hash(inline value: Any): Int = value.##
++

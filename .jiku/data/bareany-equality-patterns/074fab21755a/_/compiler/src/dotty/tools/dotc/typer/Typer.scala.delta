@@ -1,0 +1,45 @@
+jiku 2 patch
+
+@ 1 1 0 0bb93c67ecb13f02186be4d7e0bb7024
+
+@ 0 1 0 1a3096908dac079f0c29fdabb5175fde
++   protected def checkEqualityEvidence(tree: tpd.Tree, pt: Type)(using Context) : tpd.Tree =
+
+@ 0 8 0 0e1e07d89914c94a094ef6233cdec261
++         if config.Proscala.enabled(config.Proscala.BarePatterns)
++           && !isSingletonPattern(tree) && pt.isValueType
++         then comparedPattern(tree, pt)
++         else
++           if !(config.Proscala.enabled(config.Proscala.BareEquality) && isSingletonPattern(tree))
++           then
++             val cmp =
++               untpd.Apply(
++                 untpd.Select(untpd.TypedSplice(tree), nme.EQ),
++                 untpd.TypedSplice(dummyTreeOfType(pt)))
++             typedExpr(cmp, defn.BooleanType)
++           tree
++       case _ => tree
+
+@ 2 0 0 0d404a39c37686141e4f646e35cbbd68
++   /** Under `-Zbare-patterns`, the pattern `tree`, a stable identifier which is
++    *  not the only value of its kind, as the comparison which checks it: where
++    *  `tree == selector` was typed to see that the two may be compared, and the
++    *  pattern then left to be matched by `equals`, what is typed is the body of
++    *  a closure over the selector, `selector => tree == selector`, and the
++    *  pattern is that closure, so that what matches is what was checked. The
++    *  comparison has to be a tree of the pattern, as an attachment would not
++    *  be pickled with the body of an inline method. See `tpd.ComparedPattern`.
++    */
++   private def comparedPattern(tree: tpd.Tree, pt: Type)(using Context): tpd.Tree =
++     val errorCount = ctx.reporter.errorCount
++     val info = MethodType(nme.x_0 :: Nil)(_ => pt :: Nil, _ => defn.BooleanType)
++     val meth = newAnonFun(ctx.owner, info, coord = tree.span)
++     val test = tpd.Closure(meth, paramss =>
++       val cmp =
++         untpd.Apply(
++           untpd.Select(untpd.TypedSplice(tree), nme.EQ),
++           untpd.TypedSplice(paramss.head.head))
++       typedExpr(cmp, defn.BooleanType)(using ctx.withOwner(meth)))
++     if errorCount != ctx.reporter.errorCount then tree
++     else tpd.ComparedPattern(test.withSpan(tree.span), tree.tpe).withSpan(tree.span)
++

@@ -1,0 +1,9 @@
+jiku 2 patch
+
+@ 1 0 0 0035aa4739115bd500239fe2853ec24b
++         // Under `-Zbare-patterns` a stable identifier is the comparison which was
++         // typed for it, a closure over the selector: the test is its body.
++         case ComparedPattern(test) =>
++           val selector = ref(scrutinee).ensureConforms(test.tpe.widen.argInfos.head)
++           val compared = BetaReduce(test.select(nme.apply).appliedTo(selector))
++           TestPlan(GuardTest, compared, tree.span, onSuccess)

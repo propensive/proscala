@@ -16,11 +16,29 @@ jiku 2 patch
 +       val negated = if name == nme.NE then "negate" else "call"
 +       return em"""$name is hidden by -Zbare-equality, and no extension method $name applies;
 +                  |$negated scala.Universal.equal for the comparison it made"""
++     if name == nme.hashCode_ || name == nme.HASHHASH then
++       val method = if name == nme.HASHHASH then "hash" else "hashCode"
++       return em"""$name is hidden by -Zbare-equality, as a hash agrees with one equality only;
++                  |call scala.Universal.$method for the hash it gave"""
 
 @ 0 1 0 04a7692dab9ae67b1cae722036d60c42
 +     else if hidesUniversals && config.Proscala.enabled(config.Proscala.BareAny)
 +         && defn.hiddenUniversalMethods.exists(_.name == name)
 +     then
+
+@ 1 0 0 0df964e85bdb10df14f0bcd31f648b83
++     else if hidesUniversals && config.Proscala.enabled(config.Proscala.BareEquality)
++         && (name == nme.hashCode_ || name == nme.HASHHASH)
++     then
++       errorTree(tree, hiddenUniversalError(name))
+
+@ 1 0 0 093e9986ca256038097332ffafb02068
++         // Under `-Zbare-equality` a `==` is a method which may take evidence, and
++         // the call which was given it here was not asked what it tells about a
++         // reference compared with null.
++         if (meth.name == nme.EQ || meth.name == nme.NE) && tree.isInstanceOf[Apply]
++           && config.Proscala.enabled(config.Proscala.BareEquality)
++         then tree.computeNullable()
 
 @ 0 5 0 0a8eb44bd89aec131abea16a4fa05589
 +         if !(config.Proscala.enabled(config.Proscala.BareEquality) && isSingletonPattern(tree))

@@ -1,0 +1,82 @@
+jiku 2 patch
+
+@ 2 0 0 1e1834ae5685c63f100b8e7c04c543b9
++   /** An extractor for null comparisons which are not made yet */
++   object DeferredCompareNull:
++
++     /** Under `-Zbare-equality`, matches a comparison with null which is still a call:
++      *  `Universal.equal(tree, null)`, which is `tree == null` once it is inlined,
++      *  or a call of a transparent inline `==` or `!=` whose body is such a
++      *  comparison of its parameters, or the negation of one. A call of either
++      *  stays one where inlining is put off, in the body of an inline method and
++      *  in a quote, and tells there what the comparison it becomes would have.
++      *  The results are those of `CompareNull`.
++      */
++     def unapply(tree: Tree)(using Context): Option[(Tree, Boolean)] =
++       if config.Proscala.enabled(config.Proscala.BareEquality) then deferredTest(tree, identity, 8)
++       else None
++
++     /** The comparison with null which `tree` is, if it is one.
++      *
++      *  @param operand  what a tree of the comparison stands for: a parameter of
++      *                  the method whose body is being read is its argument
++      *  @param depth    how many more bodies may be read
++      */
++     private def deferredTest(tree: Tree, operand: Tree => Tree, depth: Int)(using Context): Option[(Tree, Boolean)] =
++       def isNull(tree: Tree): Boolean = stripInlined(operand(tree)) match
++         case Literal(Constant(null)) => true
++         case Typed(expr, _) => isNull(expr)
++         case _ => false
++
++       def comparison(left: Tree, right: Tree): Option[(Tree, Boolean)] =
++         if isNull(right) then Some((operand(left), true))
++         else if isNull(left) then Some((operand(right), true))
++         else None
++
++       stripInlined(tree) match
++         case Typed(expr, _) =>
++           deferredTest(expr, operand, depth)
++         case Block(Nil, expr) =>
++           deferredTest(expr, operand, depth)
++         case test @ Select(negated, _) if test.symbol == defn.Boolean_! =>
++           deferredTest(negated, operand, depth).map((ref, testEqual) => (ref, !testEqual))
++         case Apply(fn, left :: right :: Nil) if defn.isUniversalEqual(fn.symbol) =>
++           comparison(left, right)
++         case test @ Apply(Select(left, _), right :: Nil) if test.symbol == defn.Any_== =>
++           comparison(left, right)
++         case test @ Apply(Select(left, _), right :: Nil) if test.symbol == defn.Any_!= =>
++           comparison(left, right).map((ref, testEqual) => (ref, !testEqual))
++         case call: Apply if depth > 0 && isDeferredEquality(call.symbol) =>
++           val params = call.symbol.paramSymss.filterNot(_.exists(_.isType)).flatten
++           val args = allTermArguments(call).map(operand)
++           if params.hasSameLengthAs(args) then
++             val bindings = params.zip(args)
++             def argument(tree: Tree): Tree = tree match
++               case tree: Ident => bindings.find(_._1 == tree.symbol).fold(tree)(_._2)
++               case _ => tree
++             deferredTest(inlines.Inlines.bodyToInline(call.symbol), argument, depth - 1)
++           else None
++         case _ =>
++           None
++
++     /** Is `sym` a transparent inline `==` or `!=` with a body which can be read,
++      *  and which is not the method being defined?
++      */
++     private def isDeferredEquality(sym: Symbol)(using Context): Boolean =
++       (sym.name == nme.EQ || sym.name == nme.NE)
++       && sym.isInlineMethod && sym.is(Transparent)
++       && !ctx.owner.ownersIterator.contains(sym)
++       && inlines.Inlines.hasBodyToInline(sym)
++
++   end DeferredCompareNull
++
+
+@ 0 1 0 160e4b610e5322571ad9f5826155fc61
++       if !ctx.erasedTypes
++         && (analyzedOps.contains(tree.symbol.name.toTermName) || defn.isUniversalEqual(tree.symbol))
++       then
+
+@ 1 0 0 14b5f117d2e0c0ff0f6e4c33929f28d2
++           case DeferredCompareNull(TrackedRef(ref), testEqual) =>
++             if testEqual then setConditional(Set(), Set(ref))
++             else setConditional(Set(ref), Set())

@@ -1,6 +1,6 @@
 # bareany-equality
 
-Under `-Zbare-equality`, `==` and `!=` are no longer members of any type, so that each is whichever extension method is in scope, which can demand evidence that the two values may be compared.
+Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are no longer members of any type, and `equals` and `hashCode` cannot be overridden, so that equality is whichever extension method `==` is in scope, which can demand evidence that the two values may be compared.
 
 ## Context
 
@@ -80,7 +80,9 @@ What follows from that:
   already checks a literal or stable-identifier pattern by typing
   `pattern == selector`, so under the flag that needs the extension method and
   its evidence. Only the check changes: the comparison made when the pattern
-  runs is still `Any`'s, whatever the extension method would have done.
+  runs is still `Any`'s, whatever the extension method would have done, unless
+  [`-Zbare-patterns`](../bareany-equality-patterns/bareany-equality-patterns.md)
+  is passed too.
 - **A pattern for a single value is not.** A literal (`null` is one), a
   reference to a constant, to an object or to an enum case matches the same
   values whatever equality the selector's type has: a literal or a constant is
@@ -113,9 +115,35 @@ if Universal.equal(text, null) then 0 else text.length   // text is not null the
 
 and it stays so where the call is in an inline method, and where it is
 negated there, so that an inline `==` and `!=` written with it behave as the
-members did under `-Yexplicit-nulls`. There is no `Universal.unequal`: negate
-`equal`. `Universal.eq`, from `bareany`, is still whether two references are
-the same object.
+members did under `-Yexplicit-nulls`. That holds too where nothing is inlined
+yet, in the body of an inline method and in a quote: there the call, or the
+call of a transparent inline `==` or `!=` whose body is one, is read for what
+it will tell once it is the comparison.
+
+```scala
+inline def orEmpty(text: String | Null): String = if text == null then "" else text
+```
+
+There is no `Universal.unequal`: negate `equal`. `Universal.eq`, from
+`bareany`, is still whether two references are the same object.
+
+### Hashing
+
+A hash is only as good as the equality it agrees with, so `hashCode` and `##`
+are hidden with `==`, on every type and by the same means: a reference in
+source finds neither, and is told of `Universal.hashCode(value)` and
+`Universal.hash(value)` (which is `##`), for the code which must give a hash
+to a collection of Java's. And a definition in source may override neither
+`equals` nor `hashCode`, as `-Zbare-any` forbids overriding `toString`:
+
+```scala
+class Point(val x: Int):
+  override def equals(that: Any): Boolean = …   // error
+  override def hashCode: Int = x                // error
+```
+
+A case class is still given both by the compiler, and a class of Java's keeps
+its own; collections which call them are unaffected.
 
 The flag changes which programs are accepted and which method a comparison
 calls; it changes nothing that is pickled.

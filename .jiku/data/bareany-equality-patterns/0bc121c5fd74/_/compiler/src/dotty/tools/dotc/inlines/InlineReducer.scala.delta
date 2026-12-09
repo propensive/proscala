@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 3 0 0 1ff7bfcbd771d4300b18d1943e68471a
++         case ComparedPattern(_) =>
++           // under `-Zbare-patterns`, a stable identifier
++           scrut =:= pat.tpe

@@ -1,0 +1,7 @@
+jiku 2 patch
+
+@ 2 0 0 08c1900867e3c433177d4ce3a3efc6b8
++     // under `-Zbare-patterns`, a stable identifier
++     case ComparedPattern(_) =>
++       Typ(erase(pat.tpe.stripAnnots.widenSkolem, isValue = true), decomposed = false)
++
