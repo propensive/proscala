@@ -2,8 +2,8 @@
 ZFLAG=-Zbare-equality
 
 with_feature() {
-  mkdir -p a b c d
-  # == and != are the extension methods, also for a pattern
+  mkdir -p a b c d e
+  # == and != are the extension methods, also for a pattern which is a stable identifier
   compiles $ZFLAG -experimental -d a typeclass.scala
   runs 'true true true true' a Test
   # and are errors where the extension method's evidence is missing
@@ -15,6 +15,9 @@ with_feature() {
   # an inline == which is Universal.equal is the comparison itself
   compiles $ZFLAG -experimental -Yexplicit-nulls -d d nulls.scala
   runs '0 4 zero other' d Nulls
+  # a pattern which is a literal, a constant, an object or an enum case needs no evidence
+  compiles $ZFLAG -experimental -d e patterns.scala
+  runs 'one three two null none lone red other' e Patterns
 }
 
 without_feature() {

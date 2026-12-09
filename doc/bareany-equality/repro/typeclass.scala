@@ -25,6 +25,10 @@ final class Name(val text: String)
   val name = Name("Two") == Name("two")
   println(s"$number $text $name ${word("two")}")
 
-def word(text: String): Boolean = text match
-  case "two" => true
-  case _ => false
+// a pattern which is a stable identifier is checked with the extension method
+def word(text: String): Boolean =
+  val two = "two"
+
+  text match
+    case `two` => true
+    case _ => false

@@ -21,3 +21,32 @@ jiku 2 patch
 +     else if hidesUniversals && config.Proscala.enabled(config.Proscala.BareAny)
 +         && defn.hiddenUniversalMethods.exists(_.name == name)
 +     then
+
+@ 0 5 0 0a8eb44bd89aec131abea16a4fa05589
++         if !(config.Proscala.enabled(config.Proscala.BareEquality) && isSingletonPattern(tree))
++         then
++           val cmp =
++             untpd.Apply(
++               untpd.Select(untpd.TypedSplice(tree), nme.EQ),
++               untpd.TypedSplice(dummyTreeOfType(pt)))
++           typedExpr(cmp, defn.BooleanType)
+
+@ 2 0 0 0d404a39c37686141e4f646e35cbbd68
++   /** Is `tree` a pattern for a value which is the only one of its kind: a
++    *  literal (`null` is one), a reference to a constant, to an object or to an
++    *  enum case? Under `-Zbare-equality` such a pattern is not checked by typing
++    *  `tree == selector`, which would ask the extension method `==` in scope for
++    *  evidence about the selector's type. What it matches does not depend on any
++    *  definition of equality for that type: a literal or a constant is compared
++    *  as the primitive or the string it is, and an object or an enum case is
++    *  matched by being that object. A pattern which is any other stable
++    *  identifier is compared by `equals`, and is still checked.
++    */
++   private def isSingletonPattern(tree: tpd.Tree)(using Context): Boolean = tree match
++     case _: Literal => true
++     case _ =>
++       val sym = tree.symbol
++       tree.tpe.widenTermRefExpr.isInstanceOf[ConstantType]
++       || sym.is(Module)
++       || sym.isAllOf(EnumValue)
++
