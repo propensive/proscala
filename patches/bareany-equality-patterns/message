@@ -1,0 +1,28 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 9 Dec 2026 08:13:08 +0100
+
+-Zbare-patterns: match a stable identifier by the == which checked it
+
+A pattern which is a stable identifier has always been checked by typing
+`pattern == selector`, and matched by `Any`'s `==`, which is `equals`. Under
+`-Zbare-equality` the comparison which is typed is an extension method, which
+asks for evidence and decides how two values are compared, but the one which
+ran was still `equals`: for a type whose typeclass equality is not its
+`equals`, the check and the test disagreed.
+
+Under `-Zbare-patterns` the comparison is typed as the body of a closure over
+the selector, and the pattern becomes that closure, as the `UnApply` of its
+`apply`: the form of a pattern whose extractor returns a `Boolean`, with the
+identifier's type. It has to be a tree, as the body of an inline method is
+pickled and typed again where it is inlined. The pattern matcher puts the
+closure's body in place of the test, so no closure is made; exhaustivity and
+reachability take the pattern for the identifier's singleton type, as before,
+and an `inline match` reduces it by that type.
+
+A literal, a constant, an object and an enum case are left as they were, so a
+match on literals is still a switch; so is a selector of the identifier's own
+type. With no extension method in scope the comparison typed is `Any`'s, and
+the code is what it was.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bareany-equality-patterns

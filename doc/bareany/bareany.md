@@ -156,7 +156,9 @@ or `finalize` is an error, as if those were `final`:
 
 The methods the compiler writes itself, as it does a case class's `toString`,
 are not source, and an overload is not an override. `equals` and `hashCode`
-may still be overridden: equality has nothing else to be defined by yet.
+may still be overridden, as under this flag alone equality has nothing else to
+be defined by: [`-Zbare-equality`](../bareany-equality/bareany-equality.md)
+gives it an extension method, and forbids overriding those two as well.
 
 One case is not freed yet: a member which a *refinement* declares, as in
 `Record { def notify: String }`, is still an error under the flag. A refined

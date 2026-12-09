@@ -1,0 +1,19 @@
+jiku 2 patch
+
+@ 1 0 0 1d7acef14ec00d921b99f7e568a48eb5
++   /** Under `-Zbare-patterns`, the pattern which a stable identifier becomes: an
++    *  `UnApply` whose function is the `apply` of a closure which compares the
++    *  identifier with its argument, the selector, by the `==` which was in scope
++    *  where the pattern was written. Its type is the identifier's. No pattern in
++    *  source is of this form, as a function has no `unapply`.
++    */
++   object ComparedPattern:
++     def apply(test: Tree, tpe: Type)(using Context): UnApply =
++       tpd.UnApply(test.select(nme.apply), Nil, Nil, tpe)
++
++     /** The closure which makes the comparison */
++     def unapply(tree: Tree)(using Context): Option[Tree] = tree match
++       case UnApply(fun @ Select(test, nme.apply), Nil, Nil) if fun.symbol.owner == defn.Function1 =>
++         Some(test)
++       case _ => None
++

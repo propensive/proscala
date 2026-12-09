@@ -137,7 +137,8 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [quoteview](quoteview/quoteview.md) | Match a quote pattern against a scrutinee which converts to an `Expr` | 3.10 | feature | yes | always on |
 | [searchdiag-explanation](searchdiag-explanation/searchdiag-explanation.md) | Expand an `@internal.explanation` given only to explain a failed search | 3.10 | feature | yes | `-Zexplanation-givens` |
 | [bareany](bareany/bareany.md) | Hide the universal members of `Any` and `AnyRef` from selection, but for equality, hashing and type tests, and forbid overriding `toString`, `clone` and `finalize` | 3.9, 3.10 | feature | yes | `-Zbare-any` |
-| [bareany-equality](bareany-equality/bareany-equality.md) | Hide `==` and `!=` from selection, so that each means an extension method in scope; `Universal.equal` is the comparison they made | 3.9, 3.10 | feature | yes | `-Zbare-equality` |
+| [bareany-equality](bareany-equality/bareany-equality.md) | Hide `==`, `!=`, `hashCode` and `##` from selection, and forbid overriding `equals` and `hashCode`, so that `==` means an extension method in scope; `Universal.equal` is the comparison they made | 3.9, 3.10 | feature | yes | `-Zbare-equality` |
+| [bareany-equality-patterns](bareany-equality-patterns/bareany-equality-patterns.md) | Match a stable-identifier pattern by the `==` in scope where it is written, as `-Zbare-equality` checks it, in place of `equals` | 3.9, 3.10 | feature | yes | `-Zbare-patterns` |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9, 3.10 | bug fix | yes | always on |

@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 06c6472eea552853189518df4351dd80
++   override protected def checkEqualityEvidence(tree: tpd.Tree, pt: Type)(using Context): tpd.Tree = tree

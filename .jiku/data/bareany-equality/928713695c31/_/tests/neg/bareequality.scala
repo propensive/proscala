@@ -45,3 +45,14 @@ def matched(a: Int, s: String, x: Any, colour: Colour, other: Colour, name: Stri
     case 'c' => 5
     case text: String => 2
     case _ => 3
+
+// `hashCode` and `##` are hidden with `==`, on every type
+def hashes(x: Any, s: String, colour: Colour): Int =
+  val one = x.hashCode // error
+  val two = x.## // error
+  val three = s.hashCode() // error
+  val four = colour.## // error
+  one + two + three + four + Universal.hashCode(x) + Universal.hash(s)
+
+class Own2:
+  def own: Int = hashCode // error
