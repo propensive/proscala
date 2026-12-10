@@ -20,7 +20,11 @@ nurse romeo benvolio paris tybalt mercutio balthasar laurence escalus juliet cap
 balthasar tybalt montague capulet paris romeo mercutio benvolio juliet laurence nurse escalus
 ```
 
-— though compiling `Verona.scala` alone, in a JVM which does nothing else, gives
+— on every upstream before #27767 (on `main`, in the 3.11 cycle), which sorts
+them by name: from there on upstream gives one order every time, `balthasar`,
+`benvolio`, `capulet`, …, but not the order of the declarations, which the flag
+still gives —
+though compiling `Verona.scala` alone, in a JVM which does nothing else, gives
 one order every time. That is why a test which compiles twice in a quiet JVM
 does not see this.
 

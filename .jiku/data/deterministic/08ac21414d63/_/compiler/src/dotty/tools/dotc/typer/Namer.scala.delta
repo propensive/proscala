@@ -1,0 +1,16 @@
+jiku 2 patch
+
+@ 0 6 0 17539e86a7c0671702955b978dff519a
++         // `membersBasedOnFlags` follows the iteration order of a hash set of names,
++         // which can differ between compiler runs. Sort to make the order of the
++         // generated forwarders deterministic (#27766).
++         val mbrs = pathType.membersBasedOnFlags(required = EmptyFlags, excluded = PrivateOrSynthetic)
++           .sortBy(_.name)
++         val orderedMbrs =
++           if config.Proscala.enabled(config.Proscala.Deterministic) then
++             // The members the path's class declares, in the order it declares them,
++             // then those it inherits, in the order of their names
++             val declared = pathType.classSymbol.info.decls.toList.zipWithIndex.toMap
++             mbrs.sortBy(mbr => declared.getOrElse(mbr.symbol, Int.MaxValue))
++           else mbrs
++         for mbr <- orderedMbrs do

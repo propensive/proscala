@@ -770,6 +770,9 @@ project p proscala
     error 133
       source dotc/parsing/JavaParsers.scala
       template  unnamed module does not read: {}
+    error 134
+      source dotc/parsing/Parsers.scala
+      template  Bad arrow in given signature. Function types must be wrapped in parens.
 
   subdivision 5 ast
     summary  trees and desugaring
