@@ -72,6 +72,9 @@ type twice, and since then the union above keeps its `^{}` and compiles
 unpatched. The classifier gap remains on every upstream: the same file with
 the members written `Int | Array[Int]`, without the `^{}`
 ([repro/repro.scala](repro/repro.scala)), still fails with the same note.
+Upstream #27749 (also on `main`) gave `inheritedClassifier` a union case of its
+own, but it sets aside only `Null` and `Nothing` members, so `Int | Array[Int]`
+still classifies as `Any` there; without the flag, that is the code which runs.
 
 ## The solution
 

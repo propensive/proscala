@@ -1,0 +1,7 @@
+jiku 2 patch
+
+@ 0 3 0 17f1d5b0d6e66dc21931008c03210660
++      *  @note: Names hash by identity, so the iteration order of the returned Set
++      *         can differ between compiler runs. Callers whose output depends on
++      *         the order of the names (e.g. generated code) must sort them first,
++      *         as `memberDenots` does under -Zdeterministic.

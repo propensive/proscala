@@ -52,7 +52,9 @@ behaviour without the flag:
 
 - [`repro/`](repro/README.md) compiles `export Verona.*` in a JVM which is
   compiling other sources on other threads, six times: without the flag the
-  forwarders come out in a different order each time;
+  forwarders come out in a different order each time (since upstream #27767,
+  in the order of their names, which the flag replaces with the order of their
+  declarations);
 - [`repro-order/`](repro-order/README.md) compiles four sources, one a macro
   over a `Set[Symbol]`, forwards and backwards;
 - [`repro-cwd/`](repro-cwd/README.md) compiles a use of `summonInline` in two

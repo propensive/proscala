@@ -30,6 +30,18 @@ with_feature() {
 
 without_feature() {
   builds
+  # Upstream #27767 (on main, in the 3.11 cycle) sorts the forwarders by name: one order
+  # every time, but not the order of the declarations
+  if upstream_has fc7a284ad6906b858f4d3631d401b759ee14a936; then
+    local named; named="$(printf '%s\n' $declared | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+    [ "$(forwarders run1)" = "$named" ] \
+      || fail "the forwarders are not in the order of their names: $(forwarders run1)"
+    for run in 2 3 4 5 6; do
+      cmp -s 'run1/demo/Mantua$.class' "run$run/demo/Mantua\$.class" \
+        || fail "two JVMs gave different forwarders: $(forwarders run1) / $(forwarders "run$run")"
+    done
+    return 0
+  fi
   for run in 2 3 4 5 6; do
     cmp -s 'run1/demo/Mantua$.class' "run$run/demo/Mantua\$.class" || return 0
   done
