@@ -75,8 +75,7 @@ if [ "$mode" != verify ] && git ls-remote --exit-code --tags origin "refs/tags/$
   warn "tag $tag already exists on origin: a real release would refuse"
 fi
 # A release's tag is its plain version (1.0.0 was first tagged v1.0.0, so a v-prefixed one
-# counts too). This repository also holds scala/scala3's own tags, which look like versions
-# as well; a release is tagged on main's history, which no upstream commit is part of.
+# counts too), on main's history; a tag elsewhere is not a release.
 # (`ls-remote` lists an annotated tag twice; its `^{}` line gives the commit.) Under
 # `--verify` the tag being released is itself on origin, and is not an earlier release.
 latest="$(git ls-remote --tags origin \
