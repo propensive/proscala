@@ -1,0 +1,63 @@
+jiku 2 patch
+
+@ 2 0 0 1dc0cc8f9784ad22005b03ea993f9acd
++   /** The class of this name which an earlier run generated for `spec`, if the classpath has
++    *  it. It is used as it is: generating it again would put a second class of the same name,
++    *  compiled from another source, into this run's output. That holds only for a trait which
++    *  is itself read from the classpath: for one this run compiles, a class the classpath has
++    *  was generated from the trait as it used to be.
++    */
++   private def classpathClass(spec: Specialization, name: TypeName)(using Context): Option[ClassSymbol] =
++     if !spec.symbol.isDefinedInBinary then None
++     else
++       val sym = spec.symbol.owner.enclosingPackageClass.info.decl(name).symbol
++       if sym.isClass && sym.isDefinedInBinary then Some(sym.asClass) else None
++
+
+@ 0 2 0 07c6c4013c1f00b31881ee488aece7ad
++       classpathClass(spec, spec.newSpecializedTraitName) match
++         case Some(sym) =>
++           // The interface holds the trait's parameters as private fields without a
++           // right-hand side, which its implementation class defines under the same names.
++           // Read from TASTy, a field without a right-hand side is deferred, and an
++           // implementation class generated in this run would be told it does not define it.
++           for field <- sym.info.decls do
++             if field.isTerm && field.isAllOf(Flags.Private | Flags.Deferred) then
++               field.resetFlag(Flags.Deferred)
++           cache.addExisting(CacheKind.Interface, spec, sym)
++         case None =>
++           val sym = newInterfaceTrait(spec, cache)
++           cache.add(CacheKind.Interface, spec, sym)
+
+@ 0 2 0 186a26c7bdd850bb176aa98a10e2c45f
++       classpathClass(erased, erased.newImplementationClassName) match
++         case Some(cls) => cache.addExisting(CacheKind.Implementation, erased, cls)
++         case None =>
++           val cls =  newImplementationClass(erased, cache.get((CacheKind.Interface, erased)))
++           cache.add(CacheKind.Implementation, erased, cls)
+
+@ 0 2 0 0e7288f38679dd1a0685574abc924982
++       classpathClass(spec, spec.newImplementationClassName) match
++         case Some(cls) => cache.addExisting(CacheKind.Implementation, spec, cls)
++         case None =>
++           val cls = newImplementationClass(spec, cache.get(CacheKind.Interface, spec))
++           cache.add(CacheKind.Implementation, spec, cls)
+
+@ 2 0 0 0bd8f1a0d261f80e0fd5733e5c2937a2
++   /** The classes found on the classpath, for which nothing is generated */
++   private var existing: SpecializationCache.SymbolMap = Map.empty
++
+
+@ 0 1 0 0c83978edc3668f617e8f69ce01f6312
++     symbols.get(key).orElse(existing.get(key)).orElse(parent.flatMap(_.get(key)))
+
+@ 1 0 0 081539fe69f8901b1be68c66c7f94a0c
++
++   def addExisting(kind: CacheKind, spec: Specialization, cls: ClassSymbol): Unit =
++     existing += (kind, spec) -> cls
+
+@ 0 1 0 10292bef2a554ae00bc18e4901e22e2a
++     symbols.contains(key) || existing.contains(key) || parent.exists(_.contains(key))
+
+@ 1 0 0 02931a8dab4d9e980d0c3ce210ab3fb4
++     existing = existing ++ child.existing

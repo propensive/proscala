@@ -12,4 +12,3 @@
 # (bin/proscala-coverage <branch>); bin/proscala-release --targets shows the effect.
 
 release-3.9.1 -                                          # a new branch, 1,379 commits past lts-3.9: 15 patches are stale there and depset and proxyskolem are missing
-main 08ac21414d63b4ea02ad13d3f2c9bf0cc0d324e5            # upstream #27612 (439b249b1e) rewrote trait specialization: specsuper, speclocal, specforward, specparams and specreuse are stale there

@@ -68,7 +68,9 @@ which calls `Lib.make[Int, V]` could not be inherited in a later run.
 
 ## The solution
 
-In `DesugarSpecializedTraits`, the expansion of a specialized call found inside
+In `DesugarSpecializedTraits` (merged into `SpecializeInlineTraits` by upstream
+#27612, on `main` in the 3.11 cycle, where `doTraitInlining` takes the place of
+`transformFollowingDeep`), the expansion of a specialized call found inside
 an inline method, or an inline trait written in source, no longer replaces the
 call:
 

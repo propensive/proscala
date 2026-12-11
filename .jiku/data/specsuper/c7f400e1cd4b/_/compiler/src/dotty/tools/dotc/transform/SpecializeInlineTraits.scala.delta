@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 0 1 0 11ec50b3643410111d1cfc35cca11106
++     // A trait's first parent is its superclass: `Object`, or the class the trait extends. It
++     // stays first here, as the superclass of the new trait, which erasure replaces by `Object`
++     // as it does for any trait. Among the parents which follow, it would be taken for an
++     // interface, which the backend refuses.
++     val superClassParent :: traitParents = specialization.symbol.denot.info.parents.map(tm(_)): @unchecked
++     val inheritedParents = traitParents.filterNot(_.typeSymbol == defn.ObjectClass)
+
+@ 0 1 0 00ab375f9f3691b21da302a5412f46e2
++     val parents = superClassParent

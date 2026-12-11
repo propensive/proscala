@@ -59,7 +59,8 @@ extend, and a class for each concrete class to name first.
 
 ## The solution
 
-In `DesugarSpecializedTraits.newInterfaceTrait`, the specialization keeps the
+In `DesugarSpecializedTraits.newInterfaceTrait` (`SpecializeInlineTraits` since
+upstream #27612), the specialization keeps the
 first parent of the trait it specializes as its own first parent, in place of
 `Object`:
 
