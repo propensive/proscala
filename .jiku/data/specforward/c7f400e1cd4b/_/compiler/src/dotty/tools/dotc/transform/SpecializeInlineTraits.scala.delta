@@ -1,0 +1,36 @@
+jiku 2 patch
+
+@ 2 0 0 1ffbc0193c9ab41019503e08481bdd58
++     // The expansions of the calls found in the bodies of inline methods and inline traits
++     val expansionsInInlineBodies = mutable.ListBuffer.empty[Tree]
++
+
+@ 0 1 0 15ce4c01be0f486115d014a9a1b3a888
++             // The call may have come with the body of an inline trait, from another file,
++             // which is then the file its arguments are written in.
++             val inlinedTree = Inlines.inlineCall(tree)(using specializedTraitCtx.withSource(tree.source))
+
+@ 0 1 0 190bde968c1f8a2b1dcb9b2dc243d1ec
++             val expansion = doTraitInlining(super.transform(inlinedTree))(using newInlineCtx)
++             // The body of an inline method or an inline trait is what TASTy keeps of it, to
++             // be expanded wherever a later run uses it, and it cannot hold the expansion of
++             // a call: the call's arguments are marked in it as written at the call site,
++             // where no later expansion substitutes anything. The call stays, to be expanded
++             // where the body goes, which can be after this phase; so the specializations
++             // its expansion names are still generated here.
++             if inInlineBody then
++               expansionsInInlineBodies += expansion
++               tree
++             else expansion
+
+@ 0 1 0 071dcfacccb06ac6103da96564491c50
++     collectReferencedSpecializations(stats ::: expansionsInInlineBodies.toList, localCache)
+
+@ 2 0 0 106a47c72392b3f705268abf38f3ba28
++   /** Is the owner inside an inline method, or an inline trait written in source? A generated
++    *  interface trait is an inline trait too, but nothing is inlined from its body.
++    */
++   private def inInlineBody(using Context): Boolean =
++     ctx.owner.ownersIterator.exists: sym =>
++       sym.isInlineMethod || sym.isInlineTrait && !sym.isSpecializedTraitInterface
++

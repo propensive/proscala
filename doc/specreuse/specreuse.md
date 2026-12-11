@@ -51,7 +51,8 @@ and looks at what the second holds.
 
 ## The solution
 
-Before generating a class, `DesugarSpecializedTraits` now looks in the trait's
+Before generating a class, `DesugarSpecializedTraits` (`SpecializeInlineTraits`
+since upstream #27612) now looks in the trait's
 package for a class of that name which came from the classpath, and uses it:
 
 ```scala

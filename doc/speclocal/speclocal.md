@@ -59,7 +59,11 @@ whose trait extends a class (see [specsuper](../specsuper/specsuper.md)).
 
 In `DesugarSpecializedTraits.transformStatements`, the tree a specialized
 method call expands to is given to the phases which follow, as the phase
-already does for the traits and classes it generates:
+already does for the traits and classes it generates. Upstream #27612 (on
+`main`, in the 3.11 cycle) merged `DesugarSpecializedTraits` into
+`SpecializeInlineTraits`, a single phase, and from there on the expansion is
+given to its trait inlining, `doTraitInlining`, in place of
+`transformFollowingDeep`:
 
 ```scala
 val inlinedTree = Inlines.inlineCall(tree)(using specializedTraitCtx)

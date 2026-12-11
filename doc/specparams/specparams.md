@@ -74,7 +74,8 @@ def typeParamMap(substitution: Map[Type, Type])(using Context): TypeMap =
       case _ => mapOver(tp)
 ```
 
-It replaces the three maps in `DesugarSpecializedTraits` which were applied to
+It replaces the three maps in `DesugarSpecializedTraits` (`SpecializeInlineTraits`
+since upstream #27612) which were applied to
 types taken from the trait: the one for specialized parameters
 (`Specialization.getTypeMap`), and the two which give a generated class its own
 copies of the unspecialized ones. The symbol is the same however the reference
