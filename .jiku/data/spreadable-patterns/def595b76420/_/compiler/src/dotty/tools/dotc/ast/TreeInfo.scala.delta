@@ -1,0 +1,26 @@
+jiku 2 patch
+
+@ 2 0 0 080c2ad8d82fe6110266f6a0ebb67537
++   /** Under `-Zspreadable-varargs`, the instance of an anonymous class which
++    *  wraps an `unapplySeq` whose result is spread, the qualifier of the
++    *  function of its pattern (`Applications.spreadUnapplyFnAndApp`):
++    *  `{ class $anon { def unapplySeq(...) = ... }; new $anon }`.
++    */
++   object SpreadUnapplySeq:
++     /** The wrapping method */
++     def unapply(tree: Tree)(using Context): Option[DefDef] = tree match
++       case Block((cdef @ TypeDef(_, template: Template)) :: Nil, _)
++       if cdef.symbol.isAnonymousClass && cdef.symbol.is(Synthetic) =>
++         template.body match
++           case (meth: DefDef) :: Nil if meth.name == nme.unapplySeq && meth.symbol.is(Synthetic) =>
++             Some(meth)
++           case _ => None
++       case _ => None
++
++     /** The reference to the `unapplySeq` which `meth` wraps */
++     def wrapped(meth: DefDef)(using Context): Option[RefTree] =
++       meth.rhs.filterSubTrees:
++         case ref: RefTree => ref.name == nme.unapplySeq
++         case _ => false
++       .collectFirst { case ref: RefTree => ref }
++

@@ -75,6 +75,7 @@ The names, one per gated patch:
 | `-Zdistinct-unions` | [distinctunion](../distinctunion/distinctunion.md) | a warning where a union is formed of types which cannot be told apart |
 | `-Zexplanation-givens` | [searchdiag-explanation](../searchdiag-explanation/searchdiag-explanation.md) | an `@internal.explanation` given is no candidate, and is expanded only for a failed search's message |
 | `-Zfrozen-pure` | [frozenpure](../frozenpure/frozenpure.md) | a stateful type with an explicit empty capture set classified as pure |
+| `-Zgatherable-patterns` | [gatherable-patterns](../gatherable-patterns/gatherable-patterns.md) | the rest of a sequence pattern bound through a `Gatherable` instance |
 | `-Zgatherable-varargs` | [gatherable](../gatherable/gatherable.md) | repeated parameters received through a `Gatherable` instance |
 | `-Zgiven-prefixes` | [givenprefix](../givenprefix/givenprefix.md) | package-object prefixes sealed on implicit candidates |
 | `-Zinline-source-maps` | [smap](../smap/smap.md) | JSR-45 SMAP attributes for inlined code |
@@ -85,7 +86,7 @@ The names, one per gated patch:
 | `-Zretains-bounds` | [retainbounds](../retainbounds/retainbounds.md) | `TypeBounds` in `@retains` approximated by the top capability |
 | `-Zretains-skolems` | [skolemcap](../skolemcap/skolemcap.md) | skolems in `@retains` widened to the top capability |
 | `-Zsemantic-diagnostics` | [semdiag](../semdiag/semdiag.md) | XML diagnostics with TASTy-encoded types |
-| `-Zspreadable-varargs` | [spreadable](../spreadable/spreadable.md) | `Spreadable` values spliced into vararg positions |
+| `-Zspreadable-varargs` | [spreadable](../spreadable/spreadable.md), [spreadable-patterns](../spreadable-patterns/spreadable-patterns.md) | `Spreadable` values spliced into vararg positions, and matched as sequences where an `unapplySeq` answers one |
 | `-Zunboxed-pure-types` | [unboxedpure](../unboxedpure/unboxedpure.md) | no boxing of pure types with vacuous capture sets |
 | `-Zunion-captures` | [unioncaps](../unioncaps/unioncaps.md) | capture information classified and preserved on unions |
 

@@ -1,0 +1,15 @@
+jiku 2 patch
+
+@ 0 1 0 1d13e56b014533e216959ecdfe5dac4f
++        !anonymousClassIsSpecialized(tree) && !isSpreadUnapplySeq(tree.symbol)
+
+@ 2 0 0 06f78301e0f83c5a19b706b07bf0cdd8
++   /** Is `cls` the class which wraps an `unapplySeq` whose result is spread
++    *  (`tpd.SpreadUnapplySeq`)? The compiler made it, and the `InlinePatterns`
++    *  phase removes it wherever the pattern is inlined.
++    */
++   private def isSpreadUnapplySeq(cls: Symbol)(using Context): Boolean =
++     cls.is(Synthetic) && cls.info.decls.toList.filterNot(_.isConstructor).match
++       case meth :: Nil => meth.name == nme.unapplySeq && meth.is(Synthetic)
++       case _ => false
++

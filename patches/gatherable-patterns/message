@@ -1,0 +1,27 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 12 Dec 2026 08:05:50 +0100
+
+-Zgatherable-patterns: bind the rest of a sequence pattern through Gatherable
+
+The variable of `rest*` in a sequence pattern is a `scala.Seq`: with repeated
+parameters, which `-Zgatherable-varargs` gives a method body as a type of its
+author's choosing, it was the last place the language itself hands code a
+standard collection.
+
+Under `-Zgatherable-patterns`, where a `scala.Gatherable` instance for the
+elements' type is in scope at the pattern, a variable bound to the rest of a
+sequence, as `rest*` or `rest @ _*`, is the instance's `Out`, gathered once
+where it is bound. Where no instance is in scope it is the `Seq` it was: a
+pattern, unlike a parameter, may be over a type whose elements nobody thought
+to gather, so that is no error. A rest which is not bound is not gathered.
+
+The conversion is typed as the body of a closure over the rest of the
+sequence, and the pattern for the rest becomes that closure, as the `UnApply`
+of its `apply`, around the variable: the form `-Zbare-patterns` gives a stable
+identifier, with one pattern. It has to be a tree, as the body of an inline
+method is pickled and typed again where it is inlined. The pattern matcher
+puts the closure's body in place of the variable's value, so no closure is
+made. Exhaustivity and reachability see the rest of a sequence, as before.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: gatherable-patterns

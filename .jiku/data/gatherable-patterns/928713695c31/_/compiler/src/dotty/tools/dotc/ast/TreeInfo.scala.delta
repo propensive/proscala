@@ -1,0 +1,20 @@
+jiku 2 patch
+
+@ 3 0 0 1f171036712bc7d316ee4267fe65b964
++   /** Under `-Zgatherable-patterns`, the pattern which binds the rest of a
++    *  sequence, as in `rest*`, as the type a `scala.Gatherable` instance in scope
++    *  names: an `UnApply` whose function is the `apply` of a closure which
++    *  gathers its argument, the rest of the sequence, and whose one pattern
++    *  binds what that answers. Its type is the sequence's. No pattern in source
++    *  is of this form, as a function has no `unapply`.
++    */
++   object GatheredPattern:
++     def apply(gather: Tree, pattern: Tree, tpe: Type)(using Context): UnApply =
++       tpd.UnApply(gather.select(nme.apply), Nil, pattern :: Nil, tpe)
++
++     /** The closure which gathers, and the pattern for what it answers */
++     def unapply(tree: Tree)(using Context): Option[(Tree, Tree)] = tree match
++       case UnApply(fun @ Select(gather, nme.apply), Nil, pattern :: Nil) if fun.symbol.owner == defn.Function1 =>
++         Some((gather, pattern))
++       case _ => None
++

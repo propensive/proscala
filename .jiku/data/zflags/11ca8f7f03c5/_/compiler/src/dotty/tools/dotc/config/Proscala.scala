@@ -37,6 +37,8 @@ object Proscala:
       "Expand an @internal.explanation given only to explain a failed implicit search, never as a candidate in one.")
     case FrozenPure extends Feature("frozen-pure", "frozenpure",
       "Classify a stateful type with an explicit empty capture set as pure under capture checking.")
+    case GatherablePatterns extends Feature("gatherable-patterns", "gatherable-patterns",
+      "Bind the rest of a sequence pattern, as in rest*, through a scala.Gatherable instance in scope.")
     case GatherableVarargs extends Feature("gatherable-varargs", "gatherable",
       "Give a method body its repeated parameters through a scala.Gatherable instance in scope.")
     case GivenPrefixes extends Feature("given-prefixes", "givenprefix",

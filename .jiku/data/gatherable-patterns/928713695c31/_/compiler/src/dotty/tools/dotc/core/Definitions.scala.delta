@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 0352fcff126a38ed028cf2dfdbd75b3e
++     def Gatherable_gather(using Context): Symbol = GatherableModule.requiredMethod(nme.gather)

@@ -254,8 +254,8 @@ unaltered; the rest are put right in a tree and exported.
 
 The bounds give the streams different patch sets:
 
-    stream 3.9    71 patches   carries blocktypeapply, castbox, depset, keepreader, parenarrow, splicealias, samstateful, staleread, virtualdir
-    stream 3.10   98 patches   adds accessorcap, adaptpath, aliasrun, anonascribe, anonrecheck, anykindcap, arraycapset, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, searchdiag-explanation, specforward, speclocal, specparams, specreuse, specsuper, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those nine, and lazycycle, nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, anonspec only between upstream #26156 and #27648, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
+    stream 3.9    73 patches   carries blocktypeapply, castbox, depset, keepreader, parenarrow, splicealias, samstateful, staleread, virtualdir
+    stream 3.10   100 patches   adds accessorcap, adaptpath, aliasrun, anonascribe, anonrecheck, anykindcap, arraycapset, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, searchdiag-explanation, specforward, speclocal, specparams, specreuse, specsuper, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those nine, and lazycycle, nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, anonspec only between upstream #26156 and #27648, prunecomplete only before upstream #27247, and inlinetraitprune only between upstream #26842 and #27302
 
 (The counts exclude `zflags`.)
 

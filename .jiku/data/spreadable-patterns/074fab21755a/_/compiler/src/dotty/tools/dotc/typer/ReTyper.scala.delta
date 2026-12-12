@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 3 0 0 1b5a2371bd9dd49b04272077763c4c45
++   /** The wrapper of an `unapplySeq` whose result is spread is selected from
++    *  as an instance of its class, which an ascription would hide.
++    */
++   override protected def ensureNoLocalRefs(tree: Tree, pt: Type, localSyms: => List[Symbol])(using Context): Tree =
++     tree match
++       case SpreadUnapplySeq(_) => tree
++       case _ => super.ensureNoLocalRefs(tree, pt, localSyms)
++

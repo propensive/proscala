@@ -1,0 +1,23 @@
+jiku 2 patch
+
+@ 1 0 0 095ab4fbc757296d1eed8a25aabf3317
++     /** Is `tree` a repeated literal, as `scala.quoted.Varargs` makes one and reads it? */
++     def isRepeatedLiteral(tree: Tree): Boolean = tree match
++       case _: SeqLiteral => true
++       case Typed(expr, _) => isRepeatedLiteral(expr)
++       case Block(Nil, expr) => isRepeatedLiteral(expr)
++       case Inlined(_, Nil, expr) => isRepeatedLiteral(expr)
++       case _ => false
++
+
+@ 1 0 0 1195059b5798bf250e90c7d166673eb2
++         // Under `-Zspreadable-varargs` a splice `${x}*` of a type which is spread as
++         // what it is underneath is a cast of the hole. Where the hole is filled
++         // with a repeated literal the cast is dropped, so that the argument is the
++         // literal a splice of a `Seq` would have made it, and a macro which reads
++         // the call finds its arguments.
++         case Typed(cast @ TypeApply(sel @ Select(spliced, _), _), tpt)
++         if cast.symbol.isTypeCast && tpt.tpe.isRepeatedParam && !isRepeatedLiteral(spliced) =>
++           val filled = transform(spliced)
++           if isRepeatedLiteral(filled) && filled.tpe <:< cast.tpe then cpy.Typed(tree)(filled, tpt)
++           else cpy.Typed(tree)(cpy.TypeApply(cast)(cpy.Select(sel)(filled, sel.name), cast.args), tpt)

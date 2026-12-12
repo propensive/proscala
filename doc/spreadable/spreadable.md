@@ -145,10 +145,35 @@ type parameters flows through (`count[T](xs: T*)` infers `T := Int` from
 `Lst[Int]`); mid-position spreads under
 `-language:experimental.multiSpreads` work because each spread elaborates
 through the same method. Pattern positions (`case Seq(x, rest*)`) use a
-different branch and are untouched. Because the search only engages when
+different branch and are untouched by this patch;
+[spreadable-patterns](../spreadable-patterns/spreadable-patterns.md) consults
+the same instance for the result of an `unapplySeq`. Because the search only engages when
 regular typing *fails*, behaviour inside the alias's defining scope — where the
 alias is transparent and the splice already typechecks — is unchanged, as is
 every splice of an ordinary `Seq` or `Array`.
+
+## A spliced repeated literal keeps its shape
+
+A macro may make a repeated argument as a term of a spreadable type, so that
+its own signatures name no `Seq`, and splice it: `'{ f(${terms}*) }`. When the
+quote is typed the argument is a hole of the spreadable type, so the splice is
+elaborated as a cast around the hole, and when the macro runs the hole is
+filled with a repeated literal — which then sits inside a cast:
+
+```
+Typed(TypeApply(Select(Repeated(a, b, c), $asInstanceOf$), Seq[T]), T*)
+```
+
+The code is right, but its shape is not that of a call written with a `Seq`,
+`Typed(Repeated(a, b, c), T*)`, and a macro which reads the generated call back
+— to count its arguments, or to match them against a method's parameters,
+with `scala.quoted.Varargs` or by hand — finds no repeated literal. So where
+the holes of a quote are filled (`PickledQuotes.spliceTerms`), a cast directly
+under a `*` ascription whose operand becomes a repeated literal of the type
+cast to is dropped. A minimal reproduction is in
+[`repro-literal/`](repro-literal/). Only the cast is removed, and only there:
+an operand which is not a literal keeps it, since it is what makes the tree
+well typed.
 
 ## Two things that could not be done
 

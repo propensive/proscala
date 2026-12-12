@@ -33,6 +33,8 @@ object Proscala:
       "Warn where a union is formed of types whose values cannot be told apart at runtime.")
     case FrozenPure extends Feature("frozen-pure", "frozenpure",
       "Classify a stateful type with an explicit empty capture set as pure under capture checking.")
+    case GatherablePatterns extends Feature("gatherable-patterns", "gatherable-patterns",
+      "Bind the rest of a sequence pattern, as in rest*, through a scala.Gatherable instance in scope.")
     case GatherableVarargs extends Feature("gatherable-varargs", "gatherable",
       "Give a method body its repeated parameters through a scala.Gatherable instance in scope.")
     case GivenPrefixes extends Feature("given-prefixes", "givenprefix",
