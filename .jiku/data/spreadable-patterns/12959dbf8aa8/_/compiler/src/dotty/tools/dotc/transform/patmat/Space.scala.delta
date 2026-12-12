@@ -1,0 +1,20 @@
+jiku 2 patch
+
+@ 0 9 0 1bd4c180365c26a50e103f348cc88c5b
++     // The synthetic extractor of a Java record lives in a fresh anonymous class for
++     // each pattern, so its prefix is neither stable nor equal across patterns. Treat
++     // two such extractors as the same when they unapply the same record type.
++     def spreadUnapplySeq(tp: TermRef) =
++       ctx.property(SpreadUnapplySeqKey).flatMap(_.get(tp.symbol))
++     (javaRecordUnapplyParam(tp1), javaRecordUnapplyParam(tp2)) match
++       case (Some(rec1), Some(rec2)) => rec1 =:= rec2
++       case _ if spreadUnapplySeq(tp1).isDefined || spreadUnapplySeq(tp2).isDefined =>
++         // The wrapper of an `unapplySeq` whose result is spread is in a fresh
++         // anonymous class for each pattern: it is what it wraps.
++         (spreadUnapplySeq(tp1), spreadUnapplySeq(tp2)) match
++           case (Some(wrapped1), Some(wrapped2)) => isSameUnapply(wrapped1, wrapped2)
++           case _ => false
++       case _ =>
++         // always assume two TypeTest[S, T].unapply are the same if they are equal in types
++         (isStable(tp1) && isStable(tp2) || tp1.symbol == defn.TypeTest_unapply)
++         && tp1 =:= tp2

@@ -1,0 +1,35 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 12 Dec 2026 08:02:51 +0100
+
+-Zspreadable-varargs: match a Spreadable result of unapplySeq as a sequence
+
+A sequence pattern accepts as the result of an `unapplySeq` only a type with
+`apply`, `lengthCompare` or `length`, and `drop` and `toSeq` answering a
+`scala.Seq`. A collection which is an opaque alias has no such members
+outside its own file, so an extractor in a library whose collections are
+opaque had to answer a `scala.Seq`.
+
+Under `-Zspreadable-varargs`, where the result of an `unapplySeq` is no
+sequence match and the collection in it has a `scala.Spreadable` instance, the
+pattern is matched against the result with that collection spread. The
+collection is the result, the last element of a tuple which is the result, or
+either of those in an `Option` or a `Some`. As in a vararg splice, a collection
+which is a sequence underneath is cast, which calls and allocates nothing;
+any other is converted by `spread`, and the tuple or option which held it is
+made again.
+
+The pattern has to say so in its tree, as the pattern matcher, the
+exhaustivity checker and a compiler which reads the body of an inline method
+from TASTy each work out a sequence match from the type of the extractor, and
+none can search for an instance. So the extractor becomes a wrapper which
+spreads, in the form an inline `unapply` and a Java record's already have: the
+`unapplySeq` of an anonymous class, which the `InlinePatterns` phase puts back
+after the pattern matcher. Three places learn of that form: the retyper keeps
+the wrapper's type where an inlined pattern is typed again, exhaustivity
+takes two wrappers of one extractor for that extractor, and an inline method
+is not warned that the class is duplicated.
+
+A result which is a sequence match is matched as it was, without a search.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: spreadable-patterns

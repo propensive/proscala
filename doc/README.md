@@ -129,8 +129,10 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
 | [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9, 3.10 | bug fix | yes | always on |
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |
-| [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (2: `repro`, `repro-cc`) | `-Zspreadable-varargs` |
+| [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (3: `repro`, `repro-cc`, `repro-literal`) | `-Zspreadable-varargs` |
+| [spreadable-patterns](spreadable-patterns/spreadable-patterns.md) | Match a `Spreadable` result of `unapplySeq` as a sequence | 3.9, 3.10 | feature | yes | with [spreadable](spreadable/spreadable.md), `-Zspreadable-varargs` |
 | [gatherable](gatherable/gatherable.md) | Receive repeated parameters as the type a `Gatherable` instance names | 3.9, 3.10 | feature | yes | `-Zgatherable-varargs` |
+| [gatherable-patterns](gatherable-patterns/gatherable-patterns.md) | Bind the rest of a sequence pattern through a `Gatherable` instance | 3.9, 3.10 | feature | yes | `-Zgatherable-patterns` |
 | [bindscrutinee](bindscrutinee/bindscrutinee.md) | Give a variable bound through a `TypeTest` the scrutinee's type too | 3.10 | feature | yes | `-Zscrutinee-binders` |
 | [refinedtest](refinedtest/refinedtest.md) | Consult a given `TypeTest` for a pattern whose type is a refinement | 3.10 | feature | yes | `-Zrefined-type-tests` |
 | [spliceviews](spliceviews/spliceviews.md) | Let a macro's splice convert its parameters and its result | 3.10 | feature | yes | always on |

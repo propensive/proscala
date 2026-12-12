@@ -122,9 +122,10 @@ dependencies are resolved through while it expands. Each module chooses
 these freely.
 
 **Recorded in the module's own artifacts, but complete there.**
-`literate-literals` and `spreadable-varargs` change how a literal or a
-splice is typed at its use site, and `gatherable-varargs` how the body of a
-method receives its repeated parameters; the result is pickled into that
+`literate-literals` and `spreadable-varargs` change how a literal, a
+splice or a sequence pattern is typed at its use site, `gatherable-varargs` how the body of a
+method receives its repeated parameters, and `gatherable-patterns` how a
+sequence pattern binds the rest of a sequence; the result is pickled into that
 module's TASTy like any other typed tree, and a consumer needs the library
 types (`scala.Literate`, `scala.Spreadable`, `scala.Gatherable`), not the
 flag. Inline methods
@@ -175,6 +176,17 @@ entry, so its classfiles — and, for an inline method, the code its callers
 expand — need that class on the classpath. Its signature is exactly what
 upstream produces: a caller, with or without the flag, on Proscala or on
 vanilla Scala, compiles and links against it unchanged.
+
+[spreadable-patterns](spreadable-patterns/spreadable-patterns.md) and
+[gatherable-patterns](gatherable-patterns/gatherable-patterns.md) add nothing
+to the library. A pattern elaborated by either holds its conversion in its
+tree — a cast or a call of `spread`, a call of `scala.Gatherable.gather` — so
+the body of an inline method compiled with the flag does the same wherever it
+is inlined, whatever flags that code is compiled with, and needs the class it
+calls on the classpath there. Neither form is one a compiler without these
+patches expects in a pattern it reads from TASTy: share an inline method with
+such a pattern in its body only with code compiled by a Proscala which has
+them.
 
 [bareany](bareany/bareany.md) adds the object `scala.Universal`
 (`@experimental`) to the same library. Its methods are all inline, and each

@@ -1,0 +1,9 @@
+jiku 2 patch
+
+@ 1 0 0 1a7359d2589ae46d0552ddacd0635c7f
++         // Under `-Zgatherable-patterns` the rest of a sequence is bound as what a
++         // closure over it gathers: its body is what the variable is.
++         case GatheredPattern(gather, pattern) =>
++           val rest = ref(scrutinee).ensureConforms(gather.tpe.widen.argInfos.head)
++           val gathered = BetaReduce(gather.select(nme.apply).appliedTo(rest))
++           letAbstract(gathered)(patternPlan(_, pattern, onSuccess, isDefinitelyCatchAll))

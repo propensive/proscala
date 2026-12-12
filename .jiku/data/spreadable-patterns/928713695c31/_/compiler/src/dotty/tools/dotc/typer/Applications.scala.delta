@@ -1,0 +1,134 @@
+jiku 2 patch
+
+@ 2 0 0 1c751ff306d44e9a04e503812ae4009b
++   /** `tp`, seen through the opaque type aliases it is an instance of: what a
++    *  value of that type is underneath.
++    */
++   def seeThroughOpaque(tp: Type)(using Context): Type = tp match
++     case tp: TypeRef if tp.symbol.isOpaqueAlias =>
++       seeThroughOpaque(tp.translucentSuperType)
++     case tp: AppliedType if tp.tycon.typeSymbol.isOpaqueAlias =>
++       seeThroughOpaque(tp.translucentSuperType)
++     case _ => tp
++
+
+@ 2 0 0 1baf14bf3683d85b1120ff8d68f46f20
++     /** Under `-Zspreadable-varargs`, what the result of an `unapplySeq`, of
++      *  type `tp`, is matched as where it holds a collection which is no
++      *  sequence, but whose author gave it a `scala.Spreadable` instance: the
++      *  type, whether a cast makes a result of that type, and what does.
++      *
++      *  The collection is the result, the last element of a tuple which is the
++      *  result, or either of those in an `Option` or a `Some`. As in a vararg
++      *  splice, where the collection is a sequence underneath — an opaque alias
++      *  over a `Vector`, say — it is cast, which calls and allocates nothing;
++      *  otherwise `spread` converts it, and what holds it is made again.
++      *
++      *  There is none where the result is matched as upstream matches it, so
++      *  no pattern which upstream accepts is elaborated any differently.
++      */
++     def spreadResult(tp: Type)(using Context): Option[(Type, Boolean, Tree => Context ?=> Tree)] =
++       type Spread = (Type, Boolean, Tree => Context ?=> Tree)
++
++       def sequence(tp: Type)(using Context): Option[Spread] =
++         val wide = tp.widenDealias
++         if unapplySeqTypeElemTp(wide).exists then None
++         else
++           val instance = inferImplicitArg(defn.SpreadableClass.typeRef.appliedTo(wide), tree.span)
++           if instance.tpe.isError || instance.tpe.isInstanceOf[Implicits.SearchFailureType] then None
++           else
++             // Cast to the representation, never to the instance's `Out`, which
++             // the collection need not be.
++             val under = seeThroughOpaque(wide)
++             if unapplySeqTypeElemTp(under).exists then Some((under, true, _.cast(under)))
++             else
++               def spread(value: Tree)(using Context): Tree =
++                 instance.select(defn.Spreadable_spread).appliedTo(value)
++               val out = spread(dummyTreeOfType(wide)).tpe.widenDealias
++               val outUnder = seeThroughOpaque(out)
++               if !unapplySeqTypeElemTp(outUnder).exists then None
++               else Some((outUnder, false, value =>
++                 if outUnder ne out then spread(value).cast(outUnder) else spread(value)))
++
++       def tuple(tp: Type)(using Context): Option[Spread] = tp.widenDealias match
++         case wide @ AppliedType(tycon, args) if defn.isTupleNType(wide) =>
++           sequence(args.last).map: (seqType, isCast, spread) =>
++             val spreadType = tycon.appliedTo(args.init :+ seqType)
++             if isCast then (spreadType, true, _.cast(spreadType))
++             else (spreadType, false, value =>
++               evalOnce(value): result =>
++                 val elems = args.indices.toList.map(n => result.select(nme.selectorName(n)))
++                 tupleTree(elems.init :+ spread(elems.last)))
++         case _ => sequence(tp)
++
++       tp.widenDealias match
++         case wide @ AppliedType(tycon, arg :: Nil)
++         if tycon.typeSymbol == defn.OptionClass || tycon.typeSymbol == defn.SomeClass =>
++           tuple(arg).map: (getType, isCast, spread) =>
++             if isCast then
++               val spreadType = tycon.appliedTo(getType)
++               (spreadType, true, _.cast(spreadType))
++             else
++               val spreadType = defn.OptionClass.typeRef.appliedTo(getType)
++               (spreadType, false, value =>
++                 evalOnce(value): result =>
++                   val some = ref(defn.SomeClass.companionModule).select(nme.apply)
++                     .appliedToType(getType).appliedTo(spread(result.select(nme.get)))
++                   If(result.select(nme.isEmpty), ref(defn.NoneModule), some).cast(spreadType))
++         case _ => tuple(tp)
++     end spreadResult
++
++     /** Under `-Zspreadable-varargs`, an `unapplySeq` whose result is to be
++      *  spread (see `spreadResult`) is matched through a wrapper which spreads
++      *  it, of the form an inline `unapply` is given (`inlinedUnapplyFnAndApp`).
++      *  A call `P.unapplySeq[...](using l1, ..)(`dummy`)(using t1, ..)` becomes
++      *  ```
++      *  {
++      *    class $anon {
++      *      def unapplySeq(s: S): R' =
++      *        ... // P.unapplySeq[...](using l1, ..)(s)(using t1, ..), spread
++      *    }
++      *    new $anon
++      *  }.unapplySeq(`dummy`)
++      *  ```
++      *  so that the pattern matcher, the exhaustivity checker and a compiler
++      *  reading the pattern from TASTy find an `unapplySeq` whose result is a
++      *  sequence match, and need to know nothing of `Spreadable`. The
++      *  `InlinePatterns` phase removes the wrapper.
++      */
++     def spreadUnapplyFnAndApp(dummyArg: Tree, unapplyAppCall: Tree): Option[(Tree, Tree)] =
++       /** `unapp`, with `selector` for the dummy argument */
++       def applied(unapp: Tree, selector: Tree)(using Context): Option[Tree] = unapp match
++         case Apply(fn, `dummyArg` :: Nil) => Some(fn.appliedTo(selector).withSpan(unapp.span))
++         case Apply(fn, args) => applied(fn, selector).map(tpd.cpy.Apply(unapp)(_, args))
++         case _ => None
++
++       def wrapper(spreadType: Type, spread: Tree => Context ?=> Tree)(using Context): Option[Tree] =
++         var wrapped = true
++         val info = MethodType(nme.x_0 :: Nil, dummyArg.tpe.widen :: Nil, spreadType)
++         val anon = AnonClass(ctx.owner, List(defn.ObjectType), coord = tree.span): cls =>
++           val meth = newSymbol(cls, nme.unapplySeq, Synthetic | Method, info, coord = tree.span).entered.asTerm
++           DefDef(meth, paramss =>
++             applied(unapplyAppCall, paramss.head.head) match
++               case Some(app) => spread(app)(using ctx.withOwner(meth)).changeOwner(ctx.owner, meth)
++               case None => wrapped = false; EmptyTree) :: Nil
++         if wrapped then Some(anon.select(nme.unapplySeq).withSpan(tree.span)) else None
++
++       if config.Proscala.enabled(config.Proscala.SpreadableVarargs)
++         && defn.SpreadableClass.exists
++         && unapplyAppCall.symbol.name == nme.unapplySeq
++         && !unapplyAppCall.symbol.isAllOf(Transparent | Inline)
++         && !unapplyAppCall.tpe.isError
++       then
++         // The instance is an expression, and so is the wrapper: in a pattern,
++         // the search would leave the instance's type parameters uninstantiated.
++         withoutMode(Mode.Pattern):
++           spreadResult(unapplyAppCall.tpe).flatMap: (spreadType, _, spread) =>
++             wrapper(spreadType, spread).map(fn => (fn, fn.appliedTo(dummyArg)))
++       else None
++     end spreadUnapplyFnAndApp
++
+
+@ 0 1 0 110a1104d24f1e96130a2d3650c5371d
++           spreadUnapplyFnAndApp(dummyArg, unapplyAppCall)
++             .getOrElse(inlinedUnapplyFnAndApp(dummyArg, unapplyAppCall))

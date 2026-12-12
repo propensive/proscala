@@ -1,0 +1,40 @@
+jiku 2 patch
+
+@ 2 0 0 06ff726e6d43d346124ebd133c5c3e99
++ /** Under `-Zspreadable-varargs`, the `unapplySeq` which each wrapper met in the
++  *  patterns of a match wraps (`tpd.SpreadUnapplySeq`). Each pattern has a wrapper
++  *  of its own, and two which wrap the same extractor are the same extractor.
++  */
++ private val SpreadUnapplySeqKey = new Property.Key[mutable.Map[Symbol, TermRef]]
++
+
+@ 1 0 0 0f32586ed38a6f39188bb8c8bf056009
++       fun1 match
++         case Select(SpreadUnapplySeq(meth), _) =>
++           for
++             wrapped <- SpreadUnapplySeq.wrapped(meth)
++             wrappers <- ctx.property(SpreadUnapplySeqKey)
++           do wrapped.tpe match
++             case wrappedRef: TermRef => wrappers(funRef.symbol) = wrappedRef
++             case _ =>
++         case _ =>
+
+@ 1 0 0 1c527552abd14d5d1ae4fac83f11a831
++     def spreadUnapplySeq(tp: TermRef) =
++       ctx.property(SpreadUnapplySeqKey).flatMap(_.get(tp.symbol))
+
+@ 1 0 0 1e1cfd80c351b3251817f35cb5ef1dfc
++       case _ if spreadUnapplySeq(tp1).isDefined || spreadUnapplySeq(tp2).isDefined =>
++         // The wrapper of an `unapplySeq` whose result is spread is in a fresh
++         // anonymous class for each pattern: it is what it wraps.
++         (spreadUnapplySeq(tp1), spreadUnapplySeq(tp2)) match
++           case (Some(wrapped1), Some(wrapped2)) => isSameUnapply(wrapped1, wrapped2)
++           case _ => false
+
+@ 0 1 0 01272d0b3a8eb1190ded622c5a1f50fa
++           val shown = ctx.property(SpreadUnapplySeqKey).flatMap(_.get(fun.symbol)).getOrElse(fun)
++           val prefix = shown.prefix match
+
+@ 0 1 0 03c4765a4db3f8e80bb8295fd7576539
++     inContext(ctx.fresh.setFreshGADTBounds.setProperty(IsSubspaceCacheKey, mutable.Map.empty)
++         .setProperty(SpreadUnapplySeqKey, mutable.Map.empty)) {

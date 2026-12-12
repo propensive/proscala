@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent warmretains
+    parent gatherable-patterns
   value
     name accessorcap
     parent anonrecheck
@@ -357,6 +357,12 @@ axis
   value
     name warmretains
     parent warmsetup
+  value
+    name spreadable-patterns
+    parent warmretains
+  value
+    name gatherable-patterns
+    parent spreadable-patterns
 axis
   name upstream
   kind git

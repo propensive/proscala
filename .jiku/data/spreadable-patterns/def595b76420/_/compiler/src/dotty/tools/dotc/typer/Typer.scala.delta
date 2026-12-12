@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 6 0 0f230c391658ce181298b9a691083107
++         def seeThrough(tp: Type)(using Context): Type = Applications.seeThroughOpaque(tp)

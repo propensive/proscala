@@ -1,0 +1,55 @@
+jiku 2 patch
+
+@ 2 0 0 0f83f1e94d0249931f565f91c338fc33
++   /** Under `-Zgatherable-patterns`, the pattern `tree` which binds the rest of
++    *  a sequence, as `rest*` or `rest @ _*`, where a `scala.Gatherable`
++    *  instance for the elements' type is in scope: `body`, the pattern for the
++    *  rest of the sequence, with the variable bound in it to what `gather`
++    *  makes of that, and typed as the instance's `Out`. Where there is no
++    *  instance it is empty, and the variable is the `Seq` it has always been.
++    *
++    *  The conversion has to be a tree of the pattern, as an attachment would
++    *  not be pickled with the body of an inline method: it is a closure over
++    *  the rest of the sequence, which the pattern matcher puts in place of the
++    *  variable's value. See `tpd.GatheredPattern`.
++    */
++   private def gatheredRest(tree: untpd.Bind, body: tpd.Tree)(using Context): tpd.Tree = body match
++     case body @ Typed(_, tpt)
++     if config.Proscala.enabled(config.Proscala.GatherablePatterns)
++       && tree.name != nme.WILDCARD
++       && tpt.tpe.isRepeatedParam
++       && ctx.mode.is(Mode.Pattern)
++       && !ctx.mode.isQuotedPattern
++       && defn.GatherableModule.exists =>
++         val seqType = body.tpe.widen
++         val elemType = tpt.tpe.argInfos.head
++         // The instance is an expression: in a pattern, the search would leave
++         // its type parameters uninstantiated.
++         val exprCtx = ctx.retractMode(Mode.PatternOrTypeBits)
++         val instance =
++           inferImplicitArg(defn.GatherableModule.companionClass.typeRef.appliedTo(elemType), tree.span)(using exprCtx)
++         if instance.tpe.isError || instance.tpe.isInstanceOf[SearchFailureType] then tpd.EmptyTree
++         else
++           def gather(rest: tpd.Tree)(using Context): tpd.Tree =
++             tpd.ref(defn.Gatherable_gather).appliedToType(elemType).appliedTo(rest).appliedTo(instance)
++           val outType = gather(dummyTreeOfType(seqType))(using exprCtx).tpe.widen.simplified
++           val info = MethodType(nme.x_0 :: Nil)(_ => seqType :: Nil, _ => outType)
++           val meth = newAnonFun(ctx.owner, info, coord = tree.span)
++           val closure = tpd.Closure(meth, paramss =>
++             gather(paramss.head.head)(using exprCtx.withOwner(meth)).changeOwner(ctx.owner, meth))
++           val sym = newPatternBoundSymbol(tree.name, outType, tree.span)
++           if ctx.mode.is(Mode.InPatternAlternative) then
++             report.error(IllegalVariableInPatternAlternative(sym.name), tree.srcPos)
++           val bind = tpd.Bind(sym, tpd.Underscore(outType).withSpan(tree.body.span)).withSpan(tree.span)
++           val gatheredPattern =
++             tpd.GatheredPattern(closure.withSpan(tree.span), bind, seqType).withSpan(tree.span)
++           tpd.cpy.Typed(body)(gatheredPattern, tpt).withType(body.tpe)
++     case _ => tpd.EmptyTree
++
+
+@ 2 0 0 1f73330e8f3d67450ce85be38ba3266a
++     lazy val gathered = gatheredRest(tree, body1)
++
+
+@ 1 0 0 0b9be4de149e6496036c913918e527ae
++       case _ if !gathered.isEmpty => gathered
