@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 0 2 0 07e6fd4df201104a079bff3eed228e00
++         |  ${Styled(previousDecl, "dcl")(atPhase(typerPhase)(previousDecl.showDcl))}
++         |  ${Styled(decl, "dcl")(atPhase(typerPhase)(decl.showDcl))}
+
+@ 0 1 0 023e8e4ae5fc73231e297051801b5cb5
++         |      ${Styled(decl, "dcl")(atPhase(typerPhase)(decl.showDcl))}
