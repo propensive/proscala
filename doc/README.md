@@ -150,6 +150,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [tastymacro](tastymacro/tastymacro.md) | Do not suspend a unit read from TASTy for a macro with bytecode beside it | 3.9, 3.10 | bug fix | yes | always on |
 | [tastynocc](tastynocc/tastynocc.md) | Do not check captures in a run which reads its units from TASTy | 3.9, 3.10 | bug fix | yes | always on |
 | [tastysource](tastysource/tastysource.md) | Compile a unit read from TASTy in the source its trees were written in | 3.9, 3.10 | bug fix | yes | always on |
+| [tastystatic](tastystatic/tastystatic.md) | Accept a static field's initialization in a unit recompiled from TASTy for Scala.js | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyspecialize](tastyspecialize/tastyspecialize.md) | Mark a unit read from TASTy which uses inline traits as having specializations | 3.10 | bug fix | yes | always on |
 | [tastythisprefix](tastythisprefix/tastythisprefix.md) | Recognise the prefix of an inline call by its class, not by type equality | 3.9, 3.10 | bug fix | yes | always on |
 | [unboxedpure](unboxedpure/unboxedpure.md) | Do not box pure types with vacuous or pure-tuple capture sets | 3.9, 3.10 | bug fix | yes | `-Zunboxed-pure-types` |

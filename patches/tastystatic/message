@@ -1,0 +1,21 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 15 Dec 2026 20:25:33 +0100
+
+Accept a static field's initialization in a unit recompiled from TASTy for Scala.js
+
+The Scala.js backend refuses an assignment to a static field unless the
+field's source is the source of the compilation unit, which is how it tells
+a static field this compilation defines (an enum's value case, a `@static`
+member) from one of a Java class. A unit read from TASTy has the TASTy file
+as its source, and no symbol has: `-scalajs -from-tasty` failed on every enum
+with value cases, with "Assignment to static member ... not supported", and
+no position.
+
+The test is now made against the source of the unit's tree, which is the
+unit's own source when it is compiled from source, and the source file its
+trees were unpickled into when it is read from TASTy.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: tastystatic

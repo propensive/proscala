@@ -1,0 +1,13 @@
+jiku 2 patch
+
+@ 0 1 0 0ba8323ed125fc9d1e1d214e69b7885c
++         /* A static field may be assigned only in the source file which defines it.
++          * The source of a unit read from TASTy is the TASTy file, which is the
++          * source of no symbol: the file its trees were written in is the source
++          * its tree has.
++          */
++         val unitSource = {
++           val unit = ctx.compilationUnit
++           if (unit.tpdTree.source.exists) unit.tpdTree.source else unit.source
++         }
++         if (sym.is(JavaStaticTerm) && sym.source != unitSource)
