@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 15 Dec 2026 10:10:02 +0100
+
+-Zcheck-sam-closures: capture-check a SAM lambda as the class it stands for
+
+A lambda for a single-abstract-method trait which the platform can implement
+with a lambda stays a Closure node through ExpandSAMs, and capture checking
+never compares its method with the one it implements: the body's result is not
+checked against the member's, the result is not separation-checked against the
+parameters, and the trait's type arguments are not checked for root
+capabilities. Where the platform cannot keep the closure (any trait under
+Scala.js, an abstract class on the JVM) it is an anonymous class by then, and
+is checked in full.
+
+Under the flag, ExpandSAMs expands these closures too in a capture-checked
+compilation unit, and marks them; a new phase, RestoreSAMs, straight after
+capture checking, puts the closures back, so the code emitted does not change.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: samcheck

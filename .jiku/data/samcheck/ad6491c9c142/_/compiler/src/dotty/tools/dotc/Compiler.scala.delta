@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 1def354962b2515f03b421a70c7043d0
++     List(new RestoreSAMs) ::         // Put back the closures expanded so as to be capture checked as classes

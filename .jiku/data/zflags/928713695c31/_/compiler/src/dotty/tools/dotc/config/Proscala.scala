@@ -25,6 +25,8 @@ object Proscala:
       "Match a stable-identifier pattern by the == which is in scope where it is written, as -Zbare-equality checks it, in place of equals.")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",
       "Capture-check the bodies of closures inlined from compiled code.")
+    case SamClosures extends Feature("check-sam-closures", "samcheck",
+      "Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for.")
     case Deterministic extends Feature("deterministic", "deterministic",
       "Make the output independent of the order of the sources, the working directory and other compilations in the JVM.")
     case DiagnosticGivens extends Feature("diagnostic-givens", "searchdiag",
