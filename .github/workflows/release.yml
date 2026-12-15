@@ -22,6 +22,8 @@ name: Release
 #            so that the same version can be pushed again once main is fixed. A
 #            version means the bytes of a *published* release; an unpublished tag
 #            means nothing, and is the only thing ever deleted from origin.
+#            Only the tag this run was started by is deleted: if the tag has been
+#            deleted and pushed again since, it is another run's, and is left.
 #
 # Releases go to GitHub Releases only. A release publishes for all its targets
 # or for none. Run by hand (workflow_dispatch) it is a dry run: it plans and
@@ -40,6 +42,13 @@ on:
 permissions:
   contents: write
 
+# A tag pushed again (after its first run failed, say) replaces the run of the
+# tag it replaces: the older run is cancelled, and its untag job, which still
+# runs, finds that the tag is no longer its own. Dry runs are grouped apart.
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -47,6 +56,7 @@ jobs:
       version: ${{ steps.tag.outputs.version }}
       dry: ${{ steps.tag.outputs.dry }}
       release: ${{ steps.tag.outputs.release }}
+      tag-object: ${{ steps.tag.outputs.tag-object }}
       matrix: ${{ steps.plan.outputs.matrix }}
       targets: ${{ steps.plan.outputs.targets }}
     steps:
@@ -74,6 +84,17 @@ jobs:
             version="$GITHUB_REF_NAME"
             dry=false
             git fetch --force origin "refs/tags/$version:refs/tags/$version"
+            # The tag as it is now must be the one whose push started this run: a tag
+            # deleted and pushed again since has a run of its own. What the tag is (the
+            # tag object, for an annotated tag) is kept, so that `publish` and `untag`
+            # act on this tag and on no later one of the same name.
+            if [ "$(git rev-parse "$version^{commit}")" != "$GITHUB_SHA" ]; then
+              echo "release: tag $version has been pushed again since this run was started; leaving it to that push's run" >&2
+              echo "release=false" >> "$GITHUB_OUTPUT"
+              echo "Tag \`$version\` was pushed again before this run began: nothing built here." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "tag-object=$(git rev-parse "refs/tags/$version")" >> "$GITHUB_OUTPUT"
             # A Proscala release is tagged on main's history; any other tag is not
             # one, and there is nothing to do.
             if ! git merge-base --is-ancestor "$version^{commit}" origin/main; then
@@ -205,10 +226,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TARGETS: ${{ needs.plan.outputs.targets }}
+          # what the tag was when this run began: the tag object, for an annotated tag
+          PUSHED: ${{ needs.plan.outputs.tag-object }}
         run: |
           set -euo pipefail
           shopt -s failglob
           tag="$GITHUB_REF_NAME"
+          # The artefacts were built from the tag this run was started by. If the tag
+          # is gone, or has been pushed again since, they are not what it names now.
+          now="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
+          if [ "$now" != "$PUSHED" ]; then
+            echo "publish: tag $tag is no longer the one this run was started by (${now:-deleted}, was $PUSHED); nothing is published" >&2
+            echo "Tag \`$tag\` was deleted or pushed again while this run was building: nothing was published. The run of the tag as it is now publishes it." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           # What this release was built for: "<spec> <upstream commit> <version>" per line.
           printf '%s\n' "$TARGETS" > built/targets.txt
           {
@@ -257,6 +288,7 @@ jobs:
       - name: Delete the tag of the unpublished release
         env:
           GH_TOKEN: ${{ github.token }}
+          PUSHED: ${{ needs.plan.outputs.tag-object }}
         run: |
           set -euo pipefail
           tag="$GITHUB_REF_NAME"
@@ -267,5 +299,15 @@ jobs:
             echo "Release \`$tag\` exists although the run failed: tag kept, needs a look." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          git push origin ":refs/tags/$tag"
+          # Only the tag this run was started by. A tag which was deleted and pushed
+          # again while this run was going belongs to the run that push started, which
+          # may be building or have published: deleting it by name would take the
+          # release from under that run (as happened to 1.8.0). The lease makes the
+          # comparison and the deletion one step.
+          [ -n "$PUSHED" ] || { echo "untag: this run never read its tag; leaving $tag alone" >&2; exit 0; }
+          if ! git push --force-with-lease="refs/tags/$tag:$PUSHED" origin ":refs/tags/$tag"; then
+            echo "untag: tag $tag is no longer the one this run was started by; leaving it alone" >&2
+            echo "Release \`$tag\` was not published by this run. Its tag has since been deleted or pushed again, so it was left alone." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo "Release \`$tag\` was not published: its tag has been deleted. Fix \`main\` and push the tag again." >> "$GITHUB_STEP_SUMMARY"

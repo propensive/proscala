@@ -718,6 +718,11 @@ with `scalaOrganization := "dev.propensive"` and
    GitHub release exists despite the failure, the tag is kept and the job fails,
    for a person to look at.
 
+A tag pushed again while its first run is still going replaces that run: the
+older run is cancelled, and it deletes only the tag it was started by, so the
+tag pushed since is left to its own run. Nor does a run publish for a tag which
+is no longer the one it was started by.
+
 So a release publishes for all its targets or for none. `bin/proscala-release
 <x.y.z>` makes the same checks locally, for a fast answer, then tags and
 pushes; it refuses unless `HEAD` is `origin/main` and nothing tracked is
