@@ -17,4 +17,4 @@ object Table:
     lambda(builder)
     builder.result()
 
-  inline def viaInline(lambda: Builder^ => Unit): Table = build(lambda)
+  transparent inline def viaInline(lambda: Builder^ => Unit): Table = build(lambda)

@@ -93,3 +93,14 @@ if sym.isClass then
 ## Relevance to Soundness
 
 Both reductions come directly from Soundness code. Anticipation defines `into opaque type Text <: Matchable & caps.Pure` (`lib/anticipation/src/text/anticipation.internal.scala`), and Chiaroscuro's inline `decompose` extension over `Decomposable` (`lib/chiaroscuro/src/core/chiaroscuro_core.scala`) is the direct-mint case. The pure-tuple case is Abacist's `Quanta[base] { type Form = form }`, where `Form` is a tuple of pure unit types such as `(Hours[1], Minutes[1])`; a workaround comment in `lib/abacist/src/core/abacist.protointernal.scala` notes that "forming the refined type within the splice makes capture checking box the `Form` tuple with a fresh capture set, which then fails to unify with the (independently boxed) expected type" — precisely the fresh-var half of this patch. A similar workaround comment exists in `lib/hellenism/src/core/hellenism.internal.scala` for the spurious `Text^…` boxing.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+the expansion of a `transparent inline` typeclass method or given, which Typer makes before capture checking. The patch is kept
+for that case, and the tuple reproduction
+(`pure-tuple-typemember-box.scala`) is written with `transparent inline`, which
+upstream's own compiler rejects on every upstream the patch applies to.

@@ -12,7 +12,7 @@ object Backends:
   // Typer ascribes the anonymous class instance below with `Stream`, the type it avoids
   // the class by; read back from TASTy, at the inline site, that ascription is a plain
   // type tree
-  inline given backend: Backend = new Backend:
+  transparent inline given backend: Backend = new Backend:
     private def readStream(start: Int): Stream^ =
       new Stream:
         private var start0: Int = start

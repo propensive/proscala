@@ -1,0 +1,1 @@
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to straight after PostTyper, before inlining: a closure passed to an inline method is checked at the call, against the method's signature, and the reproduction is rejected there with or without -Zcheck-inlined-closures, also where the method is transparent

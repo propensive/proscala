@@ -1,0 +1,1 @@
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # the reproduction finishes at once without the patch at ee3246d667 and at f6ace59e79, and does not on 3.10.2-RC2: upstream removed the exponential traversal somewhere between (exact commit not known); bounded at the first commit where the patch was looked at again

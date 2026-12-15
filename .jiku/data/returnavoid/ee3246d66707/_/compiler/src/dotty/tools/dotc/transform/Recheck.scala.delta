@@ -1,0 +1,13 @@
+jiku 2 patch
+
+!     def recheckReturn(tree: Return)(using Context): Type =
+!       // Avoid local pattern defined symbols in returns from matchResult blocks
+!       // that are inserted by the PatternMatcher transform.
+!       // For regular symbols in the case branch, we already avoid them by the rule
+!       // for blocks since a case branch is of the form `return[MatchResultN] { ... }`
+!       // For source-level returns from methods, there's nothing to avoid, since the
+!       // result type of a method with a return must be given explicitly.
+!       val avoidMap = new TypeOps.AvoidMap:
+!         def toAvoid(tp: NamedType) =
+!            tp.symbol.is(Case) && tp.symbol.owner.isContainedIn(ctx.owner)
+% 0 1 0 0c991a2d2fcfe10a08f9ff0ce746df1c

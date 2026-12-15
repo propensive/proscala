@@ -1,0 +1,26 @@
+jiku 2 patch
+
+@ 0 1 0 08423af8841c115b1230d8282cdbf478
++             val tpt1 = tree.getAttachment(inlines.Inliner.ProxyCaptures) match
++               case Some((proxyType, inferred)) =>
++                 // An inline argument proxy is checked at the type the Inliner chose for it
++                 val proxyTpt = transformResultType(TypeTree(proxyType, inferred).withSpan(tpt.span), sym)
++                 // A proxy bounded by its parameter is `T^{inferred} & Any^{bound}`. The bound
++                 // has to reach the inferred set itself, as an intersection of the two sets:
++                 // an inferred type is not checked against, only added to. (`normalizeCaptures`
++                 // no longer does this for intersections in general, since intersecting two
++                 // sets that are both known only later can come out too small; here one side
++                 // is a variable, so nothing is decided before cc.)
++                 val nuType = proxyTpt.nuType match
++                   case AndType(tp1 @ CapturingType(parent1, refs1), tp2 @ CapturingType(parent2, refs2))
++                   if inferred && tp1.isBoxed == tp2.isBoxed =>
++                     CapturingType(AndType(parent1, parent2), refs1 ** refs2, tp1.isBoxed)
++                   case nuType => nuType
++                 val tpt1 = toTypeTree(tpt)
++                 tpt1.setNuType(nuType)
++                 tpt1
++               case None =>
++                 transformResultType(tpt, sym)
++             cpy.ValDef(tree)(name, tpt1, transform(tree.rhs))
+
+% 0 4 0 1200f69b969a21aa171df4176f330582

@@ -23,7 +23,7 @@ trait Inspectable:
   type Self
   def text(value: Self): String
 
-inline def derived[value](x: value): Inspectable { type Self = value } =
+transparent inline def derived[value](x: value): Inspectable { type Self = value } =
   new Inspectable:
     type Self = value
     def text(arg: value): String = "x"
@@ -43,7 +43,7 @@ Written `derived[Point](point)`, the same call compiles, since an explicit argum
 The class need not be in the source. A lambda converted to a SAM type stays a closure on the JVM, typed as the expected type, and no members are compared. But `SJSPlatform.isSam` accepts only function types, so under `-scalajs` the phase `ExpandSAMs`, which runs before capture checking, makes an anonymous class of the lambda — the class above. So
 
 ```scala
-inline def derived[value](x: value): Inspectable { type Self = value } = arg => "x"
+transparent inline def derived[value](x: value): Inspectable { type Self = value } = arg => "x"
 ```
 
 compiles on the JVM and fails when cross-compiled to Scala.js ([repro-sam](repro-sam/README.md)), however the instance is spelt.
@@ -88,3 +88,13 @@ case mandatable: (`value` is Mandatable) =>
 ```
 
 Calling `.inspect` on an `Optional[Point]` infers the type argument, so the JavaScript builds of `savagery` and `archimedes` failed with the error above, while their JVM builds were clean; both had rendered the value by hand instead.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+a class in the expansion of a `transparent inline` method, which Typer makes before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

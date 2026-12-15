@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 2 0 0 06283cce2d274647027fd96e602b714b
++         case tree @ Typed(expr, tpt) if tree.hasAttachment(inlines.Inliner.ProxyCaptures) =>
++           // A closure passed to an inline method through a cast is checked at the type
++           // the Inliner chose for it, as the proxy of one which is not cast is
++           val (proxyType, inferred) = tree.attachment(inlines.Inliner.ProxyCaptures)
++           val proxyTpt = transformResultType(TypeTree(proxyType, inferred).withSpan(tpt.span), ctx.owner)
++           val tpt1 = toTypeTree(tpt)
++           tpt1.setNuType(proxyTpt.nuType)
++           cpy.Typed(tree)(transform(expr), tpt1)
++
+
+% 0 4 0 1200f69b969a21aa171df4176f330582

@@ -5,7 +5,8 @@ with_feature() {
   compiles -cp . -d . Test_2.scala
   # the value is still checked against the type parameter's bound
   compiles -d . PureMacro_3.scala
-  fails_with 'does not conform to upper bound Pure' -cp . -d . PureTest_4.scala
+  # (the wording is upstream's, which #27643 changed)
+  fails_with 'does not conform to upper bound Pure|not included in the allowed capture set \{\}' -cp . -d . PureTest_4.scala
 }
 
 without_feature() {

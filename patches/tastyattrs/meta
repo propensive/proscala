@@ -1,0 +1,1 @@
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to before UncacheGivenAliases, which no longer keeps a given alias cached under capture checking (givencache is obsolete there): a unit is compiled to the same code from source and from TASTy whatever its settings, and no phase after pickling whose result can be observed goes by them

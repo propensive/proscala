@@ -1,1 +1,2 @@
 needed-from f685c76e969e508ebcad6bce3322e912dd533df1   # found building Soundness on upstream main (0ed42a2d89); the reproduction also fails on stock 3.10.1, so earlier lines have the defect too, and are not covered yet
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to straight after PostTyper, before inlining, so a macro's expansions are made after checking unless it is transparent: its reproduction, also written with transparent inline methods, compiles there without the patch, and does not at f6ace59e79, the commit before

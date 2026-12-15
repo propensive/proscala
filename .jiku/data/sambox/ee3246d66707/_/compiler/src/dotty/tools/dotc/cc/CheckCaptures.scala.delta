@@ -1,0 +1,19 @@
+jiku 2 patch
+
+@ 1 0 0 0d1b7064deb2f2201d8eb6cac02b9659
++             // The parameter types of the method implemented are put in the form the
++             // anonymous function's own have (see `localCapToGlobal`): a root capability
++             // of the environment which was created at an invariant position, as the one
++             // in `Source { type Self = Handle^ }` or in `Source[Handle^]` is, is not
++             // adopted into the type of a closure parameter, which keeps `caps.any`
++             // there. Left in the type expected, no parameter of a lambda could match it:
++             // a typeclass instance for a capability type could only be written as a class.
++             def alignParams(psymss: List[List[Symbol]], tp: Type): Type = (psymss, tp) match
++               case (psyms :: psymss1, mt: MethodType) if psyms.hasSameLengthAs(mt.paramInfos) =>
++                 mt.derivedLambdaType(
++                   paramInfos = psyms.lazyZip(mt.paramInfos).map(localCapToGlobal),
++                   resType = alignParams(psymss1, mt.resType))
++               case _ => tp
+
+@ 0 1 0 1f4336bd451085ab0771ee69e0890098
++               asFunction(alignParams(tree.meth.symbol.paramSymss, samType)).capturing(cs),

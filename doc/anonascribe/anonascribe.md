@@ -42,7 +42,7 @@ trait Backend:
   def source(): Stream^
 
 object Backends:
-  inline given backend: Backend = new Backend:
+  transparent inline given backend: Backend = new Backend:
     private def readStream(start: Int): Stream^ =
       new Stream:
         private var start0: Int = start
@@ -99,3 +99,13 @@ expression is the block, not the instantiation.
 The patch's test is `pos-custom-args/captures/anonascribe`, compiled in two
 runs, and the outcome of every test in `tests/{neg,pos}-custom-args/captures` is
 unchanged.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+the body of a `transparent inline` method or given read from TASTy, which Typer expands before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

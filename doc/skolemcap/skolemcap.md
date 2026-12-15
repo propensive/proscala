@@ -85,3 +85,13 @@ reaches such evidence through `summonInline` with an unstable tactic argument â€
 `superlunary`/`exoskeleton` staging rigs are the first â€” failed to compile depending on
 compilation order, which made `make attest` (zinc) fail while spot checks (batch)
 passed, and vice versa.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+the expansion of a `transparent inline` method, which Typer makes before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

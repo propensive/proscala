@@ -1,1 +1,2 @@
 needed-from   29497c036206d8cf4882b9b8374b2375c031adbc   # carried only on the main line since the 3.9 branch point; whether lts-3.9 needs it is not recorded
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to straight after PostTyper, before inlining and pattern matching, and checks patterns directly (recheckUnApply): its reproduction compiles there without the patch, and does not at f6ace59e79, the commit before

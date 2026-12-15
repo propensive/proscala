@@ -14,3 +14,8 @@ before capture checking and compilation fails with a spurious
 
 With the patch, the file compiles. The snippet is extracted verbatim from
 [the feature doc](../sambox.md).
+
+From upstream #27643 (`ee3246d667`) the lambda is checked in place on every
+platform, and without the patch the same file fails on the JVM as well, with
+"capability `any²` cannot flow into capture set {any}"; the specification
+compiles it both ways there.

@@ -77,3 +77,39 @@ given source: [handle <: Handle^] => handle is Source by Data over Credit = _.so
 ```
 
 `Source` (in `lib/turbulence/src/core/turbulence.Source.scala`) has the single abstract method `def stream(value: Self): (Stream[Operand] over Transport)^`. The expected type `handle is Source ...` is a refinement binding `type Self = handle`, where `handle` derives from `Capability` — precisely the shape that Scala.js expands to an anonymous class before capture checking, hitting both bugs this patch fixes.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to before `ExpandSAMs`, so no platform makes the anonymous class
+before checking, and the two changes above have nothing to act on. Instead
+upstream compares the lambda's method with the one it implements in place
+(`CheckCaptures.checkSAMClosure`), on every platform, and the same lambda fails
+there on the JVM too:
+
+```
+Found:    (handle: Handle^{any}) -> Unit
+Required: (value: Handle^{any²}) ->'s1 Unit
+Note that capability `any²` cannot flow into capture set {any}.
+```
+
+The root in `type Self = Handle^` is created at an invariant position. Such a
+root is deliberately not adopted into the type of a closure's parameter, which
+keeps `caps.any` there (`localCapToGlobal`), but the type expected of the
+method still has it, so no lambda's parameter can match. From that commit the
+patch is one change: `checkSAMClosure` puts the parameter types of the method
+implemented in the same form before comparing.
+
+```scala
+def alignParams(psymss: List[List[Symbol]], tp: Type): Type = (psymss, tp) match
+  case (psyms :: psymss1, mt: MethodType) if psyms.hasSameLengthAs(mt.paramInfos) =>
+    mt.derivedLambdaType(
+      paramInfos = psyms.lazyZip(mt.paramInfos).map(localCapToGlobal),
+      resType = alignParams(psymss1, mt.resType))
+  case _ => tp
+```
+
+Only parameter types change, and only towards `caps.any`, which a parameter
+accepts everything at: the lambda's result and what it captures are compared
+as upstream compares them. A type *argument* which captures a root
+(`Source[Handle^]`) is still refused, as it is for a class.
