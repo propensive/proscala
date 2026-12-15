@@ -46,7 +46,7 @@ tree_ow2="$(grep -h -E '"org.ow2.asm" *% *"asm-util" *% *"' project/*.scala | he
 [ -n "$tree_shaded" ] || [ -n "$tree_ow2" ] || die "cannot tell which ASM the tree's sbt build uses"
 
 # the reference compiler's ASM, from its POM
-pom="$(curl -fsSL "https://repo1.maven.org/maven2/org/scala-lang/scala3-compiler_3/$ref/scala3-compiler_3-$ref.pom")" \
+pom="$(curl -fsSL --retry 8 --retry-max-time 600 "https://repo1.maven.org/maven2/org/scala-lang/scala3-compiler_3/$ref/scala3-compiler_3-$ref.pom")" \
   || die "cannot fetch the POM of the reference compiler $ref"
 ref_shaded="$(printf '%s' "$pom" | awk '/<artifactId>scala-asm<\/artifactId>/ { f = 1; next } f && /<version>/ { gsub(/.*<version>|<\/version>.*/, ""); print; exit }')"
 ref_ow2="$(printf '%s' "$pom" | awk '/<artifactId>asm-util<\/artifactId>/ { f = 1; next } f && /<version>/ { gsub(/.*<version>|<\/version>.*/, ""); print; exit }')"

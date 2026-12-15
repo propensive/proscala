@@ -30,7 +30,7 @@ trap 'rm -rf "$work"' EXIT
 got=""
 for suffix in 3 2.13; do
   url="https://repo1.maven.org/maven2/org/scala-js/scalajs-ir_$suffix/$v/scalajs-ir_$suffix-$v-sources.jar"
-  if curl -fsSL -o "$work/src.jar" "$url" 2>/dev/null; then got="scalajs-ir_$suffix"; break; fi
+  if curl -fsSL --retry 5 -o "$work/src.jar" "$url" 2>/dev/null; then got="scalajs-ir_$suffix"; break; fi
 done
 [ -n "$got" ] || die "no scalajs-ir sources jar for $v on Maven Central"
 mkdir "$work/x"
