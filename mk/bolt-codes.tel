@@ -2105,6 +2105,9 @@ project p proscala
     error 53
       source dotc/cc/Setup.scala
       template  {} extends `caps.Classifier` but not `caps.Capability`, so it cannot be a classifier. |A classifier class is a class extending `caps.Capability` and directly extending `caps.Classifier`.
+    error 54
+      source dotc/cc/SepCheck.scala
+      template  Separation failure: Illegal access to {} which is hidden by a value |of type {} that is matched in a pattern. |This type hides capabilities {}{}
 
   subdivision 10 transform
     summary  the transformation phases
