@@ -71,8 +71,34 @@ jobs:
           java-version: '21'
       - name: Build the tree
         run: bin/proscala-tree "${{ matrix.target }}" worktrees/head
+      # The third-party jars come from Maven Central, which answers HTTP 429 to runners
+      # asking for the same files at once. They are kept between runs: the jars a build
+      # names are a function of the build files (and, off a stream, of the target), and a
+      # jar which is missing from a restored set is simply downloaded. A run can read
+      # the caches of its own ref and of `main` only, so a release, which runs on its
+      # tag, starts from what the Coverage builds and dry runs on `main` have saved.
+      - name: Restore the downloaded jars
+        id: jars
+        uses: actions/cache/restore@v4
+        with:
+          path: worktrees/head/.build/jars
+          key: jars-${{ matrix.target }}-${{ hashFiles('Makefile', 'mk/*.mk') }}
+          restore-keys: |
+            jars-${{ matrix.target }}-
+            jars-
+
       - name: Build the compiler
         working-directory: worktrees/head
         run: make
+
+      # Saved even when the build failed, so that what one run downloaded is not
+      # asked for again by the next. (A download is moved into place only when it
+      # is complete.)
+      - name: Save the downloaded jars
+        if: always() && steps.jars.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: worktrees/head/.build/jars
+          key: ${{ steps.jars.outputs.cache-primary-key }}
       - name: Test the patches
         run: bin/proscala-test worktrees/head

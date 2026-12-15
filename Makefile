@@ -79,6 +79,12 @@ TREE_ASM_COORDS ?= org.scala-lang.modules:scala-asm:$(ASM_VERSION)
 REF_ASM_JARS ?= scala-asm-$(ASM_VERSION).jar
 
 MC := https://repo1.maven.org/maven2
+# Maven Central answers HTTP 429 to an address which asks for too much at once,
+# as a CI runner's shared one does: each download is tried again, after the wait
+# the server names (curl honours Retry-After), before the build gives up. Only
+# what may pass is tried again (429, 5xx, a timeout): a jar which is not there
+# fails at once.
+CURL := curl -fsSL --retry 8 --retry-max-time 600
 
 # Build-time constants
 GITHASH := $(shell git rev-parse --short=7 HEAD 2>/dev/null || echo unknown)
@@ -179,12 +185,13 @@ $(DEPS_STAMP): Makefile
 	  f=$(JARS)/$$(basename $$p); \
 	  if [ ! -f "$$f" ]; then \
 	    echo "  download $$(basename $$p)"; \
-	    curl -fsSL "$(MC)/$$p" -o "$$f" || { echo "FAILED: $(MC)/$$p" >&2; exit 1; }; \
+	    $(CURL) "$(MC)/$$p" -o "$$f.part" && mv "$$f.part" "$$f" \
+	      || { rm -f "$$f.part"; echo "FAILED: $(MC)/$$p" >&2; exit 1; }; \
 	  fi; \
 	done
 	@if [ ! -f '$(SN_SRC_TGZ)' ]; then \
 	  echo "  download $(notdir $(SN_SRC_TGZ))"; \
-	  curl -fsSL '$(SN_SRC_URL)' -o '$(SN_SRC_TGZ).part' && mv '$(SN_SRC_TGZ).part' '$(SN_SRC_TGZ)' \
+	  $(CURL) '$(SN_SRC_URL)' -o '$(SN_SRC_TGZ).part' && mv '$(SN_SRC_TGZ).part' '$(SN_SRC_TGZ)' \
 	    || { echo "FAILED: $(SN_SRC_URL)" >&2; exit 1; }; \
 	fi
 	@touch $@

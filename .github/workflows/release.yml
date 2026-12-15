@@ -139,6 +139,22 @@ jobs:
       - name: Build the source tree
         run: bin/proscala-tree "${{ matrix.commit }}" worktrees/dist
 
+      # The third-party jars come from Maven Central, which answers HTTP 429 to runners
+      # asking for the same files at once. They are kept between runs: the jars a build
+      # names are a function of the build files (and, off a stream, of the target), and a
+      # jar which is missing from a restored set is simply downloaded. A run can read
+      # the caches of its own ref and of `main` only, so a release, which runs on its
+      # tag, starts from what the Coverage builds and dry runs on `main` have saved.
+      - name: Restore the downloaded jars
+        id: jars
+        uses: actions/cache/restore@v4
+        with:
+          path: worktrees/dist/.build/jars
+          key: jars-${{ matrix.commit }}-${{ hashFiles('Makefile', 'mk/*.mk') }}
+          restore-keys: |
+            jars-${{ matrix.commit }}-
+            jars-
+
       - name: Build the distribution
         working-directory: worktrees/dist
         run: |
@@ -148,6 +164,16 @@ jobs:
           make BRANCH=dist VERSION="$v" tarball release-jars maven-repo
           mkdir -p ../../out
           cp "release/dist/proscala-$v.tar.gz" "release/dist/proscala-$v-maven.zip" release/dist/jars/*.jar ../../out/
+
+      # Saved even when the build failed, so that what one run downloaded is not
+      # asked for again by the next. (A download is moved into place only when it
+      # is complete.)
+      - name: Save the downloaded jars
+        if: always() && steps.jars.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: worktrees/dist/.build/jars
+          key: ${{ steps.jars.outputs.cache-primary-key }}
 
       # Every patch's executable reproduction and its own tests, against the
       # compiler just built: a target whose patches misbehave is not released.
