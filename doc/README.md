@@ -115,6 +115,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [returnavoid](returnavoid/returnavoid.md) | Avoid only pattern-bound term symbols in rechecked returns | 3.9, 3.10 | bug fix | yes | always on |
 | [rootclassify](rootclassify/rootclassify.md) | Give a differently-classified fresh capability its own root | 3.9 | bug fix | yes | always on |
 | [sambox](sambox/sambox.md) | Capability-implied captures on SAM anonymous-class type members | 3.9, 3.10 | bug fix | yes | always on |
+| [samcheck](samcheck/samcheck.md) | Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for | 3.9, 3.10 | bug fix | yes | `-Zcheck-sam-closures` |
 | [samstateful](samstateful/samstateful.md) | Read-only views of constant method-result capture sets | 3.9 | bug fix | yes | always on |
 | [searchdiag](searchdiag/searchdiag.md) | Preserve an `@internal.diagnostic` candidate's errors as the search-failure message | 3.9, 3.10 | feature | yes | `-Zdiagnostic-givens` |
 | [semdiag](semdiag/semdiag.md) | `-Zsemantic-diagnostics`: XML error output with TASTy-encoded types | 3.9, 3.10 | feature | yes (2: `repro`, `repro-recursion`) | `-Zsemantic-diagnostics` |

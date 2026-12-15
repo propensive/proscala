@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent gatherable-patterns
+    parent samcheck
   value
     name accessorcap
     parent anonrecheck
@@ -363,10 +363,17 @@ axis
   value
     name gatherable-patterns
     parent spreadable-patterns
+  value
+    name samcheck
+    parent gatherable-patterns
 axis
   name upstream
   kind git
   prefer own
+  value
+    name ee3246d66707
+    parent f6ace59e7934
+    commit ee3246d66707bd1338983569cacd7425515c74e0
   value
     name f6ace59e7934
     parent c7f400e1cd4b

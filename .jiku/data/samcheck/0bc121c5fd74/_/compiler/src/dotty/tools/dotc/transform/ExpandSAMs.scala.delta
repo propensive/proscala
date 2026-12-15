@@ -1,0 +1,39 @@
+jiku 2 patch
+
+@ 2 0 0 012289adc46102371561e16659e58de3
++   /** Attached to the block of an anonymous class which stands for a closure the
++    *  platform could have kept, and which `RestoreSAMs` puts back once capture
++    *  checking has checked the class: the closure's method, and its type.
++    */
++   val CheckedAsClass = new util.Property.StickyKey[(Symbol, Type)]
++
++   /** Are closures which the platform could keep expanded all the same, so that
++    *  capture checking checks them as it checks those which it cannot keep? Not
++    *  under Scala.js, where the only such closures implement JavaScript functions.
++    */
++   def checksPlatformSams(using Context): Boolean =
++     config.Feature.ccEnabled
++     && config.Proscala.enabled(config.Proscala.SamClosures)
++     && !ctx.settings.scalajs.value
++
+
+@ 0 1 0 0aa7bc1508544e0100b48ecff80a690d
++   override def transformBlock(tree: Block)(using Context): Tree =
++     val expanded = expandBlock(tree)
++     tree match
++       case Block((fn: DefDef) :: Nil, Closure(_, _, tpt)) if expanded ne tree =>
++         tpt.tpe match
++           case SAMType(_, tpe)
++           if !tpe.isRef(defn.PartialFunctionClass)
++               && ExpandSAMs.isPlatformSam(tpe.classSymbol.asClass) =>
++             // Expanded only so that it is checked as a class
++             expanded.putAttachment(ExpandSAMs.CheckedAsClass, (fn.symbol, tpt.tpe))
++           case _ =>
++       case _ =>
++     expanded
++
++   private def expandBlock(tree: Block)(using Context): Tree = tree match {
+
+@ 0 1 0 169d2e661562f91a08e43faffc8913ea
++         case SAMType(_, tpe)
++         if ExpandSAMs.isPlatformSam(tpe.classSymbol.asClass) && !ExpandSAMs.checksPlatformSams =>
