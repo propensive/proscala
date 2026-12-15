@@ -1,7 +1,7 @@
 import language.experimental.captureChecking
 
 extension [value](iterable: Iterable[value])
-  inline def fuse[state](base: state)(lambda: (state, value) ?=> state): state =
+  transparent inline def fuse[state](base: state)(lambda: (state, value) ?=> state): state =
     val iterator: Iterator[value] = iterable.iterator
     var state: state = base
     while iterator.hasNext do state = lambda(using state, iterator.next())

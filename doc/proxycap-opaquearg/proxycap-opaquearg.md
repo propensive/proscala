@@ -44,7 +44,7 @@ object Table:
   class Builder extends Mutable:
     update def put(key: Int): Unit = ...
   def build(lambda: Builder^ => Unit): Table = ...
-  inline def viaInline(lambda: Builder^ => Unit): Table = build(lambda)
+  transparent inline def viaInline(lambda: Builder^ => Unit): Table = build(lambda)
 ```
 
 ```scala
@@ -105,3 +105,13 @@ briefly made `inline`, to choose a table from its type arguments, a test that
 a builder cannot outlive its block began to fail: the block was being checked
 as described above. `build` had to be made an ordinary method again, with the
 choice left to a typeclass found at the call.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+a closure passed to a `transparent inline` method, which Typer expands before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

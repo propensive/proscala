@@ -1,0 +1,32 @@
+jiku 2 patch
+
+@ 0 12 0 1b82f93c6ef9ed9c0d3a46344ec949ac
++     private def transformTT(tree: Tree, sym: Symbol = NoSymbol, boxed: Boolean = false, typeArgFormal: Type = NoType, inferred: Boolean = false, meetIntersections: Boolean = false)(using Context): TypeTree =
++       val tpt = toTypeTree(tree)
++       val tpe = if isByNameParam(sym) then Recheck.mapExprType(tpt.tpe) else tpt.tpe
++       var transformed =
++         if inferred || tpt.isInferred || sym.is(ModuleVal)
++         then transformInferredType(tpe, sym, typeArgFormal, meetIntersections = meetIntersections)
++         else transformExplicitType(tpe, sym, tptToCheck = tpt)
++       if boxed then transformed = transformed.boxDeeply
++       tpt.setNuType(
++         if sym.hasAnnotation(defn.UncheckedCapturesAnnot) then makeUnchecked(transformed)
++         else transformed)
++       tpt
+
+@ 0 1 0 1e2f6e3f43a877ea03799f689c698b8e
++     def transformResultType(tpt: Tree, sym: Symbol, meetIntersections: Boolean = false)(using Context): TypeTree =
+
+@ 0 7 0 18df4bc58588bed105b5f8f8ef9fa1f0
++       val tpt1 =
++         try
++           inContext(ctx.addMode(Mode.CCPreciseOwner)):
++             transformTT(tpt, sym, meetIntersections = meetIntersections)
++         catch case ex: IllegalCaptureRef =>
++           capt.println(i"fail while transforming result type $tpt of $sym")
++           throw ex
+
+@ 0 3 0 13c784218512cd34197ebeb3156ce936
++           // That type is inferred, but read back from TASTy, in the body of an inline
++           // method expanded by Typer, it is a plain TypeTree.
++           cpy.Typed(tree)(transform(expr), transformTT(tpt, inferred = true, meetIntersections = true))

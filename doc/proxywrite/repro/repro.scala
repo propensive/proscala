@@ -7,7 +7,7 @@ object p:
       new scala.Array[AnyRef](size).asInstanceOf[scala.Array[element]]
 
     extension [element](inline buffer: Arr[element]^)
-      inline def update(index: Int, value: element): Unit = buffer(index) = value
+      transparent inline def update(index: Int, value: element): Unit = buffer(index) = value
 
   opaque type Arr[element] = scala.Array[element]
 

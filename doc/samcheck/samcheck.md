@@ -122,10 +122,10 @@ checking to straight after `PostTyper`, which is before `ExpandSAMs`: from there
 no platform expands a lambda before it is checked, so the platforms agree, and
 upstream compares a SAM lambda's method with the one it implements in place
 (`CheckCaptures.checkSAMClosure`). The patch is `obsolete-from` that commit, and
-the flag is accepted there and does nothing. Read from upstream's source, and
-not yet run: the in-place check covers the first error above, but not the
-result which hides its parameter nor the root capability in a type argument,
-which every platform then accepts.
+the flag is accepted there and does nothing. The three sources above are
+rejected there on the JVM and under `-scalajs` alike, with or without the flag,
+each as a mismatch between the lambda's type and the type of the method it
+implements; the reproduction checks that.
 
 ## Cost
 

@@ -130,3 +130,14 @@ and every Wisteria `derivedOne` derivation across the tree failed in one of
 the two modes above. Since Soundness compiles everything with capture
 checking, restricting the fix to cc units restores all of them without
 disturbing upstream's dependent-inline improvements for ordinary code.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner. The two
+reproductions above go through `inline` methods which are then expanded only
+after checking, and compile there without the patch. A `transparent inline`
+method is still expanded by Typer, and `summon` is one: the skolem of its
+argument's proxy still reaches a capture set.
+[`repro-given/`](repro-given/README.md) stops the unpatched compiler there with
+`Illegal capture reference: (?1 : Any)`, as it does on earlier upstreams.

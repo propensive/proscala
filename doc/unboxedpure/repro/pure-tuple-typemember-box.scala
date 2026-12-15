@@ -17,12 +17,12 @@ trait Showable extends caps.Pure:
 trait Quanta extends caps.Pure:
   type Form
 
-inline given showable: [Q <: Quanta] => Q is Showable = new Showable:
+transparent inline given showable: [Q <: Quanta] => Q is Showable = new Showable:
   type Self = Q
   def text(value: Q): String = "x"
 
 extension [L](left: L)
-  inline def show(using value: L is Showable): String = value.text(left)
+  transparent inline def show(using value: L is Showable): String = value.text(left)
 
 val q: Quanta { type Form = (Pounds, Stones) } = new Quanta { type Form = (Pounds, Stones) }
 val s: String = q.show

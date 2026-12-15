@@ -1,0 +1,1 @@
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to straight after PostTyper, before inlining and pattern matching: recheckReturn no longer avoids anything, since no labelled return of the pattern matcher reaches it, and a case's result avoids only the term variables of its pattern (caseLocals)

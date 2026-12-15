@@ -1,0 +1,15 @@
+jiku 2 patch
+
+@ 0 2 0 09a7f334f13b435c149136a52a97b33e
++             if mt.isParamDependent then
++               // Substitute the argument's stable path type (as Typer did) rather than
++               // the capture-adapted rechecked type: box adaptation can widen/dealias a
++               // singleton argument, and substituting the widened type turns a later
++               // formal's `x.Result` selection into a type projection that the actual
++               // argument no longer conforms to. This mirrors the singleton conservation
++               // recheckApplication#instArgs already performs for dependent results.
++               val substArg =
++                 if !argType.isSingleton && arg.tpe.isStable then arg.tpe else argType
++               formals.tail.map(_.substParam(prefs.head, substArg))
+
+% 0 1 0 05e1e24492774574050a348cd2b8d926

@@ -21,7 +21,7 @@ import scala.quoted.*
 class Path
 
 def calc[T <: Path^](x: T): Int = 1
-inline def go[T <: Path^](x: T): Int = ${goImpl[T]('x)}
+transparent inline def go[T <: Path^](x: T): Int = ${goImpl[T]('x)}
 def goImpl[T <: Path^](x: Expr[T])(using Type[T], Quotes): Expr[Int] = '{calc[T]($x)}
 
 // Test_2.scala
@@ -65,3 +65,13 @@ extension [path <: Path: Precise](left: path)
 ```
 
 The macro splices the arguments into calls such as `'{$left.calculate($right)}`. With the bound in force, `workingDirectory.toward(path)` in `exoskeleton.Pathname`, where `path` is a lambda parameter, failed exactly as above. That is why serpentine dropped the bound (soundness#1811). With the patch, the module compiles with the bound restored.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` macro is checked against its signature, and its expansion is
+never checked. What this patch is about then arises only for a `transparent
+inline` macro, which Typer expands before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

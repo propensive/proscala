@@ -53,7 +53,7 @@ object p:
       new scala.Array[AnyRef](size).asInstanceOf[scala.Array[element]]
 
     extension [element](inline buffer: Arr[element]^)
-      inline def update(index: Int, value: element): Unit = buffer(index) = value
+      transparent inline def update(index: Int, value: element): Unit = buffer(index) = value
 
   opaque type Arr[element] = scala.Array[element]
 
@@ -113,3 +113,13 @@ frozen(1) = ""   // error: its capture set {} is read-only
 The patch is always on: it turns a spurious error back into the accepted
 program it was on 3.10.0 and 3.10.1. An intersection of two types neither of
 which is a singleton is checked as upstream checks it.
+
+## From upstream #27643
+
+Upstream #27643 (`ee3246d667`, on `main` in December 2026) moved capture
+checking to straight after `PostTyper`, before the inliner: a call of an
+ordinary `inline` method is checked against the method's signature, and its
+expansion is never checked. What this patch is about then arises only for
+a write through a `transparent inline` method, which Typer expands before capture checking. The patch is kept
+for that case, and the reproduction is written with `transparent inline`, which
+shows the problem on every upstream the patch applies to.

@@ -1,0 +1,23 @@
+jiku 2 patch
+
+@ 0 12 0 0688ab89c0f878c00b5dda0f95c88437
++     private def transformTT(tree: Tree, sym: Symbol = NoSymbol, boxed: Boolean = false, typeArgFormal: Type = NoType, inferred: Boolean = false)(using Context): TypeTree =
++       val tpt = toTypeTree(tree)
++       val tpe = if isByNameParam(sym) then Recheck.mapExprType(tpt.tpe) else tpt.tpe
++       var transformed =
++         if inferred || tpt.isInferred || sym.is(ModuleVal)
++         then transformInferredType(tpe, sym, typeArgFormal)
++         else transformExplicitType(tpe, sym, tptToCheck = tpt)
++       if boxed then transformed = transformed.boxDeeply
++       tpt.setNuType(
++         if sym.hasAnnotation(defn.UncheckedCapturesAnnot) then makeUnchecked(transformed)
++         else transformed)
++       tpt
+
+@ 2 0 0 06283cce2d274647027fd96e602b714b
++         case tree @ Typed(expr, tpt) if isAnonymousInstance(expr) =>
++           // Typer ascribes an anonymous class instance with the type it avoids the class by.
++           // That type is inferred, but read back from TASTy, in the body of an inline
++           // method expanded by Typer, it is a plain TypeTree.
++           cpy.Typed(tree)(transform(expr), transformTT(tpt, inferred = true))
++

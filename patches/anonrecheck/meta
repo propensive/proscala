@@ -1,1 +1,2 @@
 needed-from   3adfcbd32a00cb078db0d80ec4f147309e59895a   # upstream #26156 (Inline Traits & Specialized Traits) introduced the classes this is about; there are no inline traits before it
+obsolete-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking to straight after PostTyper, before inlining and trait specialization: its reproduction, also written with transparent inline methods, compiles there without the patch, and does not at f6ace59e79, the commit before

@@ -15,7 +15,7 @@ def decode(using decodable: Decodable^): Unit = ()
 
 // Soundness's `provide`: resolve the context with `summonInline` and pass it to an
 // inline context-function argument.
-inline def provide[context](inline body: context ?=> Unit): Unit =
+transparent inline def provide[context](inline body: context ?=> Unit): Unit =
   body(using summonInline[context])
 
 def run(): Unit = provide[Decodable](decode)
