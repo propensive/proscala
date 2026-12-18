@@ -1,0 +1,1 @@
+obsolete-from 9d21e95dba58c15f9b4f17f90fe58fea919d748d   # upstream's "Don't widen `this` when boxing or adapting singleton results" makes the same change: noWiden strips the actual type's capture set before asking whether it is a singleton

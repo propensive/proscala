@@ -1,0 +1,39 @@
+jiku 2 patch
+
+@ 0 26 0 0d183122d85b7c9e01ce8b5c6217090c
++   /** Tests whether the type derives from capability class `cls`.
++    *  @param keepOpaques  if true, opaque types are seen from the outside: they derive
++    *                      from `cls` only if their declared upper bound does, even if
++    *                      their prefix reveals the alias.
++    *
++    *  `IArray` derives from none: although it dealiases to (mutable, and under
++    *  strict mutability capability-classified) `Array`, its interface exposes no
++    *  mutation, so a fresh `IArray` is immutable from birth — construction is
++    *  semantically `caps.freeze`. Without this, every stdlib `IArray` factory
++    *  result is spuriously `^{fresh}` through the opaque alias.
++    */
++   def derivesFromCapTrait(cls: ClassSymbol, keepOpaques: Boolean = false)(using Context): Boolean =
++     (tp.typeSymbol != defn.IArrayAlias || !config.Proscala.enabled(config.Proscala.PureIArrays))
++     && derivesFromCapTraitDealiased(cls, keepOpaques)
++
++   private def derivesFromCapTraitDealiased(cls: ClassSymbol, keepOpaques: Boolean)(using Context): Boolean =
++     val dealiased = if keepOpaques then tp.dealiasKeepAnnotsAndOpaques else tp.dealiasKeepAnnots
++     dealiased match
++       case tp: (TypeRef | AppliedType) =>
++         val sym = tp.typeSymbol
++         if sym.isClass
++         then (if sym.isArrayUnderStrictMut then defn.Caps_Mutable else sym).derivesFrom(cls)
++         else if keepOpaques && sym.isOpaqueAlias then
++           val bound = sym.info.hiBound match
++             case hi: HKTypeLambda => hi.resType
++             case hi => hi
++           bound.derivesFromCapTrait(cls, keepOpaques)
++         else tp.superType.derivesFromCapTrait(cls, keepOpaques)
++       case tp: (TypeProxy & ValueType) =>
++         tp.superType.derivesFromCapTrait(cls, keepOpaques)
++       case tp: AndType =>
++         tp.tp1.derivesFromCapTrait(cls, keepOpaques) || tp.tp2.derivesFromCapTrait(cls, keepOpaques)
++       case tp: OrType =>
++         tp.tp1.derivesFromCapTrait(cls, keepOpaques) && tp.tp2.derivesFromCapTrait(cls, keepOpaques)
++       case _ =>
++         false

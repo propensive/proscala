@@ -1,0 +1,52 @@
+jiku 2 patch
+
+@ 0 1 0 0d21c6758f01042a1a4a9962dcd0d539
++     && derivesFromCapTraitDealiased(cls, keepOpaques, frozenIsPure = true)
+
+@ 0 24 0 03431c32f00ac9101ced7e53ebf3526e
++   /** Like `derivesFromCapTrait`, but a frozen `T^{}` classifies as `T` itself does:
++    *  "could a value of this class be mutated through *some* reference". Used only
++    *  where the empty set must be *found* non-exclusive rather than taken as a
++    *  reason to skip the exclusivity check (`Mutability.exclusivity`).
++    */
++   def derivesFromCapTraitUnfrozen(cls: ClassSymbol)(using Context): Boolean =
++     (tp.typeSymbol != defn.IArrayAlias || !config.Proscala.enabled(config.Proscala.PureIArrays))
++     && derivesFromCapTraitDealiased(cls, keepOpaques = false, frozenIsPure = false)
++
++   /** Under `-Zfrozen-pure`, a stateful type with an explicit, constant, empty capture set
++    *  -- a frozen `Array[T]^{}`, or an opaque alias over one -- derives from no capability
++    *  class: with no capability reachable through it no `update` is, so it is immutable
++    *  from the type alone, as a `freeze` result is. Classifying it by its head symbol
++    *  alone re-mints a fresh `^{any.rd}` wherever the frozen type is reached through an
++    *  alias (Setup's implied-capability set), which is what this stops.
++    */
++   private def derivesFromCapTraitDealiased(cls: ClassSymbol, keepOpaques: Boolean, frozenIsPure: Boolean)(using Context): Boolean =
++     def recur(tp: Type): Boolean = tp.derivesFromCapTraitDealiased(cls, keepOpaques, frozenIsPure)
++     val dealiased = if keepOpaques then tp.dealiasKeepAnnotsAndOpaques else tp.dealiasKeepAnnots
++     dealiased match
++       case tp @ CapturingType.OrRetains(parent, refs)
++       if frozenIsPure && refs.isAlwaysEmpty
++           && config.Proscala.enabled(config.Proscala.FrozenPure)
++           && parent.derivesFromCapTraitDealiased(defn.Caps_Stateful, keepOpaques, frozenIsPure = false) =>
++         false
++       case tp: (TypeRef | AppliedType) =>
++         val sym = tp.typeSymbol
++         if sym.isClass
++         then (if sym.isArrayUnderStrictMut then defn.Caps_Mutable else sym).derivesFrom(cls)
++         else if sym.isOpaqueAlias && !(sym eq defn.IArrayAlias)
++             && config.Proscala.enabled(config.Proscala.OpaqueMutability)
++         then recur(tp.translucentSuperType)
++         else if keepOpaques && sym.isOpaqueAlias then
++           val bound = sym.info.hiBound match
++             case hi: HKTypeLambda => hi.resType
++             case hi => hi
++           recur(bound)
++         else recur(tp.superType)
++       case tp: (TypeProxy & ValueType) =>
++         recur(tp.superType)
++       case tp: AndType =>
++         recur(tp.tp1) || recur(tp.tp2)
++       case tp: OrType =>
++         recur(tp.tp1) && recur(tp.tp2)
++       case _ =>
++         false

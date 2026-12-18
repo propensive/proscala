@@ -1,0 +1,7 @@
+jiku 2 patch
+
+@ 1 0 0 036fcb8409359fe91b5590fa968b6124
++                          // An import has served its purpose once the trait's body is typed, and
++                          // has no place in the child: copied, it is an `Inlined` node whose type
++                          // is an import type, which cannot be erased.
++                          .filterNot(_.isInstanceOf[Import])
