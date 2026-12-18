@@ -1,0 +1,13 @@
+jiku 2 patch
+
+@ 1 0 0 08805afdb0d87ec0176f770dd6312399
++     case ExprType(AnnotatedType(rt, annot))
++     if annot.symbol == defn.InlineParamAnnot || annot.symbol == defn.ErasedParamAnnot =>
++       // In a method type, the mark of an inline or erased parameter is around the result
++       // type too (`MethodType.adaptParamInfo`), outside a `@retainsByName`, which
++       // `ByNameFunction` would then not see: `inline body: => T` would be the pure
++       // `() ?-> T^`. It belongs to the parameter as well, and goes on the function type.
++       AnnotatedType(mapExprType(ExprType(rt)), annot)
+
+@ 0 1 0 0c0a3c396a8ec0c7054ebb82afa28298
++         case Some(annot) => AnnotatedType(mapExprType(ExprType(rt.dropAnnot(defn.ConsumeAnnot))), annot)

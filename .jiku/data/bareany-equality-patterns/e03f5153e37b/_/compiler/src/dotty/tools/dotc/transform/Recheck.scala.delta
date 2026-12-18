@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 0 1 0 19d905a073c76bc614f4abbbb8771d8c
++       val argTypes = tree match
++         // Under `-Zbare-patterns`: the closure which compares a stable identifier with the
++         // scrutinee is no extractor, and there are no patterns to match its result against.
++         case ComparedPattern(_) => Nil
++         case _ => unapplyArgTypes(tree, resultType, selType)
