@@ -133,7 +133,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (3: `repro`, `repro-cc`, `repro-literal`) | `-Zspreadable-varargs` |
 | [spreadable-patterns](spreadable-patterns/spreadable-patterns.md) | Match a `Spreadable` result of `unapplySeq` as a sequence | 3.9, 3.10 | feature | yes | with [spreadable](spreadable/spreadable.md), `-Zspreadable-varargs` |
 | [gatherable](gatherable/gatherable.md) | Receive repeated parameters as the type a `Gatherable` instance names | 3.9, 3.10 | feature | yes | `-Zgatherable-varargs` |
-| [gatherable-patterns](gatherable-patterns/gatherable-patterns.md) | Bind the rest of a sequence pattern through a `Gatherable` instance | 3.9, 3.10 | feature | yes | `-Zgatherable-patterns` |
+| [gatherable-patterns](gatherable-patterns/gatherable-patterns.md) | Bind the rest of a sequence pattern through a `Gatherable` instance | 3.9, 3.10 | feature | yes (2: `repro`, `repro2`) | `-Zgatherable-patterns` |
 | [bindscrutinee](bindscrutinee/bindscrutinee.md) | Give a variable bound through a `TypeTest` the scrutinee's type too | 3.10 | feature | yes | `-Zscrutinee-binders` |
 | [refinedtest](refinedtest/refinedtest.md) | Consult a given `TypeTest` for a pattern whose type is a refinement | 3.10 | feature | yes | `-Zrefined-type-tests` |
 | [spliceviews](spliceviews/spliceviews.md) | Let a macro's splice convert its parameters and its result | 3.10 | feature | yes | always on |
@@ -141,7 +141,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [searchdiag-explanation](searchdiag-explanation/searchdiag-explanation.md) | Expand an `@internal.explanation` given only to explain a failed search | 3.10 | feature | yes | `-Zexplanation-givens` |
 | [bareany](bareany/bareany.md) | Hide the universal members of `Any` and `AnyRef` from selection, but for equality, hashing and type tests, and forbid overriding `toString`, `clone` and `finalize` | 3.9, 3.10 | feature | yes | `-Zbare-any` |
 | [bareany-equality](bareany-equality/bareany-equality.md) | Hide `==`, `!=`, `hashCode` and `##` from selection, and forbid overriding `equals` and `hashCode`, so that `==` means an extension method in scope; `Universal.equal` is the comparison they made | 3.9, 3.10 | feature | yes | `-Zbare-equality` |
-| [bareany-equality-patterns](bareany-equality-patterns/bareany-equality-patterns.md) | Match a stable-identifier pattern by the `==` in scope where it is written, as `-Zbare-equality` checks it, in place of `equals` | 3.9, 3.10 | feature | yes | `-Zbare-patterns` |
+| [bareany-equality-patterns](bareany-equality-patterns/bareany-equality-patterns.md) | Match a stable-identifier pattern by the `==` in scope where it is written, as `-Zbare-equality` checks it, in place of `equals` | 3.9, 3.10 | feature | yes (2: `repro`, `repro2`) | `-Zbare-patterns` |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |

@@ -114,3 +114,23 @@ a capability under capture checking.
   `Seq` it is given may return it unchanged, but in general `gather` copies.
 - **A variable in a quoted pattern**, `case '{ f($xs*) }`, is left as it is.
 - **A pattern in an alternative** may not bind a variable, gathered or not.
+
+## Under capture checking
+
+Since upstream #27643 the capture checker runs straight after PostTyper, and
+rechecks a match while its patterns are still patterns. The one which gathers
+the rest is an `UnApply` whose function is a closure's `apply`, not an
+extractor, and `Recheck` must not ask what an `unapply` of that name would give
+its sub-patterns (which is an assertion failure, issue 132): it applies the
+closure to the rest of the sequence, and matches the one pattern against what
+the closure answers.
+
+```scala
+val argTypes = tree match
+  case ComparedPattern(_) => Nil                    // from -Zbare-patterns
+  case GatheredPattern(_, _) => resultType :: Nil
+  case _ => unapplyArgTypes(tree, resultType, selType)
+```
+
+[`repro2/`](repro2/) is a match which binds the rest by name, under capture
+checking.
