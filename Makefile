@@ -165,6 +165,7 @@ MAVEN_PATHS := $(EXTRA_MAVEN_PATHS) $(WIT_TOOLCHAIN_PATHS) $(TREE_ASM_MAVEN_PATH
   org/jline/jline-terminal-jni/$(JLINE_VERSION)/jline-terminal-jni-$(JLINE_VERSION).jar \
   io/get-coursier/interface/$(COURSIER_IFACE_VER)/interface-$(COURSIER_IFACE_VER).jar \
   $(LZ4_GROUP)/lz4-java/$(LZ4_VERSION)/lz4-java-$(LZ4_VERSION).jar \
+  $(SCALAJS_GROUP)/scalajs-scalalib_2.13/$(SCALA2_VERSION)+$(SCALAJS_VERSION)/scalajs-scalalib_2.13-$(SCALA2_VERSION)+$(SCALAJS_VERSION).jar \
   com/google/guava/guava/$(GUAVA_VERSION)/guava-$(GUAVA_VERSION).jar \
   com/google/guava/failureaccess/$(FAILUREACCESS_VER)/failureaccess-$(FAILUREACCESS_VER).jar \
   org/scalameta/mtags-interfaces/$(MTAGS_VERSION)/mtags-interfaces-$(MTAGS_VERSION).jar \
@@ -238,6 +239,9 @@ LSP4J_JARS         := $(JARS)/org.eclipse.lsp4j-$(LSP4J_VERSION).jar \
                       $(JARS)/gson-$(GSON_VERSION).jar
 SJS_LIBRARY_JAR    := $(JARS)/scalajs-library_2.13-$(SCALAJS_VERSION).jar
 SJS_JAVALIB_JAR    := $(JARS)/scalajs-javalib-$(SCALAJS_VERSION).jar
+# The Scala 2.13 standard library as Scala.js IR, for this Scala.js: the Scala 3
+# one takes from it the classes the Scala 3 compiler does not emit (step 11)
+SJS_SCALALIB_213   := $(JARS)/scalajs-scalalib_2.13-$(SCALA2_VERSION)+$(SCALAJS_VERSION).jar
 # Scala Native: the runtime libraries, and the 2.13 standard library (see above)
 SN_RUNTIME_JARS    := $(foreach n,$(SN_NATIVE_LIBS),$(JARS)/$(n)_native0.5_3-$(SN_VERSION).jar)
 SN_SCALALIB_213    := $(JARS)/scalalib_native0.5_2.13-$(SCALA2_VERSION)+$(SN_VERSION).jar
@@ -533,7 +537,18 @@ SJS_CP := $(call cpjoin,$(SJS_LIBRARY_JAR) $(SJS_JAVALIB_JAR))
 # unlinkable scalalib. Every other library-js file is compiled explicitly, so
 # the sourcepath is only ever consulted for exactly those exclusions, which
 # must resolve to library/src's .java stubs.
-$(SJS_SCALALIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(SJS_LIBRARY_JAR) $(SJS_JAVALIB_JAR) \
+#
+# The IR of the classes the JVM library takes from Scala 2.13 (step 2:
+# project/ScalaLibraryFilesToCopy.scala) comes from Scala 2.13 here too, as it
+# does in upstream's build (ScalaLibraryPlugin): the compiler reads `Tuple2`,
+# `Function1` and the rest from the JVM library, where they are the Scala 2
+# classes with their specialized variants, and emits references to
+# `Tuple2$mcII$sp` and the like, which the Scala 3 compiler never generates
+# from the sources. Without them `(1, 2)` compiles under -scalajs and does not
+# link. Whatever else the 2.13 scalalib holds that this one lacks is added as
+# well, as upstream adds it. The recipe then fails if a specialized class of
+# the JVM library still has no IR.
+$(SJS_SCALALIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(SJS_LIBRARY_JAR) $(SJS_JAVALIB_JAR) $(SJS_SCALALIB_213) \
                      $(shell find library-js/src library-js-aux/src -type f) $(LIBRARY_SRC)
 	@echo ">> scala-library-sjs (Scala.js stdlib)"
 	@rm -rf $(CLASSES)/sjs-scalalib $(CLASSES)/sjs-scalalib-jar
@@ -552,6 +567,36 @@ $(SJS_SCALALIB_JAR): $(COMMON_ARGS) $(STAGE_JARS) $(SJS_LIBRARY_JAR) $(SJS_JAVAL
 	  -sourcepath 'library/src' -d $(CLASSES)/sjs-scalalib >> $(CLASSES)/sjs-scalalib-aux.args
 	@find library-js-aux/src -name '*.scala' -type f >> $(CLASSES)/sjs-scalalib-aux.args
 	$(STAGEC) @$(CLASSES)/sjs-scalalib-aux.args
+	@rm -rf $(BUILD)/sjs213 $(BUILD)/sjs-kept && mkdir -p $(BUILD)/sjs213 $(BUILD)/sjs-kept
+	@cd $(BUILD)/sjs213 && jar xf $(SJS_SCALALIB_213)
+	@# A kept companion (`filesToKeep`) stays as this build compiled it, as in step 2.
+	@for K in $$(awk '/filesToKeep/{k=1} k' project/ScalaLibraryFilesToCopy.scala 2>/dev/null | grep -oE '"[^"]+"' | tr -d '"'); do \
+	   [ -f "$(CLASSES)/sjs-scalalib/$$K.sjsir" ] || continue; \
+	   mkdir -p "$(BUILD)/sjs-kept/$$(dirname "$$K")"; \
+	   cp "$(CLASSES)/sjs-scalalib/$$K.sjsir" "$(BUILD)/sjs-kept/$$K.sjsir"; \
+	 done
+	@for E in $$(awk '/filesToKeep/{k=1} !k' project/ScalaLibraryFilesToCopy.scala 2>/dev/null | grep -oE '"[^"]+"' | tr -d '"'); do \
+	   d=$$(dirname "$$E"); b=$$(basename "$$E"); \
+	   [ -d "$(BUILD)/sjs213/$$d" ] || continue; \
+	   mkdir -p "$(CLASSES)/sjs-scalalib/$$d"; \
+	   find "$(CLASSES)/sjs-scalalib/$$d" -maxdepth 1 -type f \
+	     \( -name "$$b.sjsir" -o -name "$$b\$$*.sjsir" \) -delete 2>/dev/null || true; \
+	   find "$(BUILD)/sjs213/$$d" -maxdepth 1 -type f \
+	     \( -name "$$b.sjsir" -o -name "$$b\$$*.sjsir" \) \
+	     -exec cp {} "$(CLASSES)/sjs-scalalib/$$d/" \; ; \
+	 done
+	@cp -R $(BUILD)/sjs-kept/. $(CLASSES)/sjs-scalalib/
+	@(cd $(BUILD)/sjs213 && find . -name '*.sjsir' -type f) | while read -r F; do \
+	   [ -f "$(CLASSES)/sjs-scalalib/$$F" ] && continue; \
+	   mkdir -p "$(CLASSES)/sjs-scalalib/$$(dirname "$$F")"; \
+	   cp "$(BUILD)/sjs213/$$F" "$(CLASSES)/sjs-scalalib/$$F"; \
+	 done
+	@missing=$$(unzip -Z1 $(SCALA_LIB_JAR) | grep -E '\$$sp\.class$$' | sed 's/\.class$$//' | while read -r C; do \
+	   [ -f "$(CLASSES)/sjs-scalalib/$$C.sjsir" ] || echo "$$C"; done); \
+	 if [ -n "$$missing" ]; then \
+	   echo "scala-library-sjs: $$(echo "$$missing" | wc -l | tr -d ' ') specialized classes of scala-library have no Scala.js IR, so code using them would not link:" >&2; \
+	   echo "$$missing" | head -20 >&2; exit 1; \
+	 fi
 	@# Keep only .sjsir plus the UnitOps / AnonFunctionXXL class+tasty entries — and, on WASM
 	@# trees, the WASI facades' class+tasty: downstream compiles must load those symbols from
 	@# Tasty (not Scala 2 classfiles), or sealed-children enumeration loses declaration order
