@@ -1,0 +1,1 @@
+needed-from a6365f765cce5661fa73985d88c314a137c17ddf   # upstream "Make `applyKind` work on typed trees" (merged with #26854) made an application without the attachment a using application by its function's type alone; before it the kind came from the attachment only

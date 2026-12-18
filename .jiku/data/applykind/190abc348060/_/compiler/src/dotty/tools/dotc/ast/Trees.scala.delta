@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 1 0 0 11891876e0a6368a03891dd4a80b3ef5
++       else if !hasType then
++         // An application which has not been typed says what it is by its
++         // attachment alone. Its function part can have a type all the same:
++         // typing an identifier gives the untyped tree its type, so a
++         // selection on it which is typed again is given its type too. That
++         // type says nothing about how the arguments were written.
++         ApplyKind.Regular
