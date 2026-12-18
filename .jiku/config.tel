@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent tastystatic
+    parent inlinebyname
   value
     name accessorcap
     parent anonrecheck
@@ -369,6 +369,9 @@ axis
   value
     name tastystatic
     parent samcheck
+  value
+    name inlinebyname
+    parent tastystatic
 axis
   name upstream
   kind git
