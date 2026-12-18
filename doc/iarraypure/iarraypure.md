@@ -81,3 +81,13 @@ object Data:
 ```
 
 Without this patch, `Data.apply` infers `IArray[Byte]^{fresh}`, which does not conform to the declared pure `Data`, and the same freshness infects every one of the 174 Soundness source files using `IArray` — including pure class fields such as `gossamer.Writing`'s `IArray(0)` (`/Users/propensive/work/soundness/lib/gossamer/src/core/gossamer.Writing.scala`).
+
+## Upstream
+
+Upstream `a92b1fad8e` ("Don't reveal opaque aliases when adding implied capture
+sets", on `main` in December 2026) addresses the same symptom at one place: where
+Setup adds the capture set implied by a capability class, an opaque type now counts
+by its declared bound, so the `IArray` factories no longer answer `IArray[T]^{fresh}`,
+and the reproduction compiles there without the flag. The patch is kept from there
+on, since it also keeps `IArray` out of the classification wherever else it is asked
+for; whether upstream now gives the whole guarantee has not been established.

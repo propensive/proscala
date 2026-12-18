@@ -1,0 +1,12 @@
+jiku 2 patch
+
+!     /* Currently not needed since it forms part of `adapt`
+!     private def improve(actual: Type, prefix: Type)(using Context): Type =
+!       val widened = actual.widen.dealiasKeepAnnots
+!       val improved = improveCaptures(widened, prefix).withReachCaptures(prefix)
+!       if improved eq widened then actual else improved
+!     */
+!
+!     /** An actual singleton type should not be widened if the expected type is a
+!      *  LhsProto, or a singleton type, or a path selection with a stable value
+% 0 3 0 078854eeed82f4a21ef79f1298074175

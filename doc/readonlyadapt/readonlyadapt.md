@@ -90,5 +90,6 @@ the result the code was written to give.
 
 ## Upstream
 
-This is upstream's code and upstream's bug; worth reporting with the
-reproduction, as the fix is one line.
+This was upstream's code and upstream's bug. Upstream #27847 (`8c985e0354`, on
+`main` in December 2026) fixed it in the same way, and the patch is not applied
+from there on.

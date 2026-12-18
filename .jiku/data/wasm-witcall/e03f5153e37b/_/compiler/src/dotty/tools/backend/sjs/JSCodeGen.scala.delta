@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 0a96d0eee0ca86081319b9bbfc8e5243
++ import dotty.tools.sjs.ir.{WasmInterfaceTypes as wit}

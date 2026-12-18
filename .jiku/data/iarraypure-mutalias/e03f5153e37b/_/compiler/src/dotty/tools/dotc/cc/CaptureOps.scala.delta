@@ -1,0 +1,27 @@
+jiku 2 patch
+
+@ 0 21 0 18d005066ae08b6d070c0f29ee7dfacc
++   private def derivesFromCapTraitDealiased(cls: ClassSymbol, keepOpaques: Boolean)(using Context): Boolean =
++     val dealiased = if keepOpaques then tp.dealiasKeepAnnotsAndOpaques else tp.dealiasKeepAnnots
++     dealiased match
++       case tp: (TypeRef | AppliedType) =>
++         val sym = tp.typeSymbol
++         if sym.isClass
++         then (if sym.isArrayUnderStrictMut then defn.Caps_Mutable else sym).derivesFrom(cls)
++         else if sym.isOpaqueAlias && !(sym eq defn.IArrayAlias)
++             && config.Proscala.enabled(config.Proscala.OpaqueMutability)
++         then tp.translucentSuperType.derivesFromCapTrait(cls, keepOpaques)
++         else if keepOpaques && sym.isOpaqueAlias then
++           val bound = sym.info.hiBound match
++             case hi: HKTypeLambda => hi.resType
++             case hi => hi
++           bound.derivesFromCapTrait(cls, keepOpaques)
++         else tp.superType.derivesFromCapTrait(cls, keepOpaques)
++       case tp: (TypeProxy & ValueType) =>
++         tp.superType.derivesFromCapTrait(cls, keepOpaques)
++       case tp: AndType =>
++         tp.tp1.derivesFromCapTrait(cls, keepOpaques) || tp.tp2.derivesFromCapTrait(cls, keepOpaques)
++       case tp: OrType =>
++         tp.tp1.derivesFromCapTrait(cls, keepOpaques) && tp.tp2.derivesFromCapTrait(cls, keepOpaques)
++       case _ =>
++         false

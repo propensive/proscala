@@ -75,3 +75,7 @@ never checked. What this patch is about then arises only for a `transparent
 inline` macro, which Typer expands before capture checking. The patch is kept
 for that case, and the reproduction is written with `transparent inline`, which
 shows the problem on every upstream the patch applies to.
+
+Upstream's "Don't widen `this` when boxing or adapting singleton results"
+(`9d21e95dba`, merged with #27872 in December 2026) makes the same change to
+`noWiden`, and the patch is not applied from there on.

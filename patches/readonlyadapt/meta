@@ -1,0 +1,1 @@
+obsolete-from 8c985e03549ad213e8bfccf0dd9bffdc40379aa3   # upstream #27847 fixed it in the same way: the arguments a read-only adaptation does not improve are kept (updateMap.getOrElse)

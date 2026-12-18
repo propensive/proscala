@@ -24,7 +24,7 @@ checked at: for a closure, its parameters and result as declared, so that this
 check is still made.
 
 There is one more step for a method of an object which can see through an
-opaque type. Inside `object Table`, beside `opaque type Table = Array[Int]`,
+opaque type. Inside `object Table`, beside `opaque type Table = Vector[Int]`,
 the two are the same type; where the method is expanded they are not. So the
 inliner makes an *opaque proxy*, a reference to the enclosing object at a type
 which exposes the alias, and casts each argument whose type mentions the
@@ -38,7 +38,7 @@ val lambda$proxy1: ((table: Table.Builder^) -> Unit) & ((table: $proxy1.Table.Bu
 ## The problem
 
 ```scala
-opaque type Table = Array[Int]
+opaque type Table = Vector[Int]
 
 object Table:
   class Builder extends Mutable:

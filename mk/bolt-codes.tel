@@ -243,6 +243,8 @@ project p proscala
     error 232 variance-in-specialized-traits-limitation
     error 233 unreasonable-catch
     error 234 bad-erased
+    error 235 deprecated-import-wildcard
+    error 236 deprecated-import-rename
 
   subdivision 2 general
     summary  messages with no subdivision of their own
