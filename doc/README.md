@@ -48,6 +48,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
 | [anonspec](anonspec/anonspec.md) | Treat non-specialized anonymous-class parents as such, not as a crash | — | bug fix (crash) | yes | always on |
 | [anykindcap](anykindcap/anykindcap.md) | Do not constrain type arguments by an `AnyKind` bound's capture set | 3.10 | bug fix | yes | always on |
+| [applykind](applykind/applykind.md) | Read an untyped application's kind from its attachment alone | 3.10 | bug fix | yes | always on |
 | [arraycapset](arraycapset/arraycapset.md) | Accept a capture set on `Array` in code compiled without separation checking | 3.10 | bug fix | yes | always on |
 | [assumeseparate](assumeseparate/assumeseparate.md) | Keep an `unsafeAssumeSeparate` operand's own type | 3.9, 3.10 | bug fix | yes (2: `repro`, `repro-element`) | always on |
 | [blockimport](blockimport/blockimport.md) | Recheck a block's result expression in its statements' context | 3.9, 3.10 | bug fix | yes | always on |

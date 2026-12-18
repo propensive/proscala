@@ -314,7 +314,7 @@ axis
     parent searchdiag-explanation
   value
     name arraycapset
-    parent bareany-equality
+    parent applykind
   value
     name anonrecheck
     parent arraycapset
@@ -372,6 +372,9 @@ axis
   value
     name inlinebyname
     parent tastystatic
+  value
+    name applykind
+    parent bareany-equality
 axis
   name upstream
   kind git

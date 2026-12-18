@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:09:35 +0100
+
+Read an untyped application's kind from its attachment alone
+
+Since upstream a6365f765c ("Make `applyKind` work on typed trees") an
+application without a `KindOfApply` attachment is a `using` application if
+its function part has the type of an implicit method. That is right for a
+typed tree, which need not carry the attachment, and wrong for an untyped
+one whose function part has a type all the same: typing an identifier
+gives the untyped tree its type, so a selection on it, typed a second
+time, is given its type in place too. `total += cursor.grab(start)` types
+its argument three times (as a method `+=`, with a conversion of `total`,
+then as `total = total + ...`), and for a `grab` with a leading using
+clause the third typing passed `start` to that clause: the mismatch was
+swallowed, and the error reported was that `+=` is not a member of `Int`.
+
+Only an application which itself has a type now takes its kind from its
+function part.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: applykind
