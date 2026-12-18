@@ -1,0 +1,45 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 17:28:15 +0100
+
+Keep the capture set of an inline by-name parameter read from TASTy
+
+Under capture checking a by-name parameter `=> T` is checked as the function
+`() ?->{any} T`: its capture set is an annotation on the result type,
+`T @retainsByName[any]`, which `Definitions.ByNameFunction` turns into the
+capture set of the function type it makes.
+
+In a method type an `inline` parameter is marked by an `@inlineParam`
+annotation which `MethodType.adaptParamInfo` puts around its type: for a
+by-name parameter inside the `ExprType`, around the result type, and so
+outside the `@retainsByName`. `ByNameFunction` looks for `@retainsByName` at
+the top of the result type only, did not find it, and made the pure
+`() ?-> T`, with both annotations left on the result.
+
+Since upstream #27643 capture checking comes before inlining, and a call to
+an inline method is checked against the method's signature. In the run which
+defines the method that signature is rebuilt from the parameters' type trees,
+which have no `@inlineParam`. Read from TASTy it is the pickled method type:
+
+    // Lib.scala
+    class Guard():
+      inline def apply[result](inline block: => result): result = block
+
+    // Use.scala, compiled against Lib's classes
+    def use(using cap: Cap^): Unit = Guard():
+      cap.go()
+
+    Found:    () ?->{cap} Unit^
+    Required: () ?-> Unit^
+
+`Recheck.mapExprType` now takes an `@inlineParam` or `@erasedParam` mark off
+the result type before the function type is made and puts it on the function
+type, where the mark of a parameter which is not by-name is. It already did
+so for `@consume`, which now goes the same way, so that a parameter with
+more than one mark loses none.
+
+Fixes propensive/proscala#131.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: inlinebyname
