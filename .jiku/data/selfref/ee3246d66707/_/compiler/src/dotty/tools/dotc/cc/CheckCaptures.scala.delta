@@ -1,0 +1,17 @@
+jiku 2 patch
+
+@ 2 0 0 079e85d15401197e146548eefb66a3d8
++       // A parameterless method whose result type is a trackable reference, as
++       // `def self: this.type` is: its result is that reference, which says exactly
++       // what is captured, and whose members are selected from it as from a path.
++       def returnsRef = selType match
++         case ExprType(resType) => resType.isTrackableRef
++         case _ => false
++
+
+@ 0 1 0 15c959cc778c79ba1882b442e85ef1e6
++       //   - if the selection is of a parameterless method capturing a ResultCap, or
++       //   - if the selection is of a parameterless method returning a trackable reference
+
+@ 1 0 0 171c946e7c72b1ba0237d7b03341a77d
++           || returnsRef

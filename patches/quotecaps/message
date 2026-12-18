@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:31:24 +0100
+
+Give a quote's type capture set variables
+
+Quoted code is not capture checked, and since upstream #27643, which
+checks captures before quotes are pickled, a quote stands in the checked
+tree as a literal with the type the typer gave the quote. That type says
+nothing of captures, so it was read as a pure type: every function in it
+pure, every capability class in it capturing nothing. A quoted lambda
+over a capability class then did not have the type written for it,
+
+    def m(using Quotes): Expr[Cap => Int] = '{ (c: Cap) => 1 }
+    // Found:    Expr[(c: Cap) -> Int]
+    // Required: Expr[Cap^{any} => Int]
+
+and nor did any quote whose type has a capability class in a position
+which is not covariant. The quote's type is an inferred type, and is now
+set up as one, with capture set variables.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: quotecaps

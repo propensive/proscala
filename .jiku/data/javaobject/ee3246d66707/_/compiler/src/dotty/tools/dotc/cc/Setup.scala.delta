@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 1 0 0 0e798cebfdd4ce6b1937aa347d9a7b59
++           case tp: TypeRef if tp.symbol == defn.FromJavaObjectSymbol =>
++             // Java's `Object` is `Any` to capture checking, as `decorate` has it, and it
++             // is that only by its alias: following the alias would give `Object`, with a
++             // capture set variable, which a value type does not conform to.
++             tp

@@ -1,0 +1,13 @@
+jiku 2 patch
+
+@ 1 0 0 0137383f3e937c2704e35fa310bf2127
++                     // `adoptCaptures` copies the sets which are already constant. Where the
++                     // expected parameter type has variables of its own, relate the two
++                     // types now, so that a variable of the parameter's type has its upper
++                     // limit before the body is checked: the body can bind a value whose
++                     // inferred type is solved against it. A comparison which fails changes
++                     // nothing, and the closure is compared with its expected type afterwards
++                     // as before.
++                     if hasCapsetVars(localArgType) then
++                       TypeComparer.noNotes:
++                         TypeComparer.atomicOp(localArgType <:< param.symbol.info)

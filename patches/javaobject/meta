@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking before inlining, so that the body of an inline method is checked as written; the problem itself is older (where it began is not known), and is not patched before the change that made Soundness meet it

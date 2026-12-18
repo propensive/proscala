@@ -1,0 +1,29 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:31:24 +0100
+
+Relate a closure's parameter types to those expected before its body
+
+Before a closure's body is checked, the capture sets of the parameter
+types expected of it are copied into its own inferred parameter types,
+where they are constant. Where the expected type has capture set
+variables instead (the type member of an instance whose type arguments
+were inferred, say) nothing was copied, and the parameter's variables had
+no upper limit until the closure was compared with its expected type,
+after the body. A value bound in the body, whose inferred type is solved
+when its definition ends, could by then have had a variable in a
+contravariant position solved to its largest value, the universal set,
+and taken the parameter's variable with it:
+
+    readings.each: (kind, reading) => kind
+    // Found:    (x$1: (String, Box[(origin^{any}, Cap^{any}) -> Any])) -> String
+    // Required: (m.Operand) => String
+
+The expected parameter type is now compared with the parameter's own
+before the body is checked, which records the limit. A comparison that
+fails changes nothing; the closure is compared with its expected type
+afterwards as before.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: closureparams

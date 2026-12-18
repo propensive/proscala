@@ -47,7 +47,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [anonascribe](anonascribe/anonascribe.md) | Treat an anonymous class instance's ascription as inferred | 3.10 | bug fix | yes | always on |
 | [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
 | [anonspec](anonspec/anonspec.md) | Treat non-specialized anonymous-class parents as such, not as a crash | — | bug fix (crash) | yes | always on |
-| [anykindcap](anykindcap/anykindcap.md) | Do not constrain type arguments by an `AnyKind` bound's capture set | 3.10 | bug fix | yes | always on |
+| [anykindcap](anykindcap/anykindcap.md) | Do not constrain type arguments by an `AnyKind` bound's capture set | 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [applykind](applykind/applykind.md) | Read an untyped application's kind from its attachment alone | 3.10 | bug fix | yes | always on |
 | [arraycapset](arraycapset/arraycapset.md) | Accept a capture set on `Array` in code compiled without separation checking | 3.10 | bug fix | yes | always on |
 | [assumeseparate](assumeseparate/assumeseparate.md) | Keep an `unsafeAssumeSeparate` operand's own type | 3.9, 3.10 | bug fix | yes (2: `repro`, `repro-element`) | always on |
@@ -63,7 +63,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [cyclicctx](cyclicctx/cyclicctx.md) | Render an escaped type error in the context it was raised in | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [definefurther](definefurther/definefurther.md) | Treat an endless instantiation as no further definition in `canDefineFurther` | 3.10 | bug fix | yes | always on |
 | [dependarg](dependarg/dependarg.md) | Conserve stable argument paths in dependent-application rechecking | 3.9, 3.10 | bug fix | yes | always on |
-| [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes | always on |
+| [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [depset](depset/depset.md) | Add a mutable IdentitySet to optimize variable dependencies in CC | 3.9 | backport (perf) | yes | always on |
 | [deterministic](deterministic/deterministic.md) | Output which does not depend on the order of the sources, the working directory or other compilations in the JVM | 3.9, 3.10 | feature | yes (4: `repro`, `repro-cwd`, `repro-jar`, `repro-order`) | `-Zdeterministic` |
 | [dictcaps](dictcaps/dictcaps.md) | Infer the capture set of recursive-implicit dictionary instances | 3.9, 3.10 | bug fix | yes | always on |
@@ -77,6 +77,11 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [iarraypure-mutalias](iarraypure-mutalias/iarraypure-mutalias.md) | Classify opaque aliases over mutable types under capture checking | 3.9, 3.10 | bug fix | yes | `-Zopaque-mutability` |
 | [frozenpure](frozenpure/frozenpure.md) | Classify a frozen type as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zfrozen-pure` |
 | [inlinebyname](inlinebyname/inlinebyname.md) | Keep the capture set of an inline by-name parameter read from TASTy | — | bug fix | yes | always on |
+| [exportresult](exportresult/exportresult.md) | Do not compare an export forwarder's body with its result type | — | bug fix | yes | always on |
+| [quotecaps](quotecaps/quotecaps.md) | Give a quote's type capture set variables | — | bug fix | yes | always on |
+| [closureparams](closureparams/closureparams.md) | Relate a closure's parameter types to those expected before its body | — | bug fix | yes | always on |
+| [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | — | bug fix | yes | always on |
+| [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | — | bug fix | yes | always on |
 | [javaenumctor](javaenumctor/javaenumctor.md) | Give java.lang.Enum its no-argument constructor whichever root loads it | 3.9, 3.10 | bug fix | yes | always on |
 | [implicitparts](implicitparts/implicitparts.md) | Do not assert on an open type parameter reached through a term's info | 3.10 | bug fix (crash) | yes | always on |
 | [inferredmeet](inferredmeet/inferredmeet.md) | Pull the capture sets out of the intersection type of an instance or closure parameter | 3.10 | bug fix | yes | always on |

@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent inlinebyname
+    parent javaobject
   value
     name accessorcap
     parent anonrecheck
@@ -375,6 +375,21 @@ axis
   value
     name applykind
     parent bareany-equality
+  value
+    name exportresult
+    parent inlinebyname
+  value
+    name quotecaps
+    parent exportresult
+  value
+    name closureparams
+    parent quotecaps
+  value
+    name selfref
+    parent closureparams
+  value
+    name javaobject
+    parent selfref
 axis
   name upstream
   kind git

@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 0 1 0 08249e0831fc50d61e201bf59275ccf9
++           // `AnyKind`, like `Any`, is a top type: its empty capture set says
++           // nothing about what an argument may capture.
++           !ub.isAny && !ub.isRef(defn.AnyKindClass) && ub.captureSet.isAlwaysEmpty

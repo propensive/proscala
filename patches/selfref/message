@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:31:24 +0100
+
+Keep the path of a parameterless method which returns a reference
+
+The selection of a member whose type captures more than its qualifier
+does is given the qualifier's capture set instead: `this.me`, for a
+`def me: this.type` in a class `D`, became `D^{D.this}`. That is as
+precise about captures and loses the path: `me.dec(v)` then had the type
+`(D^{D.this})#Self`, not `D.this.Self`. A selection which is itself a
+trackable reference was already left alone; so now is a parameterless
+method whose result type is one.
+
+Upstream rejects the same with an ordinary method; since upstream #27643
+the calls of inline methods are checked as they are written, and
+Soundness's typeclasses name themselves through an
+`inline def decodable: this.type = this`.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: selfref

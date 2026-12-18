@@ -120,3 +120,24 @@ only lets the sets be solved with the bound taken into account. The capture
 set of `element` grows as a result, which is the truth the bound states, and
 anything that receives an `element` from such an application is checked
 against it.
+
+## A lower bound
+
+The same has to be done for a lower bound, of any shape. `Tuple.apply` is
+declared `inline def apply[This >: this.type <: Tuple](n: Int): Elem[This, n]`,
+and for `x: (String, A -> Any)` the argument inferred for `This` is
+`(String, A^{?1} -> Any)`: the parameter of a function type is a contravariant
+position, where a capture set variable limited by nothing is solved to its
+*largest* value. Only the bound limits `?1`, and the bound is not looked at
+until `postCheck`:
+
+```
+Type argument (String, A^ -> Any) does not conform to lower bound (x : (String, A -> Any))
+```
+
+Upstream rejects an ordinary method with such a bound too; since upstream
+#27643, which checks the calls of inline methods as they are written, it
+rejects `x(1)` on a tuple with a function in it, and with that every closure
+which takes such a tuple apart. `constrainDependentTypeArgs` now also compares
+an inferred argument with its lower bound, where it has one
+([`repro2`](repro2/), `tests/pos-custom-args/captures/lower-bound-arg.scala`).

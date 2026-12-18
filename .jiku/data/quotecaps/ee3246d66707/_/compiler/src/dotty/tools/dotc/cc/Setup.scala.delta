@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 0 2 0 0a66c4abacf99f9312ed2869ac1a4313
++           // The quote's type is the typer's, which says nothing of captures:
++           // read as it stands it would be a pure type, with every function in
++           // it pure and every capability class in it capturing nothing, and
++           // would not conform to the same type where it is written. It is an
++           // inferred type, so it gets capture set variables like any other.
++           val quoteType = transformInferredType(tree.tpe, ctx.owner)
++           Block(splices, Literal(Constant(())).withType(quoteType).withSpan(tree.span))
++             .withType(quoteType).withSpan(tree.span)

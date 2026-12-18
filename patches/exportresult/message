@@ -1,0 +1,23 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:17:18 +0100
+
+Do not compare an export forwarder's body with its result type
+
+An export forwarder's result type is the result type of the method it
+forwards to, and its body is a call of that method, so the body has the
+declared type by construction. Capture checking compared the two all the
+same, and that comparison fails where the type has a capability in an
+invariant position (`Ref[() => Unit]`, or a class applied to a type
+lambda over a context function): the capability is a different one for
+each instance of the type, so no method can return the result of another
+as its own. Since upstream #27643 the forwarder of an inline method is
+checked too, which is where Soundness met it (`deferRecover` and its
+siblings, exported to the `soundness` package).
+
+The body of a forwarder is still rechecked; only its conformance to the
+declared result is taken as given.
+
+Written with the assistance of an LLM (Claude).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: exportresult
