@@ -109,3 +109,13 @@ The flag changes what a match does when it runs. It changes nothing in the
 signatures which are pickled, so code compiled with it and without it link as
 before; only the body of an inline method which was compiled with it carries
 the comparison with it to where it is inlined.
+
+## Under capture checking
+
+Since upstream #27643 the capture checker runs straight after PostTyper, and
+rechecks a match while its patterns are still patterns. The closure which a
+stable identifier has become is an `UnApply` whose function is the closure's
+`apply`, not an extractor, and `Recheck` must not ask what an `unapply` of that
+name would give its sub-patterns (an assertion failure, found with issue 132):
+it applies the closure to the scrutinee, which checks the comparison's captures,
+and has no sub-patterns to go on to. [`repro2/`](repro2/) is such a match.
