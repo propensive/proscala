@@ -896,6 +896,20 @@ A pleasant consequence: with library *and* scalalib both under `dev.propensive`,
 no stock Scala.js artifact enters our graph at all, so on a WASM tree the
 `<exclusion>` above is unnecessary and is not emitted.
 
+**The specialized classes.** The JVM `scala-library` takes `Tuple2`, `Function1`
+and the other classes listed in `project/ScalaLibraryFilesToCopy.scala` from the
+reference library, where they are the Scala 2.13 classes with their specialized
+variants (`Tuple2$mcII$sp`, …), which the Scala 3 compiler does not generate from
+the sources. The compiler reads those classes whatever the platform, so code
+compiled with `-scalajs` refers to the variants too, and the scalalib must hold
+their IR, or `(1, 2)` does not link. Step 11 of the Makefile therefore takes the
+IR of the same classes from the Scala 2.13 scalalib of the tree's Scala.js
+(`$(SCALAJS_GROUP):scalajs-scalalib_2.13:$(SCALA2_VERSION)+$(SCALAJS_VERSION)`),
+and adds whatever else that jar holds which ours lacks, as upstream's
+`ScalaLibraryPlugin` does; it then fails the build if a specialized class of the
+JVM library is left without IR. Releases up to 1.7.0 lacked 271 of the 367
+(issue 128).
+
 The development streams:
 
 | Stream | Tracks |
