@@ -1,0 +1,19 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 18:43:41 +0100
+
+Keep Java's Object free of a capture set variable in an inferred type
+
+Java's `Object`, as the type of a parameter, is the alias `FromJavaObject`,
+which the type comparer takes for `Any`, so that a value type conforms to
+it. `Setup.decorate` leaves the alias alone for that reason. But the map
+over an inferred type follows aliases before it decorates, so the element
+type inferred for the arguments of a Java varargs parameter became
+`Object^'s`, and `String.format("%d", n)` was rejected: an `Int` is not an
+`Object`.
+
+The map now leaves the alias as it is.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: javaobject

@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking before inlining, so that inline methods and the calls of them are checked as written; before it the checker did not meet the selection which fails

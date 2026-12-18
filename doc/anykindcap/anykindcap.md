@@ -81,6 +81,35 @@ same messages, under the patch. No capture-checking test in the tree mentions
 `AnyKind`, so nothing else can change behaviour: the patch only alters
 `canCheck` when the bound *is* `AnyKind`.
 
+## An inferred type argument
+
+The same reading of `AnyKind` was made in a second place. Where a type argument
+is inferred, capture checking gives it a capture set variable to be solved —
+unless the parameter's bound is pure, when the argument must be pure and needs
+none (upstream #25316). The test for a pure bound was `!ub.isAny &&
+ub.captureSet.isAlwaysEmpty`, which `AnyKind` passes. So an inferred argument for
+an `AnyKind`-bounded parameter was pure, and could not equal a capturing type
+required of it:
+
+```scala
+trait Cap extends caps.Control
+
+def summonIt[T: Type](using Quotes): Option[Expr[T]] = Expr.summon[T]
+
+summonIt[Cap]   // Found:    scala.quoted.Type[Cap]
+                // Required: scala.quoted.Type[Cap^{any}]
+```
+
+`Cap` is a capability class, so the `Cap` which is written is `Cap^{any}`; the
+`Type[Cap]` it needs is found by an implicit search, which gives
+`Type.of[Cap]` — `of[T <: AnyKind]`, its argument inferred. Since upstream
+#27643, which checks captures before `Type.of` is expanded rather than after,
+every such search for the `Type` of a capability class failed
+(Soundness: `Term.summon[Tactic[errorType]]` in a macro of `contingency`).
+`decorate` in `cc/Setup.scala` now excepts `AnyKind` as it excepts `Any`;
+[`repro2`](repro2/) shows it, and
+`tests/pos-custom-args/captures/anykind-inferred-arg.scala` tests it.
+
 ## Upstream
 
 Introduced by 196eada95d, *"Propagate capsets of type parameter bounds into

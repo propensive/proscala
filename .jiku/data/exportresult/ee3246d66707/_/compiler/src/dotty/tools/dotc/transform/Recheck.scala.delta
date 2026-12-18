@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 1 0 0 0524c72b2a1445b706bf992927505f8f
++         else if sym.is(Exported) then
++           // An export forwarder's result type is the result type of the method
++           // it forwards to, and its body is a call of that method: the body has
++           // the declared type by construction. Comparing the two can only fail,
++           // where the type has a capability in an invariant position, which is
++           // a different one for each instance of the type.
++           recheck(tree.rhs)
++           resType

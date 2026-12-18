@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking before inlining, so that a quote is checked as written, with the type the typer gave it; before it the checker met only what pickling had made of the quote
