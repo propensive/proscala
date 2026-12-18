@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 0829d21b8be11b610a9447dca4cd6c79
++         // Under `-Zgatherable-patterns`: the closure which gathers the rest of a sequence is
++         // none either, and its one pattern is matched against what it answers.
++         case GatheredPattern(_, _) => resultType :: Nil
