@@ -1,4 +1,4 @@
-# No skolem-typed inline argument proxies under capture checking
+# No unreadable skolems from inline argument proxies under capture checking
 
 Restores the pre-3.9.0-RC5 widened type for the proxy `val` an inline call
 binds an unstable argument to, in capture-checked units, where the
@@ -141,3 +141,44 @@ method is still expanded by Typer, and `summon` is one: the skolem of its
 argument's proxy still reaches a capture set.
 [`repro-given/`](repro-given/README.md) stops the unpatched compiler there with
 `Illegal capture reference: (?1 : Any)`, as it does on earlier upstreams.
+
+There the patch takes a narrower form. Recording no skolem at all in a
+capture-checked unit had come to cost something: a non-transparent inline call
+is now checked as it is written, against its signature, so the expansion of a
+transparent one is all that is left of the type of what it returns, and without
+its skolems that type had lost the type members of its unstable arguments.
+[`repro-alias/`](repro-alias/README.md) reads a `Data` (an alias of
+`Array[Byte]^{}`) through `app.Result`, for an `app` which is not a stable
+path: the expansion's type, `?1.Result`, was widened to a bare `Array[Byte]`,
+which capture checking reads as an array that may be written to.
+
+So from #27643 on the skolem is recorded as upstream records it, with two
+exceptions, each of them a skolem which capture checking cannot read:
+
+```scala
+// Inliner.paramBindingDef: not a skolem whose own type retains a skolem
+skolem.foreach: sk =>
+  if !retainsSkolem(sk) then binding.putAttachment(TypeAssigner.InlineProxySkolem, sk)
+
+private def retainsSkolem(sk: SkolemType): Boolean =
+  sk.info.existsPart:
+    case AnnotatedType(_, annot: cc.RetainingAnnotation) =>
+      annot.tpe.existsPart(_.isInstanceOf[SkolemType])
+    case _ => false
+```
+
+```scala
+// TypeOps.avoid: a recorded skolem never replaces a proxy in a capture set
+case tp: TermRef if toAvoid(tp) =>
+  replacements.get(tp.symbol) match
+    case Some(replacement) if !inRetains => replacement
+    case _ => super.apply(tp)
+```
+
+The first is `repro-given/`'s: the type of `holder(using throwing[Any], sink)`
+is `Holder^{?1, ?2, caps.any}`, and the skolem which stands for that argument
+would be written, with that type, in the cast which seals the expansion. The
+second keeps a proxy which a capture set names (`Foo^{app$proxy}`) widened to
+what the proxy captures, as it always was, while the same proxy in a type
+(`app$proxy.Result`) becomes the skolem. A skolem is not a capability, so
+neither can be written where capture checking reads the type as it stands.

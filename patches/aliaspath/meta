@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643; the spurious error is older than that (an argument named only in an alias of the result has long been charged to the result's boxed capture set), but the fix is written against the checker as it is from there on, and Soundness needs it only from there

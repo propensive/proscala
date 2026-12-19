@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 0 1 0 1f81dcb79c20280c08db8f7f01f4a481
++         // The capture set of the closure's type is taken off first. The type of a
++         // capability class has one, `(Sink { type Self = T })^`, and `SAMType` does
++         // not find the refinements beneath it: it would give the method as it is
++         // seen from inside the class, `Sink.this.Self`, which no lambda matches.
++         tree.tpt.nuType.stripCapturing match

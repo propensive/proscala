@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 19 Dec 2026 02:59:02 +0100
+
+Find the method a lambda implements beneath the capture set of a capability class's type
+
+Since upstream #27643 the capture checker compares the type of a closure with
+the method of the single-abstract-method type it implements. It takes that
+method from the closure's type as capture checking has it, and the type of a
+capability class carries a capture set there: `(Sink { type Self = String })^`.
+`SAMType` does not look for refinements beneath a capture set, finds no parent
+type, and gives the method as it is seen from inside the class, so that a
+parameter of type `Self` is `Sink.this.Self`, which no lambda can match:
+
+    Found:    (_$1: Int, event: () ?=> String) -> Unit
+    Required: (level: Int, event: () ?=> Sink.this.Self) -> Unit
+
+The capture set is now taken off before the type is deconstructed.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: samcapability

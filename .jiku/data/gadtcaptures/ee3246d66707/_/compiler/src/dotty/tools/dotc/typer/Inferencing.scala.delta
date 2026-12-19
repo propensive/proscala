@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 2 0 0 0ec9959bb28e4a9907bf687aebcecd09
++     /** `tp` without its aliases. Under capture checking the annotations are kept: a
++      *  capture set is one until the checker runs, and the approximation is written
++      *  into a cast, where a type without its set, `Buf` for `Buf^{}`, is given the
++      *  one its class implies.
++      */
++     private def dealiased(tp: Type): Type =
++       if config.Feature.ccEnabled then tp.dealiasKeepAnnots else tp.dealias
++
+
+@ 0 1 0 0a5db9be4eb1d0f41e3b91e4941e5dcc
++     def apply(tp: Type): Type = dealiased(tp) match {

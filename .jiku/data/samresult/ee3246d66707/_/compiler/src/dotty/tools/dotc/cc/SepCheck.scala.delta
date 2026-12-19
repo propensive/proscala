@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 1 0 0 0af83a1763a3ed261529244751801cf1
++       // A SAM closure's body which was checked against the fresh result of the method
++       // implemented has, for a type, what was inferred for it. The result it was checked
++       // against is checked as the declared result of that method would be in a class, so
++       // that it hides no parameter which is not consumed.
++       val samResult = samResultPassed(sym)
++       if samResult.exists then
++         checkType(samResult, tree.tpt.srcPos, TypeRole.Result(sym, inferred = false))

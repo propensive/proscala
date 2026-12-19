@@ -1,0 +1,28 @@
+jiku 2 patch
+
+@ 0 2 0 116430ca2f1636551304553ca1bd1b9c
++     if !argIsBottom then // Record typer skolem on the proxy ValDef, so the `avoidingType` can avoid proxy to skolem.
++       // Not a skolem which capture checking cannot read (see `retainsSkolem`): the proxy
++       // then keeps its widened type, as every proxy had before upstream #26563.
++       skolem.foreach: sk =>
++         if !retainsSkolem(sk) then binding.putAttachment(TypeAssigner.InlineProxySkolem, sk)
+
+@ 0 1 0 011902d6a0a9cb8612a1c2d6a395bbc4
++           case sk: SkolemType if !retainsSkolem(sk) => externalParamProxySkolem(binding.symbol) = sk
+
+@ 3 0 0 0dfaaa5aa061c3eb0b2b52b77aaf420b
++   /** Does the type of skolem `sk` retain a skolem? Typer puts one in a capture set
++    *  for each unstable argument which a dependent result type retains, as in
++    *  `holder(using throwing[Any], sink)` for
++    *
++    *      given holder: (tactic: Tactic, sink: Sink^) => Holder^{tactic, sink}
++    *
++    *  A skolem is not a capability, so such a type can be written only where capture
++    *  checking infers the capture set anew. Recovering `sk` writes it in a cast.
++    */
++   private def retainsSkolem(sk: SkolemType): Boolean =
++     sk.info.existsPart:
++       case AnnotatedType(_, annot: cc.RetainingAnnotation) =>
++         annot.tpe.existsPart(_.isInstanceOf[SkolemType])
++       case _ => false
++

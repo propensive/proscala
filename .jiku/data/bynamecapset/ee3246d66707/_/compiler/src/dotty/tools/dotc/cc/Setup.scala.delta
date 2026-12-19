@@ -1,0 +1,22 @@
+jiku 2 patch
+
+@ 2 0 0 05e76f7c7bf5c8d30fc97c93cee160ba
++       /** Does the result type of a by-name parameter have its capture set as a
++        *  `@retainsByName` annotation, yet to be made the capture set of the function
++        *  the parameter is checked as?
++        */
++       def hasByNameCaptures(tp: Type): Boolean = tp match
++         case AnnotatedType(_, ann) if ann.symbol == defn.RetainsByNameAnnot => true
++         case AnnotatedType(parent, _) => hasByNameCaptures(parent)
++         case _ => false
++
+
+@ 1 0 0 0010950c54faa44d0230dfbf78474dfd
++           case t @ ExprType(resType) if variance < 0 && hasByNameCaptures(resType) =>
++             // A by-name parameter in a method type which was not made from the
++             // parameter symbols: one read from TASTy. It is made the function it is
++             // checked as here, as `transformSym` makes a parameter of this run. Left
++             // as it is, its capture set stays an annotation, in which a capture set
++             // parameter of the method is not replaced by the variable of a call:
++             // `alt: ->{C} T` would be the pure `() ?-> T` for every `C`.
++             this(Recheck.mapExprType(t))

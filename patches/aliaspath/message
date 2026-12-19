@@ -1,0 +1,34 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 22:46:15 +0100
+
+Keep the path of a boxed argument which is named only in the aliases of type members
+
+An argument's parameter is replaced, in the rest of the method's type, by
+the argument's type. The typer puts the argument's path there, `s.type`;
+capture checking puts the rechecked type, and keeps the path only where
+that type is not boxed, since a boxed capability which came back as a
+path in the result would have been unboxed without the use being charged
+(i16114.scala).
+
+A capability passed for a type parameter is boxed. So in
+
+    def iterate[T](v: T)(f: Ord { type Form = v.type } => Unit): Unit
+    iterate(s)(o => s.put(o))        // s: S^
+
+the second parameter became `Ord { type Form = S^{s} } => Unit`. But the
+alias of a type member is not a value: `S^{s}` is simply a different type
+from `s.type`, and the lambda, typed against the brand `s.type` as the
+typer had it, could not conform whatever it captured:
+
+    Found:    (o: Ord{type Form = (s : S^)}) ->{s} Unit
+    Required: Ord{type Form = S^{s}} => Unit
+    Note that S^{s} does not conform to (s : S^) because S^{s} is boxed but (s : S^) is not.
+
+Where the parameter is named in the method's result type only inside the
+aliases of type members, and in no capture set, no value of the result is
+the argument, and the path is now kept for a boxed argument too.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: aliaspath

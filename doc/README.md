@@ -43,6 +43,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [accessorcap](accessorcap/accessorcap.md) | Do not charge a consumed value for an accessor's capability made elsewhere | 3.10 | bug fix | yes | always on |
 | [adaptpath](adaptpath/adaptpath.md) | Keep a reference whose intersection type needed no box adaptation | 3.10 | bug fix | yes | always on |
 | [aliascap](aliascap/aliascap.md) | Keep root capabilities global in type alias infos | 3.9, 3.10 | bug fix | yes | `-Zalias-captures` |
+| [aliaspath](aliaspath/aliaspath.md) | Keep the path of a boxed argument which is named only in the aliases of type members | — | bug fix | yes | always on |
 | [aliasrun](aliasrun/aliasrun.md) | Follow an alias in the run a lazy reference is forced in | 3.10 | bug fix | yes | always on |
 | [anonascribe](anonascribe/anonascribe.md) | Treat an anonymous class instance's ascription as inferred | 3.10 | bug fix | yes | always on |
 | [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
@@ -110,7 +111,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [permitlazy](permitlazy/permitlazy.md) | Lazy resolution of permitted subclasses in classfile parsing | 3.9 | bug fix | yes | always on |
 | [proxycap](proxycap/proxycap.md) | Capture-check inline argument proxies within their parameters' bounds | 3.10 | bug fix | yes | always on |
 | [proxycap-opaquearg](proxycap-opaquearg/proxycap-opaquearg.md) | Check a closure argument of an inline call inside the cast to its opaque proxies | 3.10 | bug fix | yes | always on |
-| [proxyskolem](proxyskolem/proxyskolem.md) | No skolem-typed inline argument proxies under capture checking | 3.9, 3.10 | bug fix | yes (3: `repro`, `repro2`, `repro-given`) | always on |
+| [proxyskolem](proxyskolem/proxyskolem.md) | No unreadable skolems from inline argument proxies under capture checking | 3.9, 3.10 | bug fix | yes (4: `repro`, `repro2`, `repro-given`, `repro-alias`) | always on |
 | [proxywrite](proxywrite/proxywrite.md) | Let the reference decide whether an intersection with it may be written through | 3.10 | bug fix | yes | always on |
 | [prunecomplete](prunecomplete/prunecomplete.md) | Do not force completion when filtering prunable inline methods | — | bug fix (crash) | yes | always on |
 | [quotedthis](quotedthis/quotedthis.md) | Let quoted code refer to the members a class defined in the quote inherits | 3.9, 3.10 | bug fix (crash) | yes | always on |
@@ -149,6 +150,13 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [bareany](bareany/bareany.md) | Hide the universal members of `Any` and `AnyRef` from selection, but for equality, hashing and type tests, and forbid overriding `toString`, `clone` and `finalize` | 3.9, 3.10 | feature | yes | `-Zbare-any` |
 | [bareany-equality](bareany-equality/bareany-equality.md) | Hide `==`, `!=`, `hashCode` and `##` from selection, and forbid overriding `equals` and `hashCode`, so that `==` means an extension method in scope; `Universal.equal` is the comparison they made | 3.9, 3.10 | feature | yes | `-Zbare-equality` |
 | [bareany-equality-patterns](bareany-equality-patterns/bareany-equality-patterns.md) | Match a stable-identifier pattern by the `==` in scope where it is written, as `-Zbare-equality` checks it, in place of `equals` | 3.9, 3.10 | feature | yes (2: `repro`, `repro2`) | `-Zbare-patterns` |
+| [bynamecapset](bynamecapset/bynamecapset.md) | Make a by-name parameter read from TASTy the function it is checked as | — | bug fix | yes | always on |
+| [capsetuse](capsetuse/capsetuse.md) | Take a capability in a capture set argument for no access through its definition | — | bug fix | yes | always on |
+| [proxyalias](proxyalias/proxyalias.md) | Compare an alias with a stable prefix against a capturing type's parent too | — | bug fix | yes | always on |
+| [samresult](samresult/samresult.md) | Check the body of a SAM closure against a fresh result of the method it implements | — | bug fix | yes | always on |
+| [samcapability](samcapability/samcapability.md) | Find the method a lambda implements beneath the capture set of a capability class's type | — | bug fix | yes | always on |
+| [seqargtype](seqargtype/seqargtype.md) | Take the type tree of a sequence argument for inferred under capture checking | — | bug fix | yes | always on |
+| [gadtcaptures](gadtcaptures/gadtcaptures.md) | Keep capture sets in the GADT approximation of a type | — | bug fix | yes | always on |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |

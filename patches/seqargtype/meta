@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 moved capture checking before ElimRepeated; until then it never saw the type tree of a sequence argument

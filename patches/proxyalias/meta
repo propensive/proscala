@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # a regression of upstream #27643: an opaque type seen through an inlined method's proxy conforms to the same type with a capture set before it, and not from it on; which of the phases capture checking used to follow made the difference was not established
