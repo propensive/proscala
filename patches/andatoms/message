@@ -1,0 +1,22 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 19 Dec 2026 16:44:01 +0100
+
+Do not take two atoms which differ for two values in an intersection
+
+The atoms of an intersection were the atoms its operands share. That is right
+only where two atoms which differ are certainly two values: constants, and
+static objects and enum values. A skolem, or a reference to any other value,
+may be the value another atom names, as the comment in `glb` on
+`x.type & y.type` says. `(?1 : Packet | Termination.type | Null) &
+Termination$` had no atoms, which reads as no value at all, so `glb` dropped
+it from `?1 & (Packet | Termination$)`: the cast which seals the expansion of
+`.nn` was to `Packet`, and the program failed with a ClassCastException when
+the value was the object.
+
+Where an atom of either operand is not certainly distinct, the atoms of the
+operand with fewer are taken, which is an upper bound.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: andatoms

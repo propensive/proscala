@@ -1,0 +1,20 @@
+jiku 2 patch
+
+@ 0 1 0 017bd72a0c1348570e43f0103cd0973b
++         case tp: AndType =>
++           // The atoms of an intersection are those its operands share only where two
++           // atoms which differ are sure to be two values. A constant is, and so is a
++           // static object or enum value; a skolem, or a reference to any other value,
++           // may be the very value another atom names (see `glb` on `x.type & y.type`),
++           // so sharing no atom with it does not make the intersection empty. Then the
++           // atoms of either operand are an upper bound, and the smaller is taken.
++           def distinct(atom: Type): Boolean = atom match
++             case _: ConstantType => true
++             case atom: TermRef =>
++               atom.symbol.isStatic && atom.symbol.isOneOf(Module | EnumVal)
++             case _ => false
++           (tp.tp1.atoms, tp.tp2.atoms) match
++             case (Atoms.Range(lo1, hi1), Atoms.Range(lo2, hi2))
++             if !(hi1.forall(distinct) && hi2.forall(distinct)) =>
++               Atoms.Range(lo1 & lo2, if hi1.size <= hi2.size then hi1 else hi2)
++             case (atoms1, atoms2) => atoms1 & atoms2
