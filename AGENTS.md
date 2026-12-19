@@ -159,6 +159,10 @@ Things to know about the store:
   `OutOfMemoryError`, or saying nothing. The tools ask a call which only reads
   (`export`, `cat`, `check`) once more, of a new process, and say that they did.
   `jiku restart` stops the process by hand.
+- **Jiku's background process downloads what it runs on**, from Maven Central, the
+  first time it starts on a machine, and Central refuses runners which ask for the
+  same files at once, as a release's builds do. A call which could start no
+  process is asked again, up to five times, after a growing wait.
 - **Where upstream deletes a file a patch changes**, the store still holds the
   patch's lines for it at later commits, with nowhere to put them; `jiku status`
   says so there. A patch whose bounds exclude those commits (as `prunecomplete`'s
