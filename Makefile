@@ -176,7 +176,12 @@ MAVEN_PATHS := $(EXTRA_MAVEN_PATHS) $(WIT_TOOLCHAIN_PATHS) $(TREE_ASM_MAVEN_PATH
   $(SCALAJS_GROUP)/scalajs-library_2.13/$(SCALAJS_VERSION)/scalajs-library_2.13-$(SCALAJS_VERSION).jar \
   $(SCALAJS_GROUP)/scalajs-javalib/$(SCALAJS_VERSION)/scalajs-javalib-$(SCALAJS_VERSION).jar
 
-DEPS_STAMP := $(JARS)/.stamp
+# The stamp is named after the files it stands for, so that it says nothing of
+# any other set: $(JARS) is shared by every build in a tree, and CI restores it
+# from the cache of another target when a target has none of its own, stamp and
+# all. (An overlaid Makefile has the time of its commit, so it is older than any
+# stamp, and does not bring the download step about by itself.)
+DEPS_STAMP := $(JARS)/.stamp-$(firstword $(shell printf '%s\n' '$(MAVEN_PATHS) $(SN_SRC_URL)' | cksum))
 
 # Depends on the Makefile so a version bump re-runs the download step (only the
 # newly-named, missing jars are actually fetched).
