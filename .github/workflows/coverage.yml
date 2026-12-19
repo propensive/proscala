@@ -33,6 +33,14 @@ jobs:
         run: |
           curl -fsSL "https://github.com/propensive/jiku/releases/download/$(cat etc/jiku-version)/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Jiku fetches the jars it runs on from Maven Central when it first starts, and Central
+      # answers HTTP 429 to runners asking for the same files at once, for longer than it is
+      # worth waiting. They are kept between runs and between the jobs of a run.
+      - name: Keep Jiku's jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/burdock
+          key: jiku-${{ hashFiles('etc/jiku-version') }}
       - name: Report coverage
         run: |
           set -uo pipefail
@@ -65,6 +73,14 @@ jobs:
         run: |
           curl -fsSL "https://github.com/propensive/jiku/releases/download/$(cat etc/jiku-version)/install.sh" | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Jiku fetches the jars it runs on from Maven Central when it first starts, and Central
+      # answers HTTP 429 to runners asking for the same files at once, for longer than it is
+      # worth waiting. They are kept between runs and between the jobs of a run.
+      - name: Restore Jiku's jars
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/burdock
+          key: jiku-${{ hashFiles('etc/jiku-version') }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
