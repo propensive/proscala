@@ -1,0 +1,22 @@
+jiku 2 patch
+
+@ 0 1 0 19e2f923f25d2a4c1beb90f7b4a37b3f
++ import cc.{CapturingType, derivedCapturingType, CaptureSet, captureSet, isBoxed, isRetainsLike}
+
+@ 2 0 0 093bf8b9c6002b2709cec52282dcbec2
++       /** Are we mapping the capture set of a capturing type? A replacement is a
++        *  skolem, which is no capability: there, the avoided reference is widened.
++        */
++       private var inRetains: Boolean = false
++
+
+@ 0 2 0 177312a7e77cc2e418b0c6610ff4e728
++             case Some(replacement) if !inRetains => replacement
++             case _ => super.apply(tp)
++         case tp @ AnnotatedType(parent, annot)
++         if replacements.nonEmpty && annot.symbol.isRetainsLike =>
++           val parent1 = apply(parent)
++           val saved = inRetains
++           inRetains = true
++           val annot1 = try annot.mapWith(this) finally inRetains = saved
++           derivedAnnotatedType(tp, parent1, annot1)

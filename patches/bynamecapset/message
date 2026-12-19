@@ -1,0 +1,37 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 22:13:53 +0100
+
+Make a by-name parameter read from TASTy the function it is checked as
+
+Under capture checking a by-name parameter `p: ->{c} T` is checked as the
+function `() ?->{c} T`. Its capture set is pickled as an annotation on the
+result type, `T @retainsByName[c]`, and made the function's capture set
+when the function type is.
+
+For a method of the run being compiled that is done when its parameter
+symbols are set up, before the method's type is made from them. A method
+read from TASTy has its whole type set up at once, and the by-name
+parameter was left as it was, to be turned into a function at each call.
+But where `c` is a capture set parameter of the method, a call replaces it
+first: in the annotation the parameter becomes the type `CapSet^{...}` and
+not the elements of the variable, and the function made from that is pure.
+
+    // Lib.scala
+    def either[C^](first: ->{C} Unit)(second: Int ->{C} Unit): Unit
+
+    // Use.scala, compiled against Lib's classes
+    either(ref.set())(_ => ref.set())
+
+    Found:    () ?->{ref} Unit
+    Required: () ?-> Unit
+
+Until upstream #27643 the methods read from TASTy reached capture checking
+after `ElimByName` had made their by-name parameters functions.
+
+`Setup` now makes the function type where it meets such a parameter in an
+explicit method type, as it does for a parameter symbol.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bynamecapset

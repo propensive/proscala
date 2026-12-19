@@ -1,0 +1,58 @@
+jiku 2 patch
+
+@ 2 0 0 1b947e31243fdf0611a6734c46c35af1
++   /** The capabilities which are charged to a tree as capture set arguments of a type
++    *  application. The tree is the argument, or the function where the argument was
++    *  inferred (see `CheckCaptures.markFreeTypeArgs`).
++    */
++   private val capsetArgRefs = EqHashMap[Tree, Refs]()
++
++   /** Record the capabilities of the capture set arguments of `tree` in `capsetArgRefs` */
++   private def recordCapsetArgs(tree: TypeApply)(using Context): Unit =
++     tree.fun.tpe.widenDealias match
++       case tl: TypeLambda if tree.fun.symbol.exists =>
++         for case (arg: TypeTree, pname) <- tree.args.lazyZip(tl.paramNames) do
++           if tree.fun.symbol.paramNamed(pname).isCapsetParam then
++             val charged = if !arg.isInferred && arg.span.exists then arg else tree.fun
++             capsetArgRefs(charged) =
++               capsetArgRefs.get(charged).getOrElse(emptyRefs) ++ arg.nuType.deepCaptureSet.elems
++       case _ =>
++
+
+@ 1 0 0 1a00842dfb2c33291e2061feac19861f
++     val capsetArgs = capsetArgRefs.get(tree).getOrElse(emptyRefs)
+
+@ 0 1 0 08bcd08afcfef8730cc4481ff6272f80
++         def checkPrevious(prevDefs: List[DefInfo], used: Refs, usedPeaks: Refs, all: Boolean): Unit =
+
+@ 0 3 0 1439c446b88fe932082313db7329073e
++               else
++                 // A capability of a capture set argument which is a path from `prevDef`
++                 // is an access through it, as a tree with that root is: the `c` of
++                 // `[{c}]`, explicit or inferred, is charged to the type application, whose
++                 // root is the method. It does not clash with what `prevDef` hides, nor
++                 // with the definitions before it.
++                 val used1 =
++                   if capsetArgs.isEmpty then used
++                   else used.filter: ref =>
++                     !capsetArgs.contains(ref) || (ref.pathRoot match
++                       case root: TermRef => root.symbol != prevDef.symbol
++                       case _ => true)
++                 val same = used1.size == used.size
++                 val usedPeaks1 = if same then usedPeaks else used1.allPeaks
++                 if !prevDef.hiddenPeaks.sharedPeaks(usedPeaks1).isEmpty then
++                   sepUseError(tree, prevDef, used1, prevDef.hidden)
++                 else if !used1.isEmpty then checkPrevious(prevDefs1, used1, usedPeaks1, all && same)
+
+@ 0 1 0 1deb827b647e0441199eab96470b2d1f
++               // Some definition hides what `tree` uses, or this would not have been
++               // asked; if none was found, it was one whose own paths were set aside.
++               if all then sepUseError(tree, null, used, defsShadow)
+
+@ 0 1 0 0e083c50c13704220d056993541de262
++         checkPrevious(previousDefs, used, usedPeaks, all = true)
+
+@ 1 0 0 115a928d1de57c4c003b6db03cd8445c
++       tree match
++         case tree: TypeApply => recordCapsetArgs(tree)
++         case _ =>

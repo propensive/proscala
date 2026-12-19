@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # the approximation lost capture sets before upstream #27643 too (3.11.0-f6ace59 rejects the reproduction), but it is carried from there on: it was met once inline expansions were capture checked, and is not checked in on earlier lines

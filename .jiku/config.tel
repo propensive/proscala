@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent javaobject
+    parent capsetuse
   value
     name accessorcap
     parent anonrecheck
@@ -390,13 +390,41 @@ axis
   value
     name javaobject
     parent selfref
+  value
+    name bynamecapset
+    parent javaobject
+  value
+    name proxyalias
+    parent bynamecapset
+  value
+    name samresult
+    parent proxyalias
+  value
+    name aliaspath
+    parent samresult
+  value
+    name capsetuse
+    parent gadtcaptures
+  value
+    name samcapability
+    parent aliaspath
+  value
+    name seqargtype
+    parent samcapability
+  value
+    name gadtcaptures
+    parent seqargtype
 axis
   name upstream
   kind git
   prefer own
   value
-    name e03f5153e37b
+    name cc4f8c2325ce
     parent ee3246d66707
+    commit cc4f8c2325ce8908218c652fc17ea9695184c5dc
+  value
+    name e03f5153e37b
+    parent cc4f8c2325ce
     commit e03f5153e37b9268e4df21a79dbda987f9224a07
   value
     name ee3246d66707

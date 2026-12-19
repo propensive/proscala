@@ -1,0 +1,29 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 22:20:58 +0100
+
+Compare an alias with a stable prefix against a capturing type's parent too
+
+`p.T <: q.T`, for one type `T` selected from two prefixes, is decided by
+the prefixes, before either side's alias is followed. That matters for an
+opaque type seen through the proxy of an inlined method, `$proxy1.F64`,
+whose alias, visible in the proxy's type, is the opaque type's right-hand
+side: followed, it is `Double`, which is not `internal.F64`.
+
+Against a capturing type, `$proxy1.F64 <: internal.F64^{...}`, the types
+are not both named, and the comparison goes to `secondTry`, which follows
+the alias, fails, and, the prefix being stable, returns what lifting the
+prefix to `this` gives: it never reaches `thirdTry`, where the capturing
+type is taken apart and its parent compared. An inferred type argument has
+such a capture set variable, so that a given whose type member is an opaque
+type, found through a transparent inline given, did not conform to the type
+the using clause asks for:
+
+    Found:    widening$proxy1.Multiplication.type
+    Required: Mul{type Self = internal.F64^'s1; type Operand = Int}
+
+`secondTry` now goes on to `thirdTry` in that one case.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: proxyalias

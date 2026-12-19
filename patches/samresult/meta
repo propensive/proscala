@@ -1,0 +1,1 @@
+needed-from ee3246d66707bd1338983569cacd7425515c74e0   # upstream #27643 added checkSAMClosure, which compares a SAM closure's method with the one it implements; a fresh result fails that comparison only from there on

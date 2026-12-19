@@ -1,0 +1,52 @@
+jiku 2 patch
+
+@ 1 0 0 1dc6e08cacb4d20018e863cafc876029
++     /** The result type which the body of a SAM closure's anonymous function was checked
++      *  against, if that was the result type of the method which the closure implements,
++      *  or NoType.
++      */
++     def samResultPassed(anonfun: Symbol)(using Context): Type
++
+
+@ 2 0 0 1cdb67fc3ddd76891ded9091f7a2dc35
++     /** The anonymous functions of SAM closures whose bodies were checked against the
++      *  result type of the method they implement, each with that type.
++      */
++     private val samResultsPassed = util.EqHashMap[Symbol, Type]()
++
++     def samResultPassed(anonfun: Symbol)(using Context): Type =
++       samResultsPassed.get(anonfun).getOrElse(NoType)
++
+
+@ 1 0 0 1ae44d76e90a859e1a37b045a25deb0b
++             // Where the result type of the method implemented was the expected type of
++             // the body (see `recheckClosureBlock`), the parameters are what is left to
++             // compare.
++             val resultChecked = samResultsPassed.contains(tree.meth.symbol)
+
+@ 0 1 0 18e369788f9f4d8c1eafda3875e427f9
++               case tp: MethodType =>
++                 val tp1 =
++                   if resultChecked then tp.derivedLambdaType(resType = defn.UnitType) else tp
++                 tp1.toFunctionType(alwaysDependent = true)
+
+@ 1 0 0 00b1f7c79e0440200011ae9eb8d61f0f
++             // One result type is passed down all the same: a fresh capability, `T^`.
++             // The body is then checked against it, as the body of the method is in the
++             // class which the closure stands for, where any number of capabilities may
++             // flow into the one fresh capability of the result. `checkSAMClosure` does
++             // not compare the results again: the type inferred for the body, capturing
++             // two fresh capabilities, `T^{fresh, fresh²}`, would not conform to a
++             // function type whose result captures one. What that comparison also saw to,
++             // that the fresh result hides no parameter, is checked as it is for the
++             // method of the class, in `SepCheck.checkValOrDefDef`.
++             mt1.resType match
++               case resType @ CapturingType(_, refs)
++               if paramss.tail.isEmpty && !mt1.isParamDependent
++                   && refs.elems.exists(_.core.isInstanceOf[ResultCap])
++                   && resType.isValueType && !hasCapsetVars(resType) =>
++                 inContext(ctx.withOwner(anonfun)):
++                   val passed = Internalize(mt1)(resType)
++                   updateResult(passed)
++                   samResultsPassed(anonfun) = passed
++               case _ =>

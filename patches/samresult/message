@@ -1,0 +1,39 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 22:41:03 +0100
+
+Check the body of a SAM closure against a fresh result of the method it implements
+
+Since upstream #27643 a closure for a SAM type is compared, as a function
+type, with the method it implements (`checkSAMClosure`). The result type
+of the method is not passed down to the closure's body, so the closure's
+result is what was inferred for the body, and where that captures two
+fresh capabilities,
+
+    trait Streamable[T]:
+      def stream(value: T): Stream^
+
+    json => Stream(emit(json))    // Stream^{fresh, fresh²}
+
+it does not conform to a function whose result captures one:
+
+    Found:    (json: String) -> Stream^{fresh, fresh²}
+    Required: (value: String) ->{monitor} Stream^{fresh³}
+
+The class which the closure stands for is accepted, and so is the same
+lambda for a function type: there the result type is the expected type of
+the body, and any number of capabilities flow into its one.
+
+A result type which is a fresh capability is now passed down to a SAM
+closure's body too, and `checkSAMClosure` leaves the results of such a
+closure out of its comparison, which is of the parameters.
+
+That comparison also saw to it that the fresh result hides no parameter of
+the closure and nothing of an enclosing method. Separation checking now
+checks the result which was passed down as it checks the declared result of
+the method in a class, so such a closure is still rejected, and one whose
+parameter is `consume` is accepted, as the class is.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: samresult

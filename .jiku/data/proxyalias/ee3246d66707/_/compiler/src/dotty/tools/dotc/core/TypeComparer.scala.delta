@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 0 1 0 16d9cf7e7e976975175fc17acd33967a
++             if tp1.prefix.isStable then
++               // A capturing type on the right is taken apart in `thirdTry`, which is
++               // where `p.T <: q.T^cs` comes to `p.T <: q.T`, decided by the prefixes
++               // of the one type `T` (an opaque type seen through an inlining proxy,
++               // whose alias says nothing of the opaque type itself).
++               return tryLiftedToThis1
++                 || tp2.match
++                     case CapturingType(_, _) => thirdTry
++                     case _ => false

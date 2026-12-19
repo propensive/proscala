@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 18 Dec 2026 22:05:00 +0100
+
+Take a capability in a capture set argument for an access through its definition
+
+Separation checking rejects an access to what a previous definition hides,
+except through the definition itself: `c.update()` after `val c: C^ = ...`
+is an access through `c`, known by the root of the tree. A capability can
+also be charged to a tree with another root. The `c` of a capture set
+argument, `read[{c}](c)` or the same inferred, is charged to the type
+application, whose root is the method, and so was reported as an illegal
+access to the capability which the definition of `c` hides.
+
+A used capability which came from a capture set argument, and is a path
+from a previous definition, is now left out when that definition, and those
+before it, are checked. Definitions after it are checked as before, so one
+which hides `c` still makes a later use of `c` an error, and so does a
+capability charged to a tree for any other reason: the argument of a
+`consume` parameter, `freeze(Box(c))`, is still an access to what `c` hides.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: capsetuse

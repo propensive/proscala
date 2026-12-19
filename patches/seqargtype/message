@@ -1,0 +1,23 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 19 Dec 2026 03:20:55 +0100
+
+Take the type tree of a sequence argument for inferred under capture checking
+
+Typer gives a sequence argument `xs*` a type tree made of the type of `xs`.
+Since upstream #27643 capture checking runs before `ElimRepeated` and sees
+that tree, and takes it for a type which was written: a capability class in
+it with no capture set is given the set its class implies. Where inference
+left the element type of `xs` without one -- the `element` of
+
+    def mk[element, list <: List[element]](l: list): Seq[element]
+
+for a `List[Buf^{}]` -- the argument's type became `Buf^{any.rd}*`, which is
+no argument for a parameter `Buf^{}*`, though `xs` itself is a `Seq[Buf^{}]`.
+
+The tree is now set up as the inferred type it is: its capture sets are
+variables, which take what the elements of `xs` have.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: seqargtype

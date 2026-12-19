@@ -1,0 +1,25 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sat, 19 Dec 2026 03:29:29 +0100
+
+Keep capture sets in the GADT approximation of a type
+
+Where an expression conforms to its expected type only by what a pattern
+match established, Typer casts it, for a stable expression to the
+intersection of its singleton type, an approximation of its widened type and
+the expected type. The approximation was made of the type with its aliases
+and annotations removed. A capture set is an annotation until the capture
+checker runs, so `Data`, an alias of `Buf^{}`, became `Buf`; written into
+the cast, a capability class without a capture set is given the set its class
+implies, and the cast said both `type Result = Buf^{}` and
+`type Result = Buf^{any.rd}`.
+
+It shows where an inline method finds an instance with `summonFrom` and a
+wildcard in the pattern, `case d: (Det under (? <: Limit))`, and uses a type
+member of what it found: `d.Result` was no longer the frozen type.
+
+Under capture checking the approximation now keeps annotations.
+
+Written with LLM assistance (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: gadtcaptures

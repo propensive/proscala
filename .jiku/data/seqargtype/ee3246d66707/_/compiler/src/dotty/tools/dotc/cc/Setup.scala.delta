@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 2 0 0 08ff37e0cf3aea921460d4a0ce056525
++         case tree @ Typed(expr, tpt) if tpt.tpe.isRepeatedParam =>
++           // A sequence argument `xs*`: Typer makes its type tree of the type of `xs`,
++           // which nobody wrote. Taken for written, an element type which is a
++           // capability class with no capture set, as inference leaves a `Buf^{}`,
++           // would be given the set the class implies, `Buf^{any.rd}`, and no `xs`
++           // of frozen elements would be an argument for `Buf^{}*`.
++           cpy.Typed(tree)(transform(expr), transformTT(tpt, inferred = true))
++

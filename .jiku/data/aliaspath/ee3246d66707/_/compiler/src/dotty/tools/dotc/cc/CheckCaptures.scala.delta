@@ -1,0 +1,38 @@
+jiku 2 patch
+
+@ 1 0 0 05a6368ce9cf0c80083757875c1df14a
++           // Is the parameter of `arg` named in the result type only inside the aliases
++           // of type members, as in `(f: Ordinal { type Form = x.type } => Unit): Unit`?
++           // Then no value of the result is the argument, whatever is done with the
++           // result, and a boxed argument can be the path it is there as well: nothing
++           // is unboxed by it. The alias is part of what the typer checked the rest of
++           // the application against, and the widened type of a capability, which is
++           // not a singleton, is no alias for it: every later argument typed with the
++           // path would fail to conform, whatever it captures.
++           def namedInAliasesOnly(arg: Tree): Boolean =
++             val idx = tree.args.indexOf(arg)
++             idx >= 0 && idx < funType.paramRefs.length && {
++               val pref = funType.paramRefs(idx)
++               val check = new TypeAccumulator[Boolean]:
++                 private var inAlias = false
++                 def apply(ok: Boolean, tp: Type): Boolean = ok && (tp match
++                   case tp: ParamRef if tp eq pref => inAlias
++                   case tp: TermParamRef if tp == pref => inAlias
++                   case RefinedType(parent, rname, rinfo) if rname.isTypeName =>
++                     apply(ok, parent) && {
++                       val saved = inAlias
++                       inAlias = true
++                       try apply(true, rinfo) finally inAlias = saved
++                     }
++                   case CapturingType(parent, refs) =>
++                     refs.elems.forall(_.pathRoot != pref) && apply(ok, parent)
++                   case tp: AppliedType if tp.dealias ne tp =>
++                     // an alias which stands for such a refinement: `Ordinal in x.type`
++                     apply(ok, tp.dealias)
++                   case _ => foldOver(ok, tp))
++               check(true, funType.resType)
++             }
+
+@ 0 1 0 131c1c2aa5409ad7103f90d2626207ef
++                && (!nuType.hasBoxedCapset  // !isBoxed --> no risk of losing uses when unboxing in result
++                    || namedInAliasesOnly(arg))
