@@ -14,7 +14,8 @@ jiku 2 patch
 +       bound.substParams(tl, args.map(_.nuType)).forceBoxStatus(bound.isBoxed)
 +
 +     /** Relate each inferred type argument to an upper bound which names other type
-+      *  parameters of the same clause, while capture sets can still grow.
++      *  parameters of the same clause, and to its lower bound, while capture sets can
++      *  still grow.
 +      *
 +      *  For `[element, coll <: Coll[element]]` applied to `[Box^{?1}, Coll[Box^{?2}]]`,
 +      *  the bound requires `{?2} <: {?1}`, but `recheckTypeArg` compares only the capture
@@ -31,11 +32,21 @@ jiku 2 patch
 +             case ref: TypeParamRef => ref.binder eq tl
 +             case _ => false
 +           for (arg, bounds) <- tree.args.lazyZip(tl.paramInfos) do
-+             if arg.isInstanceOf[InferredTypeTree] && isDependent(bounds.hi) then
++             if arg.isInstanceOf[InferredTypeTree] then
 +               val argType = arg.nuType.forceBoxStatus(bounds.hi.isBoxed | bounds.lo.isBoxed)
-+               withMode(Mode.CheckBoundsOrSelfType):
-+                 TypeComparer.noNotes:
-+                   TypeComparer.atomicOp(argType <:< instantiateBound(bounds.hi, tl, tree.args))
++               if isDependent(bounds.hi) then
++                 withMode(Mode.CheckBoundsOrSelfType):
++                   TypeComparer.noNotes:
++                     TypeComparer.atomicOp(argType <:< instantiateBound(bounds.hi, tl, tree.args))
++               // A lower bound is related in the same way, whatever it names. For
++               // `[This >: x.type]` with `x: (String, A -> Any)` the argument is
++               // `(String, A^{?1} -> Any)`, and `?1`, which only the bound limits, is
++               // in a contravariant position: left alone it is solved to its largest
++               // value, and the argument is then no supertype of `x.type`.
++               if !bounds.lo.isExactlyNothing then
++                 withMode(Mode.CheckBoundsOrSelfType):
++                   TypeComparer.noNotes:
++                     TypeComparer.atomicOp(instantiateBound(bounds.lo, tl, tree.args) <:< argType)
 +         case _ =>
 +
 

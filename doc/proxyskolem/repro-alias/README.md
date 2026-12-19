@@ -31,3 +31,6 @@ Upstream compiles the file, before #27643 and after; so does the patch as it
 is from #27643 on, which leaves out only a skolem whose own type retains a
 skolem. Before #27643 the patch, which is still what it was there, compiles the
 file too, because an inline call was then checked only once it was expanded.
+
+That is upstream from 3.10 on. Upstream 3.9 rejects the file itself, with the
+same mismatch (3.9.0 does), so the test is skipped there.
