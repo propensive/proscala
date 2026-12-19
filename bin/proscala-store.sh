@@ -193,15 +193,24 @@ exec {STORE_ERR}>&2
 # which overruns ends the tool, saying which it was and how the daemon stands.
 JIKU_TIMEOUT="${PROSCALA_JIKU_TIMEOUT:-600}"
 o() {
-  local rc=0 out err try
+  local rc=0 out err try start
   local -a run=("$JIKU")
   if [ "$JIKU_TIMEOUT" != 0 ] && command -v timeout >/dev/null 2>&1; then
     run=(timeout -k 10 "$JIKU_TIMEOUT" "$JIKU")
   fi
   out="$(mktemp)"; err="$(mktemp)"
   for try in 1 2; do
-    rc=0
-    (cd "$VIEW" && "${run[@]}" "$@" </dev/null) >"$out" 2>"$err" || rc=$?
+    # Jiku's background process fetches what it runs on from Maven Central the first
+    # time it starts on a machine, and Central refuses runners which ask for the same
+    # files at once (the release's builds do). A call which found no process, and
+    # could start none, did nothing: it is asked again, whatever it is, after a wait.
+    for start in 1 2 3 4 5 6; do
+      rc=0
+      (cd "$VIEW" && "${run[@]}" "$@" </dev/null) >"$out" 2>"$err" || rc=$?
+      [ "$rc" != 0 ] && [ "$start" != 6 ] && grep -q 'daemon failed to start' "$out" "$err" || break
+      echo >&"$STORE_ERR" "   note: jiku's background process did not start ($(cat "$out" "$err" | grep -m1 'Exception' | sed 's/^[[:space:]]*//')); trying again in $((start * 20))s"
+      sleep $((start * 20))
+    done
     if [ "${#run[@]}" -gt 1 ] && { [ "$rc" = 124 ] || [ "$rc" = 137 ]; }; then
       rm -f "$out" "$err"
       store_diagnose
