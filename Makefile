@@ -19,7 +19,7 @@ GSON_VERSION       := 2.11.0
 JAVA_TARGET        := 17
 # Scala Native: the version whose compiler plugin and standard library this
 # build compiles from source, and whose runtime jars they are compiled against.
-SN_VERSION         := 0.5.13
+SN_VERSION         := 0.5.14
 
 # ---- Directories -------------------------------------------------------------
 # Build artefacts and the release tree are laid out per tree, under a name
@@ -135,6 +135,12 @@ endif
 # runtime libraries (which do not depend on the Scala version), and its Scala
 # 2.13 standard library, from which the Scala 3 one takes the specialised
 # classes the Scala 3 compiler does not emit.
+#
+# Scala Native keeps its plugin's version-specific sources, and its patches to
+# the standard library, by Scala version, and the build picks among them by
+# SN_SCALA_VERSION: the tree's own version, unless its stream config knows the
+# tree to be an earlier Scala than its version says (mk/3.9.mk).
+SN_SCALA_VERSION ?= $(VERSION)
 SN_NATIVE_LIBS := javalib auxlib clib posixlib windowslib nativelib
 SN_MAVEN_PATHS := \
   org/scala-native/scalalib_native0.5_2.13/$(SCALA2_VERSION)+$(SN_VERSION)/scalalib_native0.5_2.13-$(SCALA2_VERSION)+$(SN_VERSION).jar \
@@ -721,7 +727,7 @@ $(SN_SRC_STAMP): $(DEPS_STAMP)
 $(NSCPLUGIN_JAR): $(STAGE_JARS) $(SN_SRC_STAMP) bin/proscala-native
 	@echo ">> nscplugin (Scala Native $(SN_VERSION))"
 	@rm -rf $(CLASSES)/nscplugin && mkdir -p $(CLASSES)/nscplugin $(GEN) $(LIB)
-	@bin/proscala-native plugin-src $(SN_SRC) $(SN_VERSION) $(VERSION) $(SN_PLUGIN_SRC)
+	@bin/proscala-native plugin-src $(SN_SRC) $(SN_VERSION) $(VERSION) $(SN_PLUGIN_SRC) $(SN_SCALA_VERSION)
 	@printf '%s\n' -encoding UTF8 '"-Wconf:any:s"' -classpath '$(STAGE_CP)' -d $(CLASSES)/nscplugin \
 	  > $(CLASSES)/nscplugin.args
 	@find $(SN_PLUGIN_SRC) -name '*.scala' -type f | LC_ALL=C sort >> $(CLASSES)/nscplugin.args
@@ -739,7 +745,7 @@ $(SN_STDLIB_JAR): $(STAGE_JARS) $(NSCPLUGIN_JAR) $(SN_RUNTIME_JARS) $(SN_SCALALI
                   $(LIBRARY_SRC) bin/proscala-native
 	@echo ">> scalalib-native (Scala Native stdlib)"
 	@rm -rf $(CLASSES)/native-stdlib && mkdir -p $(CLASSES)/native-stdlib $(GEN) $(LIB)
-	@bin/proscala-native stdlib-src $(SN_SRC) $(VERSION) library/src $(SN_STDLIB_SRC)
+	@bin/proscala-native stdlib-src $(SN_SRC) $(SN_SCALA_VERSION) library/src $(SN_STDLIB_SRC)
 	@$(if $(LIBRARY_BOOT),cp -R $(LIBRARY_BOOT)/. $(SN_STDLIB_SRC)/)
 	@printf '%s\n' -encoding UTF8 -language:implicitConversions -Yexplicit-nulls '"-Wconf:any:s"' \
 	  -Xplugin:$(NSCPLUGIN_JAR) '-P:scalanative:positionRelativizationPaths:$(SN_STDLIB_SRC)' \

@@ -8,7 +8,7 @@ scalac repro.scala Test.scala
 
 No language imports and no capture checking are needed.
 
-Without the patch, on the 3.10 stream, both occurrences of `Positional.Profile`
+Without the patch, on an upstream from 3.10.0 up to #27889, both occurrences of `Positional.Profile`
 inside the inline method fail:
 
 ```
@@ -21,9 +21,9 @@ inside the inline method fail:
 
 With the patch, the files compile.
 
-The 3.9 stream compiles them unpatched: the fix this patch restores is still
-present there, and was removed from `main` after 3.9 branched — so only 3.10
-needs it.
+Upstream 3.9 compiles them unpatched: the fix this patch restores is still
+present there, and was removed from `main` after 3.9 branched. Upstream #27889
+put it back on `main`, so only the upstreams between the two need the patch.
 
 Three details are each necessary to trigger it, and dropping any one hides the
 bug:

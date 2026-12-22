@@ -43,10 +43,10 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [accessorcap](accessorcap/accessorcap.md) | Do not charge a consumed value for an accessor's capability made elsewhere | 3.10 | bug fix | yes | always on |
 | [adaptpath](adaptpath/adaptpath.md) | Keep a reference whose intersection type needed no box adaptation | 3.10 | bug fix | yes | always on |
 | [aliascap](aliascap/aliascap.md) | Keep root capabilities global in type alias infos | 3.9, 3.10 | bug fix | yes | `-Zalias-captures` |
-| [aliaspath](aliaspath/aliaspath.md) | Keep the path of a boxed argument which is named only in the aliases of type members | — | bug fix | yes | always on |
+| [aliaspath](aliaspath/aliaspath.md) | Keep the path of a boxed argument which is named only in the aliases of type members | 3.10 | bug fix | yes | always on |
 | [aliasrun](aliasrun/aliasrun.md) | Follow an alias in the run a lazy reference is forced in | 3.10 | bug fix | yes | always on |
 | [anonascribe](anonascribe/anonascribe.md) | Treat an anonymous class instance's ascription as inferred | 3.10 | bug fix | yes | always on |
-| [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | 3.10 | bug fix | yes | always on |
+| [anonrecheck](anonrecheck/anonrecheck.md) | Leave a class a specialized trait's members were kept out of unchecked for them | — | bug fix | yes | always on |
 | [anonspec](anonspec/anonspec.md) | Treat non-specialized anonymous-class parents as such, not as a crash | — | bug fix (crash) | yes | always on |
 | [anykindcap](anykindcap/anykindcap.md) | Do not constrain type arguments by an `AnyKind` bound's capture set | 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [applykind](applykind/applykind.md) | Read an untyped application's kind from its attachment alone | 3.10 | bug fix | yes | always on |
@@ -55,7 +55,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [blockimport](blockimport/blockimport.md) | Recheck a block's result expression in its statements' context | 3.9, 3.10 | bug fix | yes | always on |
 | [blocktypeapply](blocktypeapply/blocktypeapply.md) | Apply type arguments to a lifted application's expression, not its block | 3.9 | bug fix (crash) | yes | always on |
 | [boltcodes](boltcodes/boltcodes.md) | `-Zbolt-codes`: every error and warning labelled with its bolt code | 3.9, 3.10 | feature | yes | `-Zbolt-codes` |
-| [boolunapply](boolunapply/boolunapply.md) | Keep Boolean results of nullary case-class unapplies under capture checking | 3.10 | bug fix | yes | always on |
+| [boolunapply](boolunapply/boolunapply.md) | Keep Boolean results of nullary case-class unapplies under capture checking | — | bug fix | yes | always on |
 | [boxcycle](boxcycle/boxcycle.md) | Guard against cyclic types in `boxDeeply` | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [castbox](castbox/castbox.md) | Box opaque-external type arguments in cast type applications | 3.9 | bug fix | yes | always on |
 | [classifiermeet](classifiermeet/classifiermeet.md) | Accept a declared meet of two unrelated classifiers | 3.9, 3.10 | feature | yes | always on |
@@ -72,23 +72,23 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [expansionerror](expansionerror/expansionerror.md) | Report the errors of an inline extension method's expansion as they are, not as "not a member" | 3.9, 3.10 | bug fix | yes | always on |
 | [exportuses](exportuses/exportuses.md) | Do not recheck the escaping uses of an export forwarder | 3.10 | bug fix | yes | always on |
 | [fuelslots](fuelslots/fuelslots.md) | Give an uninitialized `ContextBase` the default fuel for recursive operations | 3.10 | bug fix (crash) | yes | always on |
-| [givencache](givencache/givencache.md) | Keep given aliases cached when capture checking is enabled | 3.9, 3.10 | bug fix (crash) | yes | always on |
+| [givencache](givencache/givencache.md) | Keep given aliases cached when capture checking is enabled | 3.9 | bug fix (crash) | yes | always on |
 | [givenprefix](givenprefix/givenprefix.md) | Seal package-object prefixes on implicit candidate references | 3.9, 3.10 | bug fix | yes | `-Zgiven-prefixes` |
 | [iarraypure](iarraypure/iarraypure.md) | Treat `IArray` as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zpure-iarrays` |
 | [iarraypure-mutalias](iarraypure-mutalias/iarraypure-mutalias.md) | Classify opaque aliases over mutable types under capture checking | 3.9, 3.10 | bug fix | yes | `-Zopaque-mutability` |
 | [frozenpure](frozenpure/frozenpure.md) | Classify a frozen type as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zfrozen-pure` |
-| [inlinebyname](inlinebyname/inlinebyname.md) | Keep the capture set of an inline by-name parameter read from TASTy | — | bug fix | yes | always on |
-| [exportresult](exportresult/exportresult.md) | Do not compare an export forwarder's body with its result type | — | bug fix | yes | always on |
-| [quotecaps](quotecaps/quotecaps.md) | Give a quote's type capture set variables | — | bug fix | yes | always on |
-| [closureparams](closureparams/closureparams.md) | Relate a closure's parameter types to those expected before its body | — | bug fix | yes | always on |
-| [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | — | bug fix | yes | always on |
-| [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | — | bug fix | yes | always on |
+| [inlinebyname](inlinebyname/inlinebyname.md) | Keep the capture set of an inline by-name parameter read from TASTy | 3.10 | bug fix | yes | always on |
+| [exportresult](exportresult/exportresult.md) | Do not compare an export forwarder's body with its result type | 3.10 | bug fix | yes | always on |
+| [quotecaps](quotecaps/quotecaps.md) | Give a quote's type capture set variables | 3.10 | bug fix | yes | always on |
+| [closureparams](closureparams/closureparams.md) | Relate a closure's parameter types to those expected before its body | 3.10 | bug fix | yes | always on |
+| [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | 3.10 | bug fix | yes | always on |
+| [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | 3.10 | bug fix | yes | always on |
 | [javaenumctor](javaenumctor/javaenumctor.md) | Give java.lang.Enum its no-argument constructor whichever root loads it | 3.9, 3.10 | bug fix | yes | always on |
 | [implicitparts](implicitparts/implicitparts.md) | Do not assert on an open type parameter reached through a term's info | 3.10 | bug fix (crash) | yes | always on |
 | [inferredmeet](inferredmeet/inferredmeet.md) | Pull the capture sets out of the intersection type of an instance or closure parameter | 3.10 | bug fix | yes | always on |
-| [inertcache](inertcache/inertcache.md) | Cache inert types in capture-checking Setup | 3.9, 3.10 | bug fix (hang) | yes | always on |
-| [inlinedclosures](inlinedclosures/inlinedclosures.md) | Capture-check closures inlined from compiled code | 3.9, 3.10 | bug fix | yes | `-Zcheck-inlined-closures` |
-| [inlineaccessor](inlineaccessor/inlineaccessor.md) | Do not let an inline accessor hide the instance it reads | 3.10 | bug fix | yes | always on |
+| [inertcache](inertcache/inertcache.md) | Cache inert types in capture-checking Setup | 3.9 | bug fix (hang) | yes | always on |
+| [inlinedclosures](inlinedclosures/inlinedclosures.md) | Capture-check closures inlined from compiled code | 3.9 | bug fix | yes | `-Zcheck-inlined-closures` |
+| [inlineaccessor](inlineaccessor/inlineaccessor.md) | Do not let an inline accessor hide the instance it reads | — | bug fix | yes | always on |
 | [inlinecomplete](inlinecomplete/inlinecomplete.md) | Do not recheck a definition inside an inline method when its info is forced | 3.10 | bug fix | FIXME | always on |
 | [inlinetraitimport](inlinetraitimport/inlinetraitimport.md) | Leave an inline trait's imports out of the classes which extend it | 3.10 | bug fix (crash) | yes | always on |
 | [inlinetraitprune](inlinetraitprune/inlinetraitprune.md) | Make an inline trait's members deferred whichever unit asks first | — | bug fix | yes | always on |
@@ -102,7 +102,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [macroloader](macroloader/macroloader.md) | Resolve a macro's classes from the compilation classpath, not the compiler's host | 3.9, 3.10 | bug fix | yes | `-Zisolated-macros` |
 | [macrosingleton](macrosingleton/macrosingleton.md) | Reveal an opaque type behind a singleton in the macro-expansion check | 3.10 | bug fix | yes | always on |
 | [matchopaque](matchopaque/matchopaque.md) | Follow aliases in an inline call's arguments before exposing opaque types | 3.9, 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
-| [modulepath](modulepath/modulepath.md) | Give an inline accessor for a module the module's `TermRef` | 3.10 | bug fix | yes | always on |
+| [modulepath](modulepath/modulepath.md) | Give an inline accessor for a module the module's `TermRef` | — | bug fix | yes | always on |
 | [movestatics](movestatics/movestatics.md) | Test a symbol's owner before its annotations in `MoveStatics` | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [nullreceiver](nullreceiver/nullreceiver.md) | Widen bottom-typed call receivers to Object in the backend | 3.9 | bug fix (crash) | yes | always on |
 | [opaqueself](opaqueself/opaqueself.md) | Keep the implied capture set out of an opaque alias seen in its scope | 3.9, 3.10 | bug fix | yes | always on |
@@ -115,15 +115,15 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [proxywrite](proxywrite/proxywrite.md) | Let the reference decide whether an intersection with it may be written through | 3.10 | bug fix | yes | always on |
 | [prunecomplete](prunecomplete/prunecomplete.md) | Do not force completion when filtering prunable inline methods | — | bug fix (crash) | yes | always on |
 | [quotedthis](quotedthis/quotedthis.md) | Let quoted code refer to the members a class defined in the quote inherits | 3.9, 3.10 | bug fix (crash) | yes | always on |
-| [quoteunshare](quoteunshare/quoteunshare.md) | Do not share type trees between the expansions of a quote | 3.10 | bug fix | yes | always on |
-| [readonlyadapt](readonlyadapt/readonlyadapt.md) | Keep the type arguments a read-only adaptation does not improve | 3.9, 3.10 | bug fix (crash) | yes | always on |
+| [quoteunshare](quoteunshare/quoteunshare.md) | Do not share type trees between the expansions of a quote | — | bug fix | yes | always on |
+| [readonlyadapt](readonlyadapt/readonlyadapt.md) | Keep the type arguments a read-only adaptation does not improve | 3.9 | bug fix (crash) | yes | always on |
 | [refinealias](refinealias/refinealias.md) | Drop the implied capture set from a type alias in a refinement | 3.10 | bug fix | yes | always on |
 | [refinedsingleton](refinedsingleton/refinedsingleton.md) | Check a refinement against the tracked value itself, not its widened type | 3.9, 3.10 | bug fix | yes | always on |
 | [retainbounds](retainbounds/retainbounds.md) | Sanitize `TypeBounds` in `@retains` arguments to the top capability | 3.9, 3.10 | bug fix | yes | `-Zretains-bounds` |
-| [returnavoid](returnavoid/returnavoid.md) | Avoid only pattern-bound term symbols in rechecked returns | 3.9, 3.10 | bug fix | yes | always on |
+| [returnavoid](returnavoid/returnavoid.md) | Avoid only pattern-bound term symbols in rechecked returns | 3.9 | bug fix | yes | always on |
 | [rootclassify](rootclassify/rootclassify.md) | Give a differently-classified fresh capability its own root | 3.9 | bug fix | yes | always on |
 | [sambox](sambox/sambox.md) | Capability-implied captures on SAM anonymous-class type members | 3.9, 3.10 | bug fix | yes | always on |
-| [samcheck](samcheck/samcheck.md) | Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for | 3.9, 3.10 | bug fix | yes | `-Zcheck-sam-closures` |
+| [samcheck](samcheck/samcheck.md) | Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for | 3.9 | bug fix | yes | `-Zcheck-sam-closures` |
 | [samstateful](samstateful/samstateful.md) | Read-only views of constant method-result capture sets | 3.9 | bug fix | yes | always on |
 | [searchdiag](searchdiag/searchdiag.md) | Preserve an `@internal.diagnostic` candidate's errors as the search-failure message | 3.9, 3.10 | feature | yes | `-Zdiagnostic-givens` |
 | [semdiag](semdiag/semdiag.md) | `-Zsemantic-diagnostics`: XML error output with TASTy-encoded types | 3.9, 3.10 | feature | yes (2: `repro`, `repro-recursion`) | `-Zsemantic-diagnostics` |
@@ -136,7 +136,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [specreuse](specreuse/specreuse.md) | Use the specialization of a trait which the classpath already has | 3.10 | bug fix | yes | always on |
 | [specsuper](specsuper/specsuper.md) | Keep the class a specialized trait extends as its specializations' superclass | 3.10 | bug fix | yes | always on |
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
-| [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9, 3.10 | bug fix | yes | always on |
+| [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9 | bug fix | yes | always on |
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |
 | [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (3: `repro`, `repro-cc`, `repro-literal`) | `-Zspreadable-varargs` |
 | [spreadable-patterns](spreadable-patterns/spreadable-patterns.md) | Match a `Spreadable` result of `unapplySeq` as a sequence | 3.9, 3.10 | feature | yes | with [spreadable](spreadable/spreadable.md), `-Zspreadable-varargs` |
@@ -150,19 +150,19 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [bareany](bareany/bareany.md) | Hide the universal members of `Any` and `AnyRef` from selection, but for equality, hashing and type tests, and forbid overriding `toString`, `clone` and `finalize` | 3.9, 3.10 | feature | yes | `-Zbare-any` |
 | [bareany-equality](bareany-equality/bareany-equality.md) | Hide `==`, `!=`, `hashCode` and `##` from selection, and forbid overriding `equals` and `hashCode`, so that `==` means an extension method in scope; `Universal.equal` is the comparison they made | 3.9, 3.10 | feature | yes | `-Zbare-equality` |
 | [bareany-equality-patterns](bareany-equality-patterns/bareany-equality-patterns.md) | Match a stable-identifier pattern by the `==` in scope where it is written, as `-Zbare-equality` checks it, in place of `equals` | 3.9, 3.10 | feature | yes (2: `repro`, `repro2`) | `-Zbare-patterns` |
-| [bynamecapset](bynamecapset/bynamecapset.md) | Make a by-name parameter read from TASTy the function it is checked as | — | bug fix | yes | always on |
-| [capsetuse](capsetuse/capsetuse.md) | Take a capability in a capture set argument for no access through its definition | — | bug fix | yes | always on |
-| [proxyalias](proxyalias/proxyalias.md) | Compare an alias with a stable prefix against a capturing type's parent too | — | bug fix | yes | always on |
-| [samresult](samresult/samresult.md) | Check the body of a SAM closure against a fresh result of the method it implements | — | bug fix | yes | always on |
-| [samcapability](samcapability/samcapability.md) | Find the method a lambda implements beneath the capture set of a capability class's type | — | bug fix | yes | always on |
-| [seqargtype](seqargtype/seqargtype.md) | Take the type tree of a sequence argument for inferred under capture checking | — | bug fix | yes | always on |
-| [gadtcaptures](gadtcaptures/gadtcaptures.md) | Keep capture sets in the GADT approximation of a type | — | bug fix | yes | always on |
+| [bynamecapset](bynamecapset/bynamecapset.md) | Make a by-name parameter read from TASTy the function it is checked as | 3.10 | bug fix | yes | always on |
+| [capsetuse](capsetuse/capsetuse.md) | Take a capability in a capture set argument for no access through its definition | 3.10 | bug fix | yes | always on |
+| [proxyalias](proxyalias/proxyalias.md) | Compare an alias with a stable prefix against a capturing type's parent too | 3.10 | bug fix | yes | always on |
+| [samresult](samresult/samresult.md) | Check the body of a SAM closure against a fresh result of the method it implements | 3.10 | bug fix | yes | always on |
+| [samcapability](samcapability/samcapability.md) | Find the method a lambda implements beneath the capture set of a capability class's type | 3.10 | bug fix | yes | always on |
+| [seqargtype](seqargtype/seqargtype.md) | Take the type tree of a sequence argument for inferred under capture checking | 3.10 | bug fix | yes | always on |
+| [gadtcaptures](gadtcaptures/gadtcaptures.md) | Keep capture sets in the GADT approximation of a type | 3.10 | bug fix | yes | always on |
 | [andatoms](andatoms/andatoms.md) | Do not take two singleton types which differ for two values in an intersection | 3.9, 3.10 | bug fix | yes | always on |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
-| [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9, 3.10 | bug fix | yes | always on |
+| [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9 | bug fix | yes | always on |
 | [tastymacro](tastymacro/tastymacro.md) | Do not suspend a unit read from TASTy for a macro with bytecode beside it | 3.9, 3.10 | bug fix | yes | always on |
 | [tastynocc](tastynocc/tastynocc.md) | Do not check captures in a run which reads its units from TASTy | 3.9, 3.10 | bug fix | yes | always on |
 | [tastysource](tastysource/tastysource.md) | Compile a unit read from TASTy in the source its trees were written in | 3.9, 3.10 | bug fix | yes | always on |
