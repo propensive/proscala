@@ -20,15 +20,6 @@ GUAVA_VERSION      := 33.6.0-jre
 FAILUREACCESS_VER  := 1.0.3
 WERROR_FLAGS       := -Werror
 
-# lts-3.9 develops 3.9.1 by name, but is 3.9.0 and one commit: what will be
-# 3.9.1 is on release-3.9.1, 1,393 commits on, with the compiler internals
-# Scala Native's sources for 3.9.1 are written against. Until lts-3.9 has
-# them — a catch of several types kept for the backends (upstream #27294) is
-# the one looked for — the tree takes Scala Native's sources for 3.9.0.
-ifeq ($(shell grep -l SimpleMultiCatch compiler/src/dotty/tools/dotc/transform/TryCatchPatterns.scala 2>/dev/null),)
-  SN_SCALA_VERSION := 3.9.0
-endif
-
 # This tree has no scala3-directives-parser module, so the repl pulls pprint /
 # fansi / sourcecode and the using_directives parser from Maven instead.
 EXTRA_MAVEN_PATHS := \

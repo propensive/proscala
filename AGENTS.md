@@ -832,9 +832,10 @@ There is still no fork of Scala Native. Step 12d of the Makefile, with
   `lts-3.9` develops 3.9.1 and is 3.9.0 and one commit, while what will be
   3.9.1 is on `release-3.9.1`, which Scala Native 0.5.14's sources for 3.9.1
   are written against. `SN_SCALA_VERSION` is the Scala version these sources,
-  and the library's patches below, are chosen for: the tree's own, unless its
-  stream config says otherwise, as `mk/3.9.mk` does (3.9.0) for a tree without
-  the compiler change it looks for.
+  and the library's patches below, are chosen for: the tree's own, except that
+  the `Makefile` takes 3.9.0 for a 3.9 tree without the compiler change it
+  looks for (whichever config the tree is built with: one of `lts-3.9` which
+  is not the stream's has `mk/target.mk`, based on `mk/3.10.mk`).
   One line of one source is changed, for a tree from 3.11.0 on: upstream #27692
   made the compiler's tree operations extension methods, which an import in
   `PostInlineNativeInterop.scala` then hides, and no Scala Native release
