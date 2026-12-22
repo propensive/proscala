@@ -262,7 +262,7 @@ unaltered; the rest are put right in a tree and exported.
 The bounds give the streams different patch sets:
 
     stream 3.9    76 patches   carries blocktypeapply, castbox, depset, keepreader, parenarrow, splicealias, samstateful, staleread, virtualdir
-    stream 3.10   104 patches   adds accessorcap, adaptpath, aliasrun, anonascribe, anonrecheck, anykindcap, applykind, arraycapset, bindscrutinee, boolunapply, closurerecheck, definefurther, dependbound, exportuses, fuelslots, implicitparts, inferredmeet, inlineaccessor, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, macrosingleton, modulepath, proxycap, proxywrite, quoteunshare, quoteview, refinealias, refinedtest, searchdiag-explanation, specforward, speclocal, specparams, specreuse, specsuper, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those nine, and lazycycle, nullreceiver, permitlazy and rootclassify (fixed upstream); macroalias applies to 3.10.0 only, anonspec only between upstream #26156 and #27648, prunecomplete only before upstream #27247, inlinetraitprune only between upstream #26842 and #27302, and samcheck, anonrecheck, boolunapply, givencache, inertcache, inlineaccessor, inlinedclosures, quoteunshare, returnavoid and tastyattrs only before upstream #27643, readonlyadapt only before upstream #27847, and splicesingleton only before upstream #27872
+    stream 3.10   105 patches   adds accessorcap, adaptpath, aliaspath, aliasrun, anonascribe, anykindcap, applykind, arraycapset, bindscrutinee, bynamecapset, capsetuse, closureparams, closurerecheck, definefurther, dependbound, exportresult, exportuses, fuelslots, gadtcaptures, implicitparts, inferredmeet, inlinebyname, inlinecomplete, inlinetraitimport, inlinetraittrace, integratemap, javaobject, macrosingleton, proxyalias, proxycap, proxycap-opaquearg, proxywrite, quotecaps, quoteview, refinealias, refinedtest, samcapability, samresult, searchdiag-explanation, selfref, seqargtype, specforward, speclocal, specparams, specreuse, specsuper, spliceviews, structuralarg, tastyspecialize, unioncaps; drops those nine, and lazycycle, nullreceiver, permitlazy and rootclassify (fixed upstream), givencache, inertcache, inlinedclosures, returnavoid, samcheck and tastyattrs (not needed from upstream #27643), readonlyadapt (fixed by upstream #27847) and splicesingleton (by #27872); neither stream carries macroalias (3.10.0 only), anonspec (only between upstream #26156 and #27648), prunecomplete (only before upstream #27247), inlinetraitprune (only between upstream #26842 and #27302), anonrecheck, boolunapply, inlineaccessor and quoteunshare (on main, only before upstream #27643), modulepath (on main, only before upstream #27889), or valuebased (only between upstream #27318 and #27461)
 
 (The counts exclude `zflags`.)
 
@@ -828,6 +828,13 @@ There is still no fork of Scala Native. Step 12d of the Makefile, with
   keeps a copy of it per range of Scala versions (`scala-between_3.10.1_3.10.1`,
   `scala-since_3.10.2`, …): the build takes the one whose range holds the tree's
   version, or the nearest before it for a version Scala Native has not met.
+  A branch can be named for a version whose compiler it does not have yet:
+  `lts-3.9` develops 3.9.1 and is 3.9.0 and one commit, while what will be
+  3.9.1 is on `release-3.9.1`, which Scala Native 0.5.14's sources for 3.9.1
+  are written against. `SN_SCALA_VERSION` is the Scala version these sources,
+  and the library's patches below, are chosen for: the tree's own, unless its
+  stream config says otherwise, as `mk/3.9.mk` does (3.9.0) for a tree without
+  the compiler change it looks for.
   One line of one source is changed, for a tree from 3.11.0 on: upstream #27692
   made the compiler's tree operations extension methods, which an import in
   `PostInlineNativeInterop.scala` then hides, and no Scala Native release

@@ -25,7 +25,7 @@ trait Tel2:
       lazy val profiles: Array[Positional.Profile]^{} = ...
 ```
 
-The accessor is generated, but on the 3.10 stream the definition no longer
+The accessor is generated, but from upstream 3.10.0 on the definition no longer
 compiles:
 
 ```
@@ -110,8 +110,8 @@ implicit through a private object is now rejected earlier and for a different
 reason; the half about *naming a type* through one was simply left broken, with
 no test covering it.
 
-The 3.9 stream branched before that removal and still carries the remap, which
-is why this patch exists only for 3.10.
+The 3.9 line branched before that removal and still carries the remap, which
+is why this patch exists only for upstreams after it.
 
 `tests/pos/i22593c` adds the missing coverage. Every test 5321891783 touched —
 `tests/pos/i22593a`, `tests/pos/i22593b`, `tests/pos/i25347`,
@@ -119,6 +119,9 @@ is why this patch exists only for 3.10.
 `tests/neg/i25347b` — still behaves exactly as marked under this patch, so
 restoring the remap costs that PR nothing.
 
-Worth reporting upstream, with the reproduction: the removal looks incidental
-rather than intended, and the breakage is invisible until a library combines a
-private object, an inline method and a trait.
+The breakage was reported upstream as
+[#27874](https://github.com/scala/scala3/issues/27874), and
+[#27889](https://github.com/scala/scala3/pull/27889) (`afb1c6490c`, on `main`
+in December 2026) fixed it in the same way: the inline accessor of an object is
+typed with the object's `TermRef` again. The patch is not applied from there
+on. The 3.10 release lines, which do not have that fix, still carry it.

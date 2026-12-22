@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 080442dca59bcc1d1b702ad8ff33f42c
+
+!           accessed.info.ensureMethodic.asSeenFrom(accessorClass.thisType, accessed.owner)
+% 0 1 0 0aa9943d48026b6d0de812305dcc8ae0

@@ -11,4 +11,4 @@
 # The commit must be on the branch. Remove a line once its branch is covered
 # (bin/proscala-coverage <branch>); bin/proscala-release --targets shows the effect.
 
-release-3.9.1 -                                          # a new branch, 1,379 commits past lts-3.9: 15 patches are stale there and depset and proxyskolem are missing
+release-3.9.1 -                                          # a new branch, 1,393 commits past lts-3.9 (3.9.1-RC1 is its head): 18 patches are stale there and depset and proxyskolem are missing

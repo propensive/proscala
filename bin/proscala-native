@@ -9,11 +9,13 @@
 # (it is overlaid into a tree beside it) for the three steps that are not a
 # compiler invocation:
 #
-#   proscala-native plugin-src <sn> <sn-version> <scala> <dir>
+#   proscala-native plugin-src <sn> <sn-version> <scala> <dir> [<as-scala>]
 #       Lay out the plugin's sources in <dir>: nscplugin's Scala 3 sources, the
 #       nir and util modules it is compiled with, the CompilerCompat.scala made
 #       for the Scala version, its resources, and the build-info object sbt
-#       would have generated.
+#       would have generated. <as-scala> is the Scala version whose
+#       CompilerCompat.scala to take, where that is not the tree's own: a
+#       branch can be named for a version whose compiler it does not have yet.
 #
 #   proscala-native stdlib-src <sn> <scala> <library-src> <dir>
 #       Copy the tree's standard library sources to <dir> and apply Scala
@@ -61,8 +63,8 @@ compat_dir() {
 }
 
 plugin_src() {
-  local sn="$1" snv="$2" scala="$3" out="$4" base main compat post
-  base="$(base_of "$scala")"; [ -n "$base" ] || die "cannot read a Scala version from '$scala'"
+  local sn="$1" snv="$2" scala="$3" out="$4" as="${5:-$3}" base main compat post
+  base="$(base_of "$as")"; [ -n "$base" ] || die "cannot read a Scala version from '$as'"
   main="$sn/nscplugin/src/main"
   [ -d "$main/scala-3" ] || die "no Scala Native plugin sources in $sn"
   compat="$(compat_dir "$main" "$base")"
@@ -81,7 +83,7 @@ plugin_src() {
   # From 3.11.0 (upstream #27692) the compiler's tree and type operations are
   # extension methods, so `Types.appliedTo`, imported inside a class, hides
   # `tpd.appliedTo`, imported at the top of the file, which the plugin means.
-  # Scala Native 0.5.13 has one such file. Keep the type operation out of its
+  # Scala Native 0.5.14 has one such file. Keep the type operation out of its
   # import; this goes when a Scala Native release follows the change, and does
   # nothing once the line is no longer there.
   post="$out/scala/scalanative/nscplugin/PostInlineNativeInterop.scala"
@@ -192,7 +194,7 @@ PY
 }
 
 case "${1:-}" in
-  plugin-src) [ $# -eq 5 ] || die "usage: proscala-native plugin-src <sn> <sn-version> <scala> <dir>"; plugin_src "${@:2}" ;;
+  plugin-src) [ $# -eq 5 ] || [ $# -eq 6 ] || die "usage: proscala-native plugin-src <sn> <sn-version> <scala> <dir> [<as-scala>]"; plugin_src "${@:2}" ;;
   stdlib-src) [ $# -eq 5 ] || die "usage: proscala-native stdlib-src <sn> <scala> <library-src> <dir>"; stdlib_src "${@:2}" ;;
   stdlib-jar) [ $# -eq 5 ] || die "usage: proscala-native stdlib-jar <classes> <scalalib-2.13-jar> <sn> <jar>"; stdlib_jar "${@:2}" ;;
   *) die "usage: proscala-native plugin-src|stdlib-src|stdlib-jar ..." ;;
