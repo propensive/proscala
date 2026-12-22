@@ -1,0 +1,37 @@
+jiku 2 patch
+
+@ 2 0 0 1759fc3e76fd9a920da98ced287ae6ed
++         // `tp2` may itself be an operand of the intersection which `tp1` is, or stands
++         // for, as when an opaque type `T = (A | B | C) & P` is compared with `A | B | C`
++         // where its alias is visible. That needs no constraint, and is found here at
++         // once; taking `tp2` apart first finds it only after each part of `tp2` has
++         // failed against every part of `tp1`, at each alias and intersection on the way.
++         if isOperandOfLeft(tp1, tp2) then return true
++
+
+@ 2 0 0 030130b8b71f4bfc17499ec819bea23d
++     /** Is `tp` an operand of the intersection which `left` is, or which it stands
++      *  for: as a singleton of that type, as an alias of it, or as an opaque type
++      *  whose alias is visible here? Each step goes to a supertype, so `left <: tp`
++      *  if so. Nothing is compared: `tp` is looked for by identity, to a fixed depth,
++      *  and nothing is forced: only the types of completed symbols are looked at.
++      */
++     def isOperandOfLeft(left: Type, tp: Type, depth: Int = 16): Boolean =
++       (left eq tp) || depth > 0 && left.match
++         case AndType(left1, left2) =>
++           isOperandOfLeft(left1, tp, depth - 1) || isOperandOfLeft(left2, tp, depth - 1)
++         case left: TermRef =>
++           left.symbol.isCompleted && isOperandOfLeft(left.underlying, tp, depth - 1)
++         case left: SkolemType =>
++           isOperandOfLeft(left.info, tp, depth - 1)
++         case left: TypeRef =>
++           left.symbol.isCompleted && left.info.match
++             case TypeAlias(alias) => isOperandOfLeft(alias, tp, depth - 1)
++             case _ =>
++               val lifted = liftToThis(left)
++               (lifted ne left) && isOperandOfLeft(lifted, tp, depth - 1) && { opaquesUsed = true; true }
++         case left: LazyRef =>
++           // the alias of an opaque type is one
++           left.completed && isOperandOfLeft(left.ref, tp, depth - 1)
++         case _ => false
++
