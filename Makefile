@@ -138,8 +138,22 @@ endif
 #
 # Scala Native keeps its plugin's version-specific sources, and its patches to
 # the standard library, by Scala version, and the build picks among them by
-# SN_SCALA_VERSION: the tree's own version, unless its stream config knows the
-# tree to be an earlier Scala than its version says (mk/3.9.mk).
+# SN_SCALA_VERSION: the tree's own version, unless the tree is an earlier Scala
+# than its version says.
+#
+# lts-3.9 develops 3.9.1 by name, but is 3.9.0 and one commit: what will be
+# 3.9.1 is on release-3.9.1, 1,393 commits on, with the compiler internals
+# Scala Native's sources for 3.9.1 are written against. Until a 3.9 tree has
+# them — a catch of several types kept for the backends (upstream #27294) is
+# the one looked for — it takes Scala Native's sources for 3.9.0. This is here,
+# and not in mk/3.9.mk, because a 3.9 tree is not always built with that
+# config: a tree of lts-3.9 which is not the stream's has mk/target.mk, which
+# bin/proscala-buildconf bases on mk/3.10.mk for its module layout.
+ifneq ($(filter 3.9.%,$(VERSION)),)
+ifeq ($(shell grep -l SimpleMultiCatch compiler/src/dotty/tools/dotc/transform/TryCatchPatterns.scala 2>/dev/null),)
+  SN_SCALA_VERSION ?= 3.9.0
+endif
+endif
 SN_SCALA_VERSION ?= $(VERSION)
 SN_NATIVE_LIBS := javalib auxlib clib posixlib windowslib nativelib
 SN_MAVEN_PATHS := \
