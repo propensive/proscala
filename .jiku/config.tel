@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent andatoms
+    parent andoperand
   value
     name accessorcap
     parent anonrecheck
@@ -417,10 +417,17 @@ axis
   value
     name andatoms
     parent capsetuse
+  value
+    name andoperand
+    parent andatoms
 axis
   name upstream
   kind git
   prefer own
+  value
+    name e2d8d70cb83d
+    parent f01c9c0bbfaa
+    commit e2d8d70cb83d5cba254d8f199d452df9796244c2
   value
     name 08768bb3bcca
     parent e03f5153e37b

@@ -158,6 +158,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [seqargtype](seqargtype/seqargtype.md) | Take the type tree of a sequence argument for inferred under capture checking | 3.10 | bug fix | yes | always on |
 | [gadtcaptures](gadtcaptures/gadtcaptures.md) | Keep capture sets in the GADT approximation of a type | 3.10 | bug fix | yes | always on |
 | [andatoms](andatoms/andatoms.md) | Do not take two singleton types which differ for two values in an intersection | 3.9, 3.10 | bug fix | yes | always on |
+| [andoperand](andoperand/andoperand.md) | Find an operand of the left-hand intersection before a union on the right is taken apart | 3.9, 3.10 | bug fix (compile time) | yes | always on |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |

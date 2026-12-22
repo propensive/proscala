@@ -1,0 +1,28 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 22 Dec 2026 12:19:06 +0100
+
+Find an operand of the left-hand intersection before a union is taken apart
+
+`(A | B | C) & P <: A | B | C` was decided last: the union on the right was
+taken apart first, and each of its parts failed against every part of the
+intersection, before the intersection itself was looked at and its first
+operand found to be the right-hand side. An alias repeats that at each layer,
+and an opaque type whose alias is visible has three. With eight alternatives
+one comparison of the opaque type with its own union made 583,000 calls of
+`recur`, and each selection on a pattern-bound variable of that type, where a
+generic extension method was a candidate, took about a second.
+
+Where the right-hand side is a union, it is now looked for among the operands
+of the left-hand side first: through intersections, the types of singletons,
+aliases, and opaque aliases visible here. It is looked for by identity, so a
+miss costs a few steps; nothing is compared, forced or constrained.
+
+tests/pos/opaque-union-operand.scala is the reproduction of
+propensive/proscala issue 148: typer takes 0.4s on it, from 12.3s. Upstream's
+tests/pos, tests/neg and capture checking tests (6,949 units) give the same
+errors with the change and without.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: andoperand
