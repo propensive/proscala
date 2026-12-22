@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 0 1 0 13e02b6353582642169c85fb2e349315
++     val inlineCtx =
++       val inlined = inlineContext(Inlined(call, Nil, ref(defn.Predef_undefined)))
++       quoted.MacroExpansion.expansionContext(macroImplicitSearches)(using inlined).setTyper(inlineTyper).setNewScope
+
+@ 4 0 0 0b2a63bb02e23fa11c07b5acb1ae6288
++   /** What the macros of this call found by implicit search while they were expanded. */
++   protected val macroImplicitSearches = new quoted.MacroExpansion.ImplicitSearches
++
+
+@ 0 1 0 0c7b9bb8c4b7df331465adcfed0a2bb0
++       inContext(quoted.MacroExpansion.context(inlinedFrom, macroImplicitSearches)):

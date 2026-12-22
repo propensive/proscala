@@ -1,0 +1,26 @@
+jiku 2 patch
+
+@ 1 0 0 12b01ce2ae87a1c5053f44ea00da7ab8
++     val name =
++       // an implicit search finds a given whatever name it is imported under
++       if resolvingMacroImplicits then nme.NO_NAME else tree.name
+
+@ 1 0 0 1090e511a86161ee0fccc19381a4feb9
++         || resolvingMacroImplicits // found by a macro's search, as summonInline finds
+
+@ 0 1 0 04c0266df92998c20266fcb3c925890f
++         resolveUsage(tree.symbol, name, tree.typeOpt.importPrefix.skipPackageObject, tree.srcPos, resolvingImports)
+
+@ 1 0 0 1b7fabd1b04a31150b80833bb7fa3f5e
++       // What the call's macro found by implicit search is used by the call, as a
++       // contextual argument written there would be, whether or not it is in the expansion.
++       tree.getAttachment(quoted.MacroExpansion.FoundImplicits).foreach: found =>
++         val saved = resolvingMacroImplicits
++         resolvingMacroImplicits = true
++         try found.foreach(transformAllDeep)
++         finally resolvingMacroImplicits = saved
+
+@ 3 0 0 1d849fff019fa78b073f53d7c52e51c9
++   /** Whether the tree being traversed is the result of an implicit search made by a macro. */
++   private var resolvingMacroImplicits = false
++

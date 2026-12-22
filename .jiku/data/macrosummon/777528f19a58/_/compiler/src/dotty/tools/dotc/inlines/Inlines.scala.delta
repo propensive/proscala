@@ -1,0 +1,7 @@
+jiku 2 patch
+
+@ 2 0 0 18946afa7cbcedf10dbaa3c1e3b22ba7
++       if macroImplicitSearches.found.nonEmpty then
++         inlined.putAttachment(quoted.MacroExpansion.FoundImplicits, macroImplicitSearches.found)
++         quoted.MacroExpansion.recordNested(macroImplicitSearches.found)
++
