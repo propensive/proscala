@@ -1,0 +1,55 @@
+jiku 2 patch
+
+@ 1 0 0 048fcbc3d01f55e402caf1f50a55a5a2
++ import dotty.tools.dotc.core.TyperState
+
+@ 2 0 0 09a30ff8dc7934251f715632e1905a7f
++   /** The results of the implicit searches which a macro has made through the
++    *  quotes API while it was being expanded, most recent first.
++    */
++   final class ImplicitSearches:
++     var found: List[tpd.Tree] = Nil
++
++     /** The typer state in which the call's expansion is typed. */
++     private[MacroExpansion] var state: TyperState | Null = null
++
++   private val MacroImplicitSearches = new Property.Key[ImplicitSearches]
++
++   /** What the implicit searches of a macro found, kept on the `Inlined` tree of
++    *  its call. A given which a macro looks for is used by the call, whether or
++    *  not the expansion refers to it, and nothing else says which given it was:
++    *  the unused check reads this to see what brought it into scope. It is on
++    *  the tree, and not noted where the search is made, so that the searches of
++    *  an expansion which is discarded are discarded with it.
++    */
++   val FoundImplicits: Property.StickyKey[List[tpd.Tree]] = Property.StickyKey()
++
++   /** Note that the macro being expanded has found `tree` by an implicit search. */
++   def recordImplicit(tree: tpd.Tree)(using Context): Unit =
++     ctx.property(MacroImplicitSearches) match
++       case Some(searches) => searches.found = tree :: searches.found
++       case None =>
++
++   /** Note that an inline call in the expansion being typed has macros which found
++    *  `trees`: the call which is being expanded uses them too, and its expansion
++    *  need not keep the `Inlined` tree of the call inside it, which constant folding
++    *  and the reduction of an inline match can drop. A call typed in another typer
++    *  state than the expansion is being tried, and may be discarded: it is not noted.
++    */
++   def recordNested(trees: List[tpd.Tree])(using Context): Unit =
++     ctx.property(MacroImplicitSearches) match
++       case Some(searches) if searches.state eq ctx.typerState =>
++         searches.found = trees ::: searches.found
++       case _ =>
++
++   /** A context for typing the expansion of an inline call, whose macros' implicit searches are noted in `searches`. */
++   def expansionContext(searches: ImplicitSearches)(using Context): FreshContext =
++     searches.state = ctx.typerState
++     ctx.fresh.setProperty(MacroImplicitSearches, searches)
++
+
+@ 1 0 0 0b61313ff6db2895108ff369c4fd0629
++
++   /** The context in which a macro is expanded, which notes what it finds by implicit search in `searches`. */
++   def context(inlinedFrom: tpd.Tree, searches: ImplicitSearches)(using Context): Context =
++     context(inlinedFrom).fresh.setProperty(MacroImplicitSearches, searches)

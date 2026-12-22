@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 5 1 0 1f73d7219789871d0f6e3c94697bb9f1
++         recordFound(implicitTree)
+
+@ 5 0 0 1656f85ec46436c80635cc46fb28b3a9
++         recordFound(implicitTree)
++
++       /** A given the macro has found is used by its call: see `MacroExpansion.FoundImplicits`. */
++       private def recordFound(implicitTree: Tree): implicitTree.type =
++         if !implicitTree.tpe.isInstanceOf[dotc.typer.Implicits.SearchFailureType] then
++           dotc.quoted.MacroExpansion.recordImplicit(implicitTree)

@@ -1,0 +1,31 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 22 Dec 2026 14:17:08 +0100
+
+Count what a macro's implicit search finds as a use of its import
+
+`-Wunused:imports` reported an import whose only use was a search made by a
+macro through the quotes API (`Expr.summon`, `Implicits.search`,
+`Implicits.searchIgnoring`). A macro may find a given and never put a
+reference to it in its expansion — to learn whether it exists, or to read
+something from its type — and then nothing in the tree said that the import
+had been needed, although removing it changes what the macro produces.
+
+A successful search is now noted for the inline call whose macro made it, and
+kept on the call's `Inlined` tree. The unused check resolves each of them at
+the call, as it resolves what `summonInline` finds, whatever name the given
+was imported under. The note is on the tree so that an expansion which is
+tried and discarded (an inline given whose macro fails, a candidate of an
+implicit search which is not chosen) marks nothing: only a call which is kept
+uses what it found. A call inside another's expansion passes what it found to
+the enclosing call too, since folding can drop its own tree, but only where
+it is typed in the enclosing expansion's own typer state, not in a trial.
+
+A search which fails marks nothing, as before.
+
+tests/warn/unused-macro-summon is the reproduction of propensive/proscala
+issue 147, with the cases which must still be reported.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: macrosummon
