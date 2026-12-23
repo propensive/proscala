@@ -1,0 +1,9 @@
+jiku 2 patch
+
+@ 0 1 0 0f71b4d5ae947d5715bbb40b73a0eccd
++       case Nil =>
++         // A generated specialization of an inline trait is placed at the trait. What asked
++         // for it is shown as the code it was inlined from, to say which use the error is for.
++         val state = ctx.inlineTraitState
++         val site = if state == null then NoSourcePosition else state.requestSite
++         if site.exists && pos.exists && pos != site then pos.withOuter(site) else pos

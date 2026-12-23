@@ -1,0 +1,18 @@
+jiku 2 patch
+
+@ 2 0 0 11e2d3d8e8214caa05e2dead817094a9
++   /** The size of each line, without its line feed: what `setLineIndicesFromLineSizes`
++    *  takes. For a file known only from TASTy, whose content is not at hand, these are the
++    *  sizes which were read there.
++    */
++   def lineSizes: Array[Int] =
++     val indices = lineIndices
++     val lines = indices.length - 1
++     val sizes = new Array[Int](lines)
++     var i = 0
++     while i < lines - 1 do
++       sizes(i) = indices(i + 1) - indices(i) - 1
++       i += 1
++     sizes(lines - 1) = indices(lines) - indices(lines - 1)
++     sizes
++

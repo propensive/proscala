@@ -1,0 +1,22 @@
+jiku 2 patch
+
+@ 0 1 0 1536b2e561efd2720c98efb44567d4a9
++ import dotty.tools.dotc.core.Phases.{Phase, flattenPhase, postTyperPhase}
+
+@ 0 1 0 19b763fe12dbf8521ba70fb79c0249d8
++ import dotty.tools.dotc.util.{NoSource, SourceFile}
+
+@ 2 0 0 0b6a1d54370bd31e1167a92d4ed99a3f
++             // A specialization of an inline trait is generated in the unit which first uses
++             // it, and placed in the file of the trait, as is a class lifted out of it
++             val specSource = tree match
++               case tree: TypeDef if tree.symbol.isClass && tree.symbol.owner.is(Package) =>
++                 ctx.compilationUnit.specializationSource(atPhaseNoLater(flattenPhase)(tree.symbol.topLevelClass))
++               case _ => NoSource
++             if specSource.exists && specSource != sources.head then
++               val old = sources
++               sources = specSource :: old
++               try traverse(tree)(using ctx.withSource(specSource))
++               finally sources = old
++               return
++

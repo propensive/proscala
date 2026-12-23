@@ -1,0 +1,33 @@
+jiku 2 patch
+
+@ 1 0 0 14e1f7dfcb5b2eca0248f137de44c6d4
++ import Phases.flattenPhase
++ import Symbols.*
+
+@ 0 1 0 08b667aa2e28b3ba02374365b5a7d39e
++ import dotty.tools.dotc.util.{NoSource, SourceFile, SourcePosition}
+
+@ 4 0 0 0b85877ca117d2cd08933d76ecacd701
++   /** The file the class being generated is in, if that is not the unit's: a specialization
++    *  of an inline trait is generated in the unit which first uses it, and placed in the
++    *  file of the trait.
++    */
++   private var classSource: SourceFile = NoSource
++
++   /** Evaluate `op`, which generates the class `cls`, with spans read in the file `cls` is in. */
++   def inSourceOf[T](cls: Symbol)(op: => T): T =
++     val saved = classSource
++     classSource = ctx.compilationUnit.specializationSource(atPhaseNoLater(flattenPhase)(cls.topLevelClass))
++     try op finally classSource = saved
++
+
+@ 0 1 0 0c7a21b55da246da1636f2321d683a00
++     sourceAndSpan2irPos(if classSource.exists then classSource else ctx.compilationUnit.source, span)
+
+@ 0 1 0 112995b8e93c5909055dce9fbdbc1c58
++         // A path which is not absolute is one read from TASTy, relative to a source root
++         // and not to the working directory: it is kept as it is, as the file of a
++         // generated specialization, which any module must record in the same way.
++         val srcURI =
++           if file.isAbsolute then file.toURI
++           else new URI(null, null, file.getPath.replace(java.io.File.separatorChar, '/'), null)

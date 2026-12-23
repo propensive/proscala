@@ -1,0 +1,47 @@
+jiku 2 patch
+
+@ 2 0 0 13fade929dd22e4b1f8c26b89087e34a
++   /** The source file a specialization of an inline trait is placed in, if the top-level
++    *  class `cls` is one: the file the trait is written in. A specialization is generated
++    *  in the unit that first uses it, and what is emitted for it must not depend on which
++    *  unit that was. `NoSource` for any other class.
++    */
++   def specializationSource(cls: Symbol)(using Context): SourceFile =
++     if cls.is(core.Flags.Synthetic)
++       && (cls.isSpecializedTraitInterface || cls.isSpecializedTraitImplementationClass)
++     then cls.source
++     else NoSource
+
+@ 2 0 0 04093822299f31d1082efa98ec4e6c8a
++   /** The source file the trees of the top-level class `cls` of this unit are in */
++   def treeSourceOf(cls: Symbol)(using Context): SourceFile =
++     val specSource = specializationSource(cls)
++     if specSource.exists then specSource else treeSource
++
+
+@ 2 0 0 0dfe6731d3d04b880ab25f4266040f62
++   /** The registries of the specializations of inline traits generated in this unit. Each
++    *  has its own, whose lines follow those of the trait's file, or its lines would be
++    *  numbered by what else the unit holds.
++    */
++   private var specializationSmaps: Map[Symbol, util.SmapRegistry] = Map.empty
++
++   /** The registry of synthetic lines for the code of the top-level class `cls`, or null
++    *  if it has none. With `create`, one is made if the class's file has lines to follow.
++    */
++   def smapRegistryOf(cls: Symbol, create: Boolean = false)(using Context): util.SmapRegistry | Null =
++     val specSource = specializationSource(cls)
++     if specSource.exists then
++       specializationSmaps.get(cls) match
++         case Some(registry) => registry
++         case None =>
++           if create && specSource.length > 0 then
++             val registry = util.SmapRegistry(specSource)
++             specializationSmaps = specializationSmaps.updated(cls, registry)
++             registry
++           else null
++     else
++       if smapRegistry == null && create && source.exists && source.length > 0 then
++         smapRegistry = util.SmapRegistry(source)
++       smapRegistry
++

@@ -1,0 +1,15 @@
+jiku 2 patch
+
+@ 0 1 0 14afcebd10fac40415505274f21ece3a
++       pickledIndices: mutable.BitSet = new mutable.BitSet,
++       linesFromIndices: Boolean = false) =
+
+@ 0 1 0 0780264a4a2034e3053b8dfa39c6579f
++     // The content of a file which is not being compiled may not be at hand, or not be what
++     // was compiled: the trait a generated specialization is placed at can be known from
++     // TASTy alone, which gave the file its lines.
++     if linesFromIndices then
++       val sizes = source.lineSizes
++       buf.writeNat(sizes.length)
++       sizes.foreach(buf.writeNat)
++     else pickleLinesSizes()

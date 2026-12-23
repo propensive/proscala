@@ -1,0 +1,17 @@
+jiku 2 patch
+
+@ 0 11 0 02d147c49c733fa90c9eb9f6b2b61bb8
++     val cls = atPhaseNoLater(Phases.flattenPhase)(ctx.owner.topLevelClass)
++     tree.foreachSubTree { t =>
++       if t.hasAttachment(InlinedOriginChain) then
++         unit.smapRegistryOf(cls, create = true) match
++           case null =>
++           case registry =>
++             for chain <- t.removeAttachment(InlinedOriginChain) do
++               t.putAttachment(InlinedSourceLine, registry.outputLineFor(chain))
++     }
+
+@ 0 1 0 1c47410ebdf078240670e47181eded83
++     // The file of the class the tree is in, which for a generated specialization of an
++     // inline trait is the trait's file, not the unit's
++     val curSource = ctx.compilationUnit.treeSourceOf(atPhaseNoLater(Phases.flattenPhase)(ctx.owner.topLevelClass))
