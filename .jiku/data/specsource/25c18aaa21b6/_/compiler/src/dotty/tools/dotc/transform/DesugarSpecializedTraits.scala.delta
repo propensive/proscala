@@ -1,0 +1,83 @@
+jiku 2 patch
+
+@ 0 1 0 1d8d880ca4e0f23b096f4442ef226dc9
++ import dotty.tools.dotc.util.{SourceFile, SrcPos}
+
+@ 2 0 0 1a44050041cfdd900706945822d901ba
++   /** The file and the span a class generated for `spec` is placed at: those of the trait
++    *  it specializes. The expression which first asked for the specialization is in some
++    *  file of some module, and a class placed there would record that in its line numbers,
++    *  its `SourceFile` attribute and its TASTy, so that two modules which generate the same
++    *  specialization would emit different classes under one name.
++    */
++   private def placeOf(spec: Specialization)(using Context): (SourceFile, Span) =
++     val source = spec.symbol.source
++     if !source.exists then (ctx.source, spec.span)
++     else
++       // The span of the trait's definition, which its body has, read from TASTy or not;
++       // the symbol of a trait read from TASTy has none.
++       val body = if Inlines.hasBodyToInline(spec.symbol) then Inlines.bodyToInline(spec.symbol) else EmptyTree
++       val span = if body.source == source then body.span else NoSpan
++       (source, if span.exists then span else Span(0))
++
++   /** Record where the specialization `spec` was asked for, for the class `cls` generated
++    *  for it. The class is placed at the trait, and an error in it is reported there: this
++    *  is what lets the error say which use of the trait it is for.
++    */
++   private def recordRequestSite(cls: ClassSymbol, spec: Specialization)(using Context): Unit =
++     val site =
++       if spec.span.exists && ctx.source.exists then ctx.source.atSpan(spec.span)
++       else ctx.inlineTraitState.requestSite // asked for by another generated class
++     if site.exists then ctx.inlineTraitState.requestSites(cls) = site
++
+
+@ 0 1 0 0950199b900fc1851f3128139731612a
++       spanCoord(placeOf(specialization)._2),
+
+@ 1 0 0 029b2344c67164031a3b60217a2fbcfa
++     recordRequestSite(traitSymbol, specialization)
+
+@ 0 3 0 0ed3b7623a202af703c07398009a07b0
++     val (source, span) = placeOf(specialization)
++     inContext(ctx.withSource(source)):
++       val init = newConstructor(interfaceSymbol, EmptyFlags, Nil, Nil, coord=spanCoord(span))
++       fixConstructor(init, interfaceSymbol)
++       ClassDef(interfaceSymbol, DefDef(init.entered), Nil).withSpan(span)
+
+@ 0 1 0 00c4979e160dab6b01fe832e9e336b04
++       spanCoord(placeOf(specialization)._2),
+
+@ 2 0 0 10cfe46a770df688052a6e33ef283604
++     recordRequestSite(newImplementationClassSymbol, specialization)
+
+@ 0 1 0 1c8eecbc5d91d8f3054cd4301abd6920
++   private def buildImplementationClassTree(specialization: Specialization, interface: Option[ClassSymbol], cls: ClassSymbol)(using Context): Tree =
++     val (source, span) = placeOf(specialization)
++     implementationClassTree(specialization, interface, cls, span)(using ctx.withSource(source))
++
++   private def implementationClassTree(specialization: Specialization, interface: Option[ClassSymbol], cls: ClassSymbol, span: Span)(using Context): Tree = {
+
+@ 0 1 0 125400e2c8ef4de81e8f3a0e021f437f
++     val init = newConstructor(cls, EmptyFlags, Nil, Nil, coord=spanCoord(span))
+
+@ 0 1 0 13f7058ab3554a34104f24bc943499f9
++     ).withSpan(span)
+
+@ 0 1 0 0611c936eb72643e0c53b1513578e563
++           given Context = generatingCtx(tree)(using specializedTraitCtx)
+
+@ 0 1 0 0cd76dd1794ee1500e0bb2ae064e4879
++         val newInlineCtx = generatingCtx(tree)(using specializedTraitCtx).fresh.setInlineTraitState(
+
+@ 0 2 0 0433abd63255270e0ae20f5b7efc7d68
++         val inlined = Inlines.inlineParentInlineTraits(tree)(using generatingCtx(tree)(using specializedTraitCtx))
++         val newInlineCtx = generatingCtx(tree).fresh.setInlineTraitState(
+
+@ 2 0 0 14d725f72504faf91b9cc5c227bfb0de
++   /** The context in which the members of the generated class `tree` are inlined into it:
++    *  in the file the class is placed in, and knowing which class it is, for an error
++    *  raised meanwhile to say what the class was generated for.
++    */
++   private def generatingCtx(tree: Tree)(using Context): Context =
++     ctx.fresh.setSource(tree.source).setProperty(InlineTraitState.Generating, tree.symbol)
++

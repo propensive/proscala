@@ -1,0 +1,50 @@
+jiku 2 patch
+
+@ 0 1 0 066b1f6386b7277d1ffac8ecfb522196
++               // The outermost call is the parent of a generated specialization, if this is one,
++               // which is placed at its trait: the user code is then what asked for it.
++               val requestSite = ctx.inlineTraitState.requestSite
++               val userPos = if requestSite.exists then requestSite else tpd.enclosingInlineds.last.srcPos
+
+@ 0 11 0 02d147c49c733fa90c9eb9f6b2b61bb8
++     val cls = atPhaseNoLater(Phases.flattenPhase)(ctx.owner.topLevelClass)
++     tree.foreachSubTree { t =>
++       if t.hasAttachment(InlinedOriginChain) then
++         unit.smapRegistryOf(cls, create = true) match
++           case null =>
++           case registry =>
++             for chain <- t.removeAttachment(InlinedOriginChain) do
++               t.putAttachment(InlinedSourceLine, registry.outputLineFor(chain))
++     }
+
+@ 0 1 0 1c47410ebdf078240670e47181eded83
++     // The file of the class the tree is in, which for a generated specialization of an
++     // inline trait is the trait's file, not the unit's
++     val curSource = ctx.compilationUnit.treeSourceOf(atPhaseNoLater(Phases.flattenPhase)(ctx.owner.topLevelClass))
+
+@ 2 0 0 03ed07d03f0f91b504e140efc057e405
++     /** The generated specialization whose members are being inlined into it */
++     val Generating: util.Property.Key[Symbol] = util.Property.Key()
++
+
+@ 0 1 0 02c6488937fa6ef71871ff23d2278cd8
++     val inlineTraitsPhase: InlineTraitState.InlineContext = InlineTraitState.InlineContext.None,
++     // For a generated specialization, the position of the code which first asked for it. The class
++     // is placed at the trait it specializes, so this is the only record of what it was generated for.
++     val requestSites: mutable.Map[Symbol, SourcePosition] = mutable.Map.empty[Symbol, SourcePosition]
+
+@ 2 0 0 1f87f0665fb8b95d147c62ac2fe7b9a9
++     /** The position of the code which asked for the generated specialization that the owner
++      *  is in, if it is in one.
++      */
++     def requestSite(using Context): SourcePosition =
++       if requestSites.isEmpty then util.NoSourcePosition
++       else
++         // While a class is generated, the owner is not yet inside it
++         val cls = ctx.property(InlineTraitState.Generating).getOrElse:
++           if ctx.owner.exists then atPhaseNoLater(Phases.flattenPhase)(ctx.owner.topLevelClass) else NoSymbol
++         requestSites.getOrElse(cls, util.NoSourcePosition)
++
+
+@ 0 1 0 1ad8d34ad932d9921dbea3183100cca4
++       InlineTraitState(inlineOrigins, phase, requestSites)

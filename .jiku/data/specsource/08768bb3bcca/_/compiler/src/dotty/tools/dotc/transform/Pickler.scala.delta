@@ -1,0 +1,43 @@
+jiku 2 patch
+
+@ 0 1 0 054ce42e394ffaef15501388cc5a0795
++ import dotty.tools.dotc.util.{NoSourcePosition, SourceFile, SourcePosition}
++ import dotty.tools.dotc.util.Spans.NoSpan
++ import Types.NamedType
+
+@ 3 0 0 11e2157dadddfee7112214bfc92cf185
++   /** The slice `tree` of a unit, holding one class, as it would be were the class written
++    *  in `source`: the package clauses around the class are placed there, at the class,
++    *  and the imports of the unit, which nothing in a generated class needs, are left out.
++    */
++   private def placedIn(tree: Tree, source: SourceFile)(using Context): Tree = tree match
++     case PackageDef(pid, stats) =>
++       val stats1 = stats.filterNot(_.isInstanceOf[Import]).map(placedIn(_, source))
++       val span = stats1.headOption.fold(NoSpan)(_.span)
++       inContext(ctx.withSource(source)):
++         ast.tpd.PackageDef(ast.tpd.Ident(pid.tpe.asInstanceOf[NamedType]), stats1).withSpan(span)
++     case _ => tree
++
+
+@ 0 1 0 110a3eee7b2119450d1a1f9ca6bbab62
++                      tree: Tree, source: SourceFile, linesFromIndices: Boolean, internalName: String, attributes: Attributes,
+
+@ 0 2 0 06398f32c75e87631aa9ab273bc5fcfd
++           source, tree :: Nil,
++           scratch.positionBuffer, scratch.pickledIndices, linesFromIndices)
+
+@ 0 1 0 0602946a1d2a6eef131b48852b375883
++       slice <- sliceTopLevel(unit.tpdTree, cls)
+
+@ 1 0 0 188c3f0b3309dace10e3d4333ef03a2c
++       // A specialization of an inline trait is in the file of the trait, wherever it was
++       // generated, and its TASTy is that of a class written there
++       val specSource = unit.specializationSource(cls)
++       val source = if specSource.exists then specSource else unit.source
++       val tree = if specSource.exists then placedIn(slice, specSource) else slice
+
+@ 0 1 0 1b2b9e6be7a8dd171a92e59563211343
++         sourceFile = source.pathRelativeToSourceRoot,
+
+@ 0 1 0 04c291afa8e9a2980c93f2ee8d1fa83a
++           computePickled(pickler, treePkl, tree, source, specSource.exists, internalName, attributes, dropComments)

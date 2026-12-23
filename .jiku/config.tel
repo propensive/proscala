@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent macrosummon
+    parent specsource
   value
     name accessorcap
     parent anonrecheck
@@ -423,10 +423,17 @@ axis
   value
     name macrosummon
     parent andoperand
+  value
+    name specsource
+    parent macrosummon
 axis
   name upstream
   kind git
   prefer own
+  value
+    name 17b5a9f7d4ee
+    parent e2d8d70cb83d
+    commit 17b5a9f7d4ee6d4b9a84a131a341df4413621969
   value
     name e2d8d70cb83d
     parent f01c9c0bbfaa

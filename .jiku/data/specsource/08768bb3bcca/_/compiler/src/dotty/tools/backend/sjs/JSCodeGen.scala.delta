@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 1859d81df1edb331059338a4677f4fc8
++     for (td <- otherTypeDefs) do positionConversions.inSourceOf(td.symbol) {

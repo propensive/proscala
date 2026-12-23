@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 189ae1fa841d64470134307f135370e6
++   protected def sourceDebugExtension(topLevelClass: Symbol, usedLines: collection.Set[Int])(using Context): String | Null =
+
+@ 0 1 0 055c1014d4bf34721d02d16e1cb9ef02
++       ctx.compilationUnit.smapRegistryOf(topLevelClass) match {
+
+@ 0 1 0 117641606fbff61608948c3bc08b6e7e
++         case registry => registry.serialize(ctx.compilationUnit.treeSourceOf(topLevelClass).name, usedLines)
