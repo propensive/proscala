@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 17ad848da9884deb1d7ad313b71fae13
++               // The symbol has a span only if it was read with positions, which a class
++               // loaded from the classpath is not. The body is, and the classes generated
++               // from it are placed at the trait, so its span is looked up.
++               val span =
++                 if cls.span.exists || !cls.coord.isIndex then cls.span
++                 else posUnpicklerOpt.fold(NoSpan)(_.spanAt(Addr(cls.coord.toIndex)))
++               Block(inlinedMembers, unitLiteral).withSpan(span)

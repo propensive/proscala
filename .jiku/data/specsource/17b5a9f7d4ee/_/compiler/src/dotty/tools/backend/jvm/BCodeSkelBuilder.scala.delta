@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 0f1ca555aabd9b301616d858794e9289
++ import dotty.tools.dotc.core.Phases.{erasurePhase, flattenPhase, mixinPhase}
+
+@ 0 1 0 08dff117d578df430e5ef15be1aadd5c
++         // A specialization of an inline trait is in the trait's file, not the unit's.
++         val topLevelClass = atPhaseNoLater(flattenPhase)(claszSymbol.topLevelClass)
++         val classSource = ctx.compilationUnit.treeSourceOf(topLevelClass)
++         cnode.visitSource(classSource.name, sourceDebugExtension(topLevelClass, usedSyntheticLines))
