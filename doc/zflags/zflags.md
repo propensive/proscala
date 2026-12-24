@@ -83,6 +83,7 @@ The names, one per gated patch:
 | `-Zliterate-literals` | [literate](../literate/literate.md) | literals re-typed through `Literate` instances |
 | `-Zopaque-mutability` | [iarraypure-mutalias](../iarraypure-mutalias/iarraypure-mutalias.md) | opaque aliases over mutable types classified as mutable |
 | `-Zpure-iarrays` | [iarraypure](../iarraypure/iarraypure.md) | `IArray` treated as pure |
+| `-Zrecorded-options` | [tastyoptions](../tastyoptions/tastyoptions.md) | the options a recompilation from TASTy needs recorded in a TASTy section of their own |
 | `-Zretains-bounds` | [retainbounds](../retainbounds/retainbounds.md) | `TypeBounds` in `@retains` approximated by the top capability |
 | `-Zretains-skolems` | [skolemcap](../skolemcap/skolemcap.md) | skolems in `@retains` widened to the top capability |
 | `-Zsemantic-diagnostics` | [semdiag](../semdiag/semdiag.md) | XML diagnostics with TASTy-encoded types |

@@ -1,0 +1,14 @@
+jiku 2 patch
+
+@ 1 0 0 0ac2ab118ddfc3710c72a90739af4da4
++     unpickle0(new OptionsSectionUnpickler(sb))
+
+@ 4 0 0 0557a45d88e0a0151c7d510fc235794f
++   class OptionsSectionUnpickler(sb: StringBuilder) extends PrinterSectionUnpickler[Unit](RecordedOptions.SectionName) {
++     def unpickle0(reader: TastyReader)(using nameAtRef: NameRefs): Unit =
++       sb.append(sectionHeader("Options", reader))
++       while !reader.isAtEnd do
++         val utf8Ref = reader.readNameRef()
++         sb.append(nameStr(s"  ${utf8Ref.index} [${nameAtRef.nameRefToString(utf8Ref)}]")).append("\n")
++   }
++

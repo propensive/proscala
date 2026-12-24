@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 1d0eaed2a3563243106330fe7b76c8ad
++       def wasSetByUser(using Context): Boolean = ctx.settingsState.wasChanged(setting.idx)

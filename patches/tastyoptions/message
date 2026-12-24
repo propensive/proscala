@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Thu, 24 Dec 2026 00:39:27 +0100
+
+Record the options a recompilation from TASTy needs, and apply them from it
+
+A recompilation with -from-tasty generates the code the original compilation
+did only if some of the original's options are given again, and nothing in the
+TASTy said which.
+
+Under -Zrecorded-options the pickler writes them to a section of their own,
+"ProscalaOptions": each option that a phase after the pickler consults and that
+says how the source is compiled, where its value is not the default. The section
+is not one of upstream's, and a reader finds sections by name, so a compiler
+which does not know it reads the file as before.
+
+A run from TASTy takes each such option that was not given on its command line
+from the files it reads, and explicit nulls from the attribute upstream writes.
+Files compiled with different values of an option that changes generated code
+are an error, since a run has one value for all its units.
+
+Written with the help of Claude (an LLM).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: tastyoptions
