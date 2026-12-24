@@ -1012,6 +1012,15 @@ project p proscala
     error 46
       source dotc/core/classfile/ClassfileTastyUUIDParser.scala
       text  Found a TASTY attribute with a length different from 16 in {}. This is likely a bug in the compiler. Please report.
+    error 47
+      source dotc/core/tasty/RecordedOptions.scala
+      template  The TASTy files were compiled with different values of {}: {}. |A run has one value for all its files: recompile them in separate runs, or give {} explicitly.
+    error 48
+      source dotc/core/tasty/RecordedOptions.scala
+      template  {} records the option {}, which this compiler does not apply to a run from TASTy
+    error 49
+      source dotc/core/tasty/RecordedOptions.scala
+      template  {} records an option which cannot be applied: {}
 
   subdivision 7 typer
     summary  naming, typing and checking

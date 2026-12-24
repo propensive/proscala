@@ -57,6 +57,8 @@ object Proscala:
       "Treat IArray as pure under capture checking.")
     case RefinedTypeTests extends Feature("refined-type-tests", "refinedtest",
       "Consult a given TypeTest for a type pattern whose type is a refinement.")
+    case RecordedOptions extends Feature("recorded-options", "tastyoptions",
+      "Record in TASTy the options a recompilation from it needs to generate the same code.")
     case RetainsBounds extends Feature("retains-bounds", "retainbounds",
       "Approximate TypeBounds in @retains arguments by the top capability.")
     case RetainsSkolems extends Feature("retains-skolems", "skolemcap",

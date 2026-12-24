@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 0b6b1fdefe1e23e413a96fc8c9fb355b
++       ctx1.setSettings(core.tasty.RecordedOptions.applyTo(files.filter(_.exists)))

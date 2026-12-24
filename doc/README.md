@@ -168,6 +168,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9 | bug fix | yes | always on |
 | [tastymacro](tastymacro/tastymacro.md) | Do not suspend a unit read from TASTy for a macro with bytecode beside it | 3.9, 3.10 | bug fix | yes | always on |
 | [tastynocc](tastynocc/tastynocc.md) | Do not check captures in a run which reads its units from TASTy | 3.9, 3.10 | bug fix | yes | always on |
+| [tastyoptions](tastyoptions/tastyoptions.md) | `-Zrecorded-options`: record in TASTy the options a recompilation from it needs, and apply them in a run from TASTy | 3.9, 3.10 | feature | yes (3: `repro`, `repro-mixed`, `repro-nulls`) | `-Zrecorded-options` |
 | [tastysource](tastysource/tastysource.md) | Compile a unit read from TASTy in the source its trees were written in | 3.9, 3.10 | bug fix | yes | always on |
 | [tastystatic](tastystatic/tastystatic.md) | Accept a static field's initialization in a unit recompiled from TASTy for Scala.js | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyspecialize](tastyspecialize/tastyspecialize.md) | Mark a unit read from TASTy which uses inline traits as having specializations | 3.10 | bug fix | yes | always on |

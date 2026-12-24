@@ -140,6 +140,12 @@ the entries of a jar — and the paths of sources read from TASTy. The members
 are the same members, so a consumer compiled without the flag, or by vanilla,
 links against the module as before.
 
+So does [`recorded-options`](tastyoptions/tastyoptions.md). It adds a section,
+`ProscalaOptions`, to the module's TASTy, naming the options a recompilation
+from it needs. Sections are found by name, so vanilla, which never asks for
+this one, reads the file as it reads one without it; the trees, and the
+classfiles, are unchanged.
+
 **Shared with every module that reads the TASTy.** Under capture checking,
 `pure-iarrays`, `opaque-mutability`, `frozen-pure`, `union-captures`,
 `unboxed-pure-types`, `alias-captures`, `retains-bounds` and `retains-skolems` change the capture
