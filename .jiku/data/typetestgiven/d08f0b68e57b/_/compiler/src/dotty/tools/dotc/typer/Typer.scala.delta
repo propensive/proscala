@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 0ec50940be616f440857eaa5defd0d54
++                   case UnApply(fun, _, p1 :: _) if defn.isTypeTestUnapply(fun.symbol) => p1

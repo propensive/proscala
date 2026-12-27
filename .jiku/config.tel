@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent hugemethods
+    parent typetestgiven
   value
     name accessorcap
     parent anonrecheck
@@ -441,6 +441,9 @@ axis
   value
     name hugemethods
     parent derivedparam
+  value
+    name typetestgiven
+    parent hugemethods
 axis
   name upstream
   kind git
