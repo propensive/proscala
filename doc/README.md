@@ -66,6 +66,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [dependarg](dependarg/dependarg.md) | Conserve stable argument paths in dependent-application rechecking | 3.9, 3.10 | bug fix | yes | always on |
 | [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [depset](depset/depset.md) | Add a mutable IdentitySet to optimize variable dependencies in CC | 3.9 | backport (perf) | yes | always on |
+| [derivedparam](derivedparam/derivedparam.md) | Instantiate a result which names a parameter as a derived capability or a path, whatever the order of the sources | 3.9, 3.10 | bug fix (unsoundness) | yes | always on |
 | [deterministic](deterministic/deterministic.md) | Output which does not depend on the order of the sources, the working directory or other compilations in the JVM | 3.9, 3.10 | feature | yes (4: `repro`, `repro-cwd`, `repro-jar`, `repro-order`) | `-Zdeterministic` |
 | [dictcaps](dictcaps/dictcaps.md) | Infer the capture set of recursive-implicit dictionary instances | 3.9, 3.10 | bug fix | yes | always on |
 | [distinctunion](distinctunion/distinctunion.md) | Warn where a union is formed of types which cannot be told apart at runtime | 3.9, 3.10 | feature | yes | `-Zdistinct-unions` |
