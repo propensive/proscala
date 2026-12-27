@@ -1,0 +1,20 @@
+jiku 2 patch
+
+@ 2 0 0 182288dc9b6d41451ca30ae07e0fd4b6
++ import dotty.tools.dotc.util.SourcePosition;
++
++ import java.util.HashMap;
++
+
+@ 1 0 0 1f649a884f7fae510b44ca61c9514e7a
++     /**
++      * Where the source defines each method of this class, by the method's name and
++      * descriptor together. It is filled in only where something may have to be said
++      * about a method once the class is written, by which time its node is all there
++      * is to go by (`-Zhuge-methods`), and is written before the node is handed on.
++      */
++     public final HashMap<String, SourcePosition> methodPositions = new HashMap<>();
++
++     /** Whether this is the class of a static module, whose constructor runs once. */
++     public boolean isStaticModule = false;
++

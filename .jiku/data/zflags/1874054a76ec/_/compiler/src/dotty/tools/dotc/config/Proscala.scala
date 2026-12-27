@@ -43,6 +43,8 @@ object Proscala:
       "Give a method body its repeated parameters through a scala.Gatherable instance in scope.")
     case GivenPrefixes extends Feature("given-prefixes", "givenprefix",
       "Seal package-object prefixes on implicit candidates, so a top-level given cannot leak an opaque type's representation.")
+    case HugeMethods extends Feature("huge-methods", "hugemethods",
+      "Warn of a method whose bytecode is too long for HotSpot to compile.")
     case InlineSourceMaps extends Feature("inline-source-maps", "smap",
       "Emit JSR-45 SourceDebugExtension (SMAP) attributes mapping inlined code back to its source files.")
     case IsolatedMacros extends Feature("isolated-macros", "macroloader",

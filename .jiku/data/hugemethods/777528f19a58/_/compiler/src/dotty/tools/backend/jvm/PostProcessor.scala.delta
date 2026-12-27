@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 088fd9e9254253671b481eccf277dffc
++       // `-Zhuge-methods`: the length of a method's bytecode is known now that the class is written
++       if dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.HugeMethods) then
++         HugeMethods.warn(java.util.List.of(HugeMethods.find(bytes, classNode, clazz.position)*))

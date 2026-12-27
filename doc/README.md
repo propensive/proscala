@@ -75,6 +75,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [fuelslots](fuelslots/fuelslots.md) | Give an uninitialized `ContextBase` the default fuel for recursive operations | 3.10 | bug fix (crash) | yes | always on |
 | [givencache](givencache/givencache.md) | Keep given aliases cached when capture checking is enabled | 3.9 | bug fix (crash) | yes | always on |
 | [givenprefix](givenprefix/givenprefix.md) | Seal package-object prefixes on implicit candidate references | 3.9, 3.10 | bug fix | yes | `-Zgiven-prefixes` |
+| [hugemethods](hugemethods/hugemethods.md) | `-Zhuge-methods`: warn of each method whose bytecode is too long for HotSpot to compile | 3.9, 3.10 | feature | yes | `-Zhuge-methods` |
 | [iarraypure](iarraypure/iarraypure.md) | Treat `IArray` as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zpure-iarrays` |
 | [iarraypure-mutalias](iarraypure-mutalias/iarraypure-mutalias.md) | Classify opaque aliases over mutable types under capture checking | 3.9, 3.10 | bug fix | yes | `-Zopaque-mutability` |
 | [frozenpure](frozenpure/frozenpure.md) | Classify a frozen type as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zfrozen-pure` |
