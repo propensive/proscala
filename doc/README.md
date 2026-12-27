@@ -84,6 +84,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | 3.10 | bug fix | yes | always on |
 | [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | 3.10 | bug fix | yes | always on |
 | [javaenumctor](javaenumctor/javaenumctor.md) | Give java.lang.Enum its no-argument constructor whichever root loads it | 3.9, 3.10 | bug fix | yes | always on |
+| [jsmulticatch](jsmulticatch/jsmulticatch.md) | Test each class of a caught union in the Scala.js back end, not their erased join | 3.10 | bug fix (miscompilation) | yes | always on |
 | [implicitparts](implicitparts/implicitparts.md) | Do not assert on an open type parameter reached through a term's info | 3.10 | bug fix (crash) | yes | always on |
 | [inferredmeet](inferredmeet/inferredmeet.md) | Pull the capture sets out of the intersection type of an instance or closure parameter | 3.10 | bug fix | yes | always on |
 | [inertcache](inertcache/inertcache.md) | Cache inert types in capture-checking Setup | 3.9 | bug fix (hang) | yes | always on |
