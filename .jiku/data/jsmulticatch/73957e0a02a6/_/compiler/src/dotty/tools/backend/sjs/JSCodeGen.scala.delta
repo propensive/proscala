@@ -1,0 +1,44 @@
+jiku 2 patch
+
+@ 0 1 0 0db76550d26d95c119a99737072f1b1b
++ import dotty.tools.dotc.transform.{Erasure, TryCatchPatterns, ValueClasses}
+
+@ 2 0 0 04b961b71af4b5cf125b4f9bd14ef96e
++     /* The classes a case for a union of exception classes catches. `TryCatchPatterns`
++      * keeps such a case as one catch case, and erasure then gives its pattern the
++      * join of the union, which is wider than the union: the classes are in the
++      * case's `SimpleMultiCatch` attachment, as they are for the JVM back end.
++      */
++     def unionMembers(caseDef: CaseDef): Option[List[Type]] =
++       caseDef.getAttachment(TryCatchPatterns.SimpleMultiCatch).map { members =>
++         members.map(member => atPhase(erasurePhase)(member.classSymbol).typeRef)
++       }
++
+
+@ 0 7 0 0f758ea2e21dd8da11f27b3906c57b09
++       unionMembers(caseDef) match {
++         case Some(members) =>
++           members.exists(isMaybeJavaScriptException)
++         case None =>
++           caseDef.pat match {
++             case Typed(Ident(nme.WILDCARD), tpt) =>
++               isMaybeJavaScriptException(tpt.tpe)
++             case Ident(nme.WILDCARD) =>
++               true
++             case pat @ Bind(_, _) =>
++               isMaybeJavaScriptException(pat.symbol.info)
++           }
+
+@ 0 5 0 086d633ac59f16c41979f53d7715024e
++       unionMembers(caseDef) match {
++         case Some(members) =>
++           // one test for each class of the union, and not one for their join
++           val cond = members.map(genIsInstanceOf(exceptVar, _)).reduceLeft { (test, next) =>
++             js.If(test, js.BooleanLiteral(true), next)(jstpe.BooleanType)
++           }
++           js.If(cond, bodyWithBoundVar, elsep)(resultType)
++         case None if tpe =:= defn.ThrowableType =>
++           bodyWithBoundVar
++         case None =>
++           val cond = genIsInstanceOf(exceptVar, tpe)
++           js.If(cond, bodyWithBoundVar, elsep)(resultType)

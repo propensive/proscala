@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sun, 27 Dec 2026 14:15:50 +0100
+
+Test each class of a caught union in the Scala.js back end
+
+Since scala/scala3 #27294 a `catch` case for a union of exception classes,
+`case _: (A | B)`, is kept as one catch case, with the classes in an
+attachment, and erasure gives its pattern the join of the union. The JVM back
+end reads the attachment and emits a handler for each class. The Scala.js back
+end did not: it tested the exception against the join, so that a case written
+for `IndexOutOfBoundsException | NegativeArraySizeException` caught every
+`RuntimeException`, and a program meant one thing on the JVM and another on
+Scala.js.
+
+The Scala.js back end now tests the exception against each class of the
+union, and asks each class, not the join, whether the case could catch a
+JavaScript exception. A bound variable keeps the type erasure gave it.
+
+Fixes propensive/proscala issue 158.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: jsmulticatch

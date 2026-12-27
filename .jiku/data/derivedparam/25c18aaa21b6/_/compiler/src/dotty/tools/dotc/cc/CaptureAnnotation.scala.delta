@@ -1,0 +1,18 @@
+jiku 2 patch
+
+@ 2 0 0 04171a71b1e7454d0fef6a6fd4dc5cf9
++   /** A parameter is referred to by a capability derived from it, `x.rd` or `x*`, and
++    *  by a path which begins with it, `x.f`, as well as by `x` itself. The dependency
++    *  status of a method type looks beneath all three where it sees a capturing type,
++    *  and is cached: what is answered here, where capture sets are ignored
++    *  (`Mode.IgnoreCaptures`), is cached in its place, and has to be the same answer.
++    */
+
+@ 0 1 0 0d3fc9c4a619cdd6158ecb5c241576e4
++     def isParam(tp: Type): Boolean = tp match
+
+@ 1 0 0 0e77bbbcc1ce63ee01042912de0d8636
++       case tp: TermRef => isParam(tp.prefix)
+
+@ 0 1 0 0be86f8d69ffc11606058c9696122812
++     refs.elems.exists(elem => isParam(elem.coreType))

@@ -66,6 +66,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [dependarg](dependarg/dependarg.md) | Conserve stable argument paths in dependent-application rechecking | 3.9, 3.10 | bug fix | yes | always on |
 | [dependbound](dependbound/dependbound.md) | Relate an inferred type argument to a bound naming another type parameter | 3.10 | bug fix | yes (2: `repro`, `repro2`) | always on |
 | [depset](depset/depset.md) | Add a mutable IdentitySet to optimize variable dependencies in CC | 3.9 | backport (perf) | yes | always on |
+| [derivedparam](derivedparam/derivedparam.md) | Instantiate a result which names a parameter as a derived capability or a path, whatever the order of the sources | 3.9, 3.10 | bug fix (unsoundness) | yes | always on |
 | [deterministic](deterministic/deterministic.md) | Output which does not depend on the order of the sources, the working directory or other compilations in the JVM | 3.9, 3.10 | feature | yes (4: `repro`, `repro-cwd`, `repro-jar`, `repro-order`) | `-Zdeterministic` |
 | [dictcaps](dictcaps/dictcaps.md) | Infer the capture set of recursive-implicit dictionary instances | 3.9, 3.10 | bug fix | yes | always on |
 | [distinctunion](distinctunion/distinctunion.md) | Warn where a union is formed of types which cannot be told apart at runtime | 3.9, 3.10 | feature | yes | `-Zdistinct-unions` |
@@ -84,6 +85,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | 3.10 | bug fix | yes | always on |
 | [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | 3.10 | bug fix | yes | always on |
 | [javaenumctor](javaenumctor/javaenumctor.md) | Give java.lang.Enum its no-argument constructor whichever root loads it | 3.9, 3.10 | bug fix | yes | always on |
+| [jsmulticatch](jsmulticatch/jsmulticatch.md) | Test each class of a caught union in the Scala.js back end, not their erased join | 3.10 | bug fix (miscompilation) | yes | always on |
 | [implicitparts](implicitparts/implicitparts.md) | Do not assert on an open type parameter reached through a term's info | 3.10 | bug fix (crash) | yes | always on |
 | [inferredmeet](inferredmeet/inferredmeet.md) | Pull the capture sets out of the intersection type of an instance or closure parameter | 3.10 | bug fix | yes | always on |
 | [inertcache](inertcache/inertcache.md) | Cache inert types in capture-checking Setup | 3.9 | bug fix (hang) | yes | always on |
@@ -126,7 +128,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [samcheck](samcheck/samcheck.md) | Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for | 3.9 | bug fix | yes | `-Zcheck-sam-closures` |
 | [samstateful](samstateful/samstateful.md) | Read-only views of constant method-result capture sets | 3.9 | bug fix | yes | always on |
 | [searchdiag](searchdiag/searchdiag.md) | Preserve an `@internal.diagnostic` candidate's errors as the search-failure message | 3.9, 3.10 | feature | yes | `-Zdiagnostic-givens` |
-| [semdiag](semdiag/semdiag.md) | `-Zsemantic-diagnostics`: XML error output with TASTy-encoded types | 3.9, 3.10 | feature | yes (2: `repro`, `repro-recursion`) | `-Zsemantic-diagnostics` |
+| [semdiag](semdiag/semdiag.md) | `-Zsemantic-diagnostics`: XML error output with TASTy-encoded types | 3.9, 3.10 | feature | yes (3: `repro`, `repro-recursion`, `repro-reporter`) | `-Zsemantic-diagnostics` |
 | [sharedunscoped](sharedunscoped/sharedunscoped.md) | A shared, level-exempt classifier: `caps.SharedUnscoped` | 3.9, 3.10 | feature | yes | always on |
 | [skolemcap](skolemcap/skolemcap.md) | Widen skolems in retains sets to the top capability | 3.9, 3.10 | bug fix | yes | `-Zretains-skolems` |
 | [smap](smap/smap.md) | `-Zinline-source-maps`: JSR-45 SMAP attributes mapping inlined code to its source files | 3.9, 3.10 | feature | yes | `-Zinline-source-maps` |
@@ -138,6 +140,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [specsuper](specsuper/specsuper.md) | Keep the class a specialized trait extends as its specializations' superclass | 3.10 | bug fix | yes | always on |
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
 | [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9 | bug fix | yes | always on |
+| [stagingplugin](stagingplugin/stagingplugin.md) | Let a compiler plugin whose phase is ordered against `posttyper` or `pickler` run on a staged quote | 3.9, 3.10 | bug fix (crash) | yes | always on |
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |
 | [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (3: `repro`, `repro-cc`, `repro-literal`) | `-Zspreadable-varargs` |
 | [spreadable-patterns](spreadable-patterns/spreadable-patterns.md) | Match a `Spreadable` result of `unapplySeq` as a sequence | 3.9, 3.10 | feature | yes | with [spreadable](spreadable/spreadable.md), `-Zspreadable-varargs` |

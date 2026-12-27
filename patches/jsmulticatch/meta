@@ -1,0 +1,2 @@
+needed-from   371dfd10fe8a6a33e40487551264b60f2b3f5484   # upstream #27294 made a union in a catch one catch case, with its classes in an attachment only the JVM back end reads; before it the case is a pattern match
+needed-from   1241a7daf4c90e049b0791390e4ecad66ec0740f   # #27294 as backported to release-3.9.1

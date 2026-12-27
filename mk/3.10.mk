@@ -8,7 +8,7 @@ VERSION            := 3.11.0-dev-propensive
 # onto it), and the scala/scala3 branch it is taken from. Authoritative: the
 # docs are checked against both. An upstream bump changes UPSTREAM_SHA.
 UPSTREAM_REF       := main
-UPSTREAM_SHA       := 08768bb3bcca5de577e6e28e898173ddea9967be
+UPSTREAM_SHA       := 73957e0a02a6938afe828b67b8a767f668c71fa1
 REF_VERSION        := 3.10.2-RC3
 BASE_SCALAJS_VERSION    := 1.23.0
 COMPILER_IFACE_VER := 1.12.0
