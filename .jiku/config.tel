@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent jsmulticatch
+    parent stagingplugin
   value
     name accessorcap
     parent anonrecheck
@@ -432,6 +432,9 @@ axis
   value
     name jsmulticatch
     parent tastyoptions
+  value
+    name stagingplugin
+    parent jsmulticatch
 axis
   name upstream
   kind git

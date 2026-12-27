@@ -1,0 +1,28 @@
+jiku 2 patch
+
+@ 0 1 0 1cf1d9fc0f0002d31fee326106ae7294
++ import dotty.tools.dotc.transform.{Inlining, Staging, Splicing, PickleQuotes, Pickler, PostTyper}
++ import dotty.tools.dotc.typer.TyperPhase
+
+@ 0 1 0 19ffa91be737b3040556ae4e88f362cb
++     List(new QuotedFrontend) ::
++     List(new Passed(TyperPhase.name)) ::
++     List(new Passed(PostTyper.name)) ::
++     Nil
+
+@ 1 0 0 02fad835ea57068112687353af1191f1
++     List(new Passed(Pickler.name)) ::
+
+@ 2 0 0 12a8f015fd7eabc109dc2629384da35f
++   /** The place in the plan of a phase of the standard compiler which a quote does not
++    *  go through, as it is typed and pickled already. Nothing runs there. It is what a
++    *  compiler plugin's phase is ordered against (`runsAfter`, `runsBefore`), so that
++    *  the phase is put where it is in an ordinary compilation: without it, scheduling a
++    *  plugin which names the phase fails, as the plan has no phase of that name.
++    */
++   private class Passed(name: String) extends Phase:
++     def phaseName: String = name
++     override def isRunnable(using Context): Boolean = false
++     override def runOn(units: List[CompilationUnit])(using Context): List[CompilationUnit] = units
++     protected def run(using Context): Unit = ()
++

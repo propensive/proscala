@@ -139,6 +139,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [specsuper](specsuper/specsuper.md) | Keep the class a specialized trait extends as its specializations' superclass | 3.10 | bug fix | yes | always on |
 | [splicealias](splicealias/splicealias.md) | Give spliced type binders their spliced type as info | 3.9 | bug fix | yes | always on |
 | [splicesingleton](splicesingleton/splicesingleton.md) | Keep an adapted singleton from being widened again under capture checking | 3.9 | bug fix | yes | always on |
+| [stagingplugin](stagingplugin/stagingplugin.md) | Let a compiler plugin whose phase is ordered against `posttyper` or `pickler` run on a staged quote | 3.9, 3.10 | bug fix (crash) | yes | always on |
 | [structuralarg](structuralarg/structuralarg.md) | Do not crash on a structural call whose argument has no class | 3.10 | bug fix (crash) | yes | always on |
 | [spreadable](spreadable/spreadable.md) | Splice any type with a `Spreadable` instance into a vararg position | 3.9, 3.10 | feature | yes (3: `repro`, `repro-cc`, `repro-literal`) | `-Zspreadable-varargs` |
 | [spreadable-patterns](spreadable-patterns/spreadable-patterns.md) | Match a `Spreadable` result of `unapplySeq` as a sequence | 3.9, 3.10 | feature | yes | with [spreadable](spreadable/spreadable.md), `-Zspreadable-varargs` |

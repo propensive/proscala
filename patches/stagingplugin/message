@@ -1,0 +1,23 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sun, 27 Dec 2026 14:15:51 +0100
+
+Give the staging compiler's plan a place for the phases a quote does not go through
+
+The staging compiler replaces the frontend with a phase which unpickles the
+quote, and leaves the pickler out. A compiler plugin's phase is ordered
+against phases by name, and most are put after `typer` or `posttyper` and
+before `pickler`: the plan had no phase of those names, and scheduling the
+plugin failed with "key not found: posttyper" before anything was compiled.
+So no quote could be staged with a plugin in its settings, the Scala Native
+plugin among them.
+
+The plan now has a place for `typer` and `posttyper` after the frontend, and
+for `pickler` before inlining, where nothing runs. A plugin's phase is put
+where it is in an ordinary compilation, and is given the quote's tree.
+
+Fixes propensive/proscala issue 160.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: stagingplugin
