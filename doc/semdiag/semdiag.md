@@ -50,10 +50,10 @@ Three cooperating pieces, all inactive without the flag:
    simply has no `tasty` attribute — a diagnostic must never become a crash.
 
 3. **An XML reporter.** `Driver.setup` installs
-   `reporting/XmlReporter.scala` when the flag is set (unless `-Yreporter`
-   names a custom reporter). It parses the markers back into structure and
-   emits one top-level `<diagnostic>` element per diagnostic — a *stream of
-   fragments*, not a single document.
+   `reporting/XmlReporter.scala` when the flag is set, unless `-Yreporter`
+   names a custom reporter or the caller has supplied one (below). It parses
+   the markers back into structure and emits one top-level `<diagnostic>`
+   element per diagnostic — a *stream of fragments*, not a single document.
 
 `TypeMismatch.msg` is additionally changed to interpolate the found/required
 types directly when markup is active, instead of pre-rendering them through
@@ -114,6 +114,27 @@ consumer with a compiler on its classpath can unpickle each `tasty` attribute
 (the payload is a single `TypeTree`) into a `TypeRepr`, substituting its
 placeholder table wherever it finds a `ConstantType` string starting with
 `⟨scala-diag:`.
+
+## A reporter of the caller's
+
+A tool which drives the compiler through `Main.process(args, reporter,
+callback)`, or which sets a reporter on the context it passes to `process` or
+`setup`, keeps that reporter under the flag: the XML reporter is installed only
+where the context still has the console reporter it began with.
+
+```scala
+else if config.Proscala.enabled(config.Proscala.SemanticDiagnostics)
+  && (ictx.reporter eq ictx.base.initialCtx.reporter)
+then
+  ictx.setReporter(new XmlReporter)
+```
+
+Such a tool gets the two halves of the feature separately. Messages are still
+marked up, so it can read the structure out of the `Message` itself
+(`DiagnosticMarkup.parse`), and `Diagnostic.message` gives it the plain text.
+Before, the flag replaced the tool's reporter, which then received nothing,
+while the XML went to the standard error of the process
+([`repro-reporter/`](repro-reporter/)).
 
 ## Limitations
 

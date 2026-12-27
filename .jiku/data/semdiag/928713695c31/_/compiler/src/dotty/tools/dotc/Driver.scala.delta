@@ -1,5 +1,10 @@
 jiku 2 patch
 
 @ 1 0 0 1b5331def6c51a5f1282f5b4b0330433
-+         else if config.Proscala.enabled(config.Proscala.SemanticDiagnostics) then
++         else if config.Proscala.enabled(config.Proscala.SemanticDiagnostics)
++           && (ictx.reporter eq ictx.base.initialCtx.reporter)
++         then
++           // The XML reporter stands in for the console reporter a context begins with,
++           // and never for a reporter the caller has set: a tool with its own reporter
++           // wants the marked-up messages, and reads them itself.
 +           ictx.setReporter(new XmlReporter)
