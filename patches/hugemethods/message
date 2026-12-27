@@ -1,0 +1,33 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sun, 27 Dec 2026 17:23:22 +0100
+
+Warn of a method too long for HotSpot to compile
+
+HotSpot does not compile a method whose bytecode is longer than 8000 bytes
+(HugeMethodLimit, while DontCompileHugeMethods is set, as it is by default):
+the method is interpreted each time it is called, and nothing says so. Inline
+methods and macros make such a method without anyone writing a long one, since
+its length is that of what is expanded in it.
+
+Under -Zhuge-methods the JVM back end warns of each such method, at the
+method, with its length. The length is the exact one: it is read out of the
+class file once that is written, since it depends on the width of each jump
+and on where each constant fell in the constant pool. Where a class is written
+away from the main thread (3.10.1 and later), what is found is kept and
+reported when all the classes are done, in the order of the source; before
+that the back end has a context where it writes, and reports there.
+
+A static initializer and the constructor of a static module are left out, as
+they run once. The limit is not an option: it is a constant of every JVM which
+is not a debug build.
+
+Where each method is in the source is recorded on its class node as the node
+is made, since nothing else of the method is left by the time the class is
+written; that, too, only under the flag.
+
+Implements propensive/proscala issue 162.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: hugemethods

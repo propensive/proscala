@@ -1,0 +1,18 @@
+jiku 2 patch
+
+@ 2 0 0 18bbe245c6882a85139686399f76e2ef
++   // The methods too long for HotSpot to compile, where they are asked for (`-Zhuge-methods`). A class
++   // is measured once it is written, which is not on the main thread, and has no `Context` to report
++   // with: they are kept, and `warnHugeMethods` reports them.
++   private val findHugeMethods =
++     dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.HugeMethods)(using initctx)
++   private val hugeMethods = java.util.concurrent.ConcurrentLinkedQueue[HugeMethods.Found]()
++
++   /** Warns of the methods too long for HotSpot to compile in the classes written so far. */
++   final def warnHugeMethods()(using Context): Unit =
++     HugeMethods.warn(hugeMethods)
++     hugeMethods.clear()
++
+
+@ 1 0 0 1d6ec0fab90c8c26041ef02d56315571
++     if findHugeMethods then HugeMethods.find(bytes, classNode, clazz.position).foreach(hugeMethods.add)

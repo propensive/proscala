@@ -2612,6 +2612,9 @@ project p proscala
     error 27
       source backend/jvm/GenBCode.scala
       text  Cannot suspend and output to a jar at the same time. See suspension with -Xprint-suspension.
+    error 28
+      source backend/jvm/HugeMethods.scala
+      template  The bytecode of {} is {} bytes long. |HotSpot does not compile a method of more than {} bytes, so this one will only ever be interpreted.
 
   subdivision 12 scalajs
     summary  the Scala.js and WebAssembly phases and backends

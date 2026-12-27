@@ -78,6 +78,7 @@ The names, one per gated patch:
 | `-Zgatherable-patterns` | [gatherable-patterns](../gatherable-patterns/gatherable-patterns.md) | the rest of a sequence pattern bound through a `Gatherable` instance |
 | `-Zgatherable-varargs` | [gatherable](../gatherable/gatherable.md) | repeated parameters received through a `Gatherable` instance |
 | `-Zgiven-prefixes` | [givenprefix](../givenprefix/givenprefix.md) | package-object prefixes sealed on implicit candidates |
+| `-Zhuge-methods` | [hugemethods](../hugemethods/hugemethods.md) | a warning for each method whose bytecode is too long for HotSpot to compile |
 | `-Zinline-source-maps` | [smap](../smap/smap.md) | JSR-45 SMAP attributes for inlined code |
 | `-Zisolated-macros` | [macroloader](../macroloader/macroloader.md) | a macro's classes resolved from the compilation classpath, not the compiler's host |
 | `-Zliterate-literals` | [literate](../literate/literate.md) | literals re-typed through `Literate` instances |

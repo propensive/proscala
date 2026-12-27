@@ -1,0 +1,15 @@
+jiku 2 patch
+
+@ 1 0 0 04445180572341300e081577aa93e854
++   // The methods too long for HotSpot to compile, where they are asked for (`-Zhuge-methods`). A class
++   // is measured once it is written, which is not on the main thread, and they are reported from `finish`.
++   private val warnHugeMethods =
++     dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.HugeMethods)(using initctx)
++   private val hugeMethods = java.util.concurrent.ConcurrentLinkedQueue[HugeMethods.Found]()
+
+@ 1 0 0 1faf14b6589dbd96006b28200c346d98
++     HugeMethods.warn(hugeMethods)
+
+@ 1 0 0 092549331b98331315685e87b2705a57
++         if warnHugeMethods then
++           HugeMethods.find(serializedClassNode, classNodeRef.elem, metadataRef.elem.position).foreach(hugeMethods.add)

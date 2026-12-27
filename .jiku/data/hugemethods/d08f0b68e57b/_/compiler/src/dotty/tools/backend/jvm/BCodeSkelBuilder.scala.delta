@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 1 0 0 0a33b6c7a97f299a179c489a3c228029
++       cnode.isStaticModule = isCZStaticModule
+
+@ 2 0 0 03ffcff98a8d1a4203fa4d4341520cf2
++       if dotty.tools.dotc.config.Proscala.enabled(dotty.tools.dotc.config.Proscala.HugeMethods) then
++         cnode.methodPositions.put(bytecodeName + mdesc, methSymbol.sourcePos)
