@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 0 1 0 1e86685b989cdd6f138e4d52eb31dffc
++       (isStable(tp1) && isStable(tp2) || defn.isTypeTestUnapply(tp1.symbol))
+
+@ 0 3 0 00ed59f14c7baa7b053a879771f0ae31
++     || defn.isTypeTestUnapply(unapp.symbol) && {
++       // The type tested for is the second argument of the `TypeTest` the instance is, which
++       // is its own type only where the `unapply` is `TypeTest`'s own.
++       unapp.prefix.widen.baseType(defn.TypeTestClass).argInfos match
++         case _ :: tp :: Nil => scrutineeTp <:< tp
++         case _ => false

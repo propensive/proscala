@@ -177,6 +177,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [tastystatic](tastystatic/tastystatic.md) | Accept a static field's initialization in a unit recompiled from TASTy for Scala.js | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyspecialize](tastyspecialize/tastyspecialize.md) | Mark a unit read from TASTy which uses inline traits as having specializations | 3.10 | bug fix | yes | always on |
 | [tastythisprefix](tastythisprefix/tastythisprefix.md) | Recognise the prefix of an inline call by its class, not by type equality | 3.9, 3.10 | bug fix | yes | always on |
+| [typetestgiven](typetestgiven/typetestgiven.md) | Know a type pattern tested by a `TypeTest` given with a body: no spurious exhaustivity warning, no crash against a match type | 3.9, 3.10 | bug fix (crash) | yes | always on |
 | [unboxedpure](unboxedpure/unboxedpure.md) | Do not box pure types with vacuous or pure-tuple capture sets | 3.9, 3.10 | bug fix | yes | `-Zunboxed-pure-types` |
 | [unionatoms](unionatoms/unionatoms.md) | Make a singleton conform to a union containing it under capture checking | 3.9, 3.10 | bug fix | yes | always on |
 | [unioncaps](unioncaps/unioncaps.md) | Classify and preserve capture information on union types | 3.10 | bug fix | yes | `-Zunion-captures` |

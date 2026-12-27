@@ -1,0 +1,13 @@
+jiku 2 patch
+
+@ 2 0 0 155b3fa6a84c6aef1bad02b5f772d7f3
++   /** Is `sym` the `unapply` of a `TypeTest`: `TypeTest.unapply` itself, or a method which
++    *  implements it? A type pattern selects the latter where the instance is of a class of its
++    *  own, as a given with a body is, and it is the same test.
++    */
++   def isTypeTestUnapply(sym: Symbol)(using Context): Boolean =
++     sym == TypeTest_unapply
++     || sym.name == nme.unapply
++       && sym.maybeOwner.derivesFrom(TypeTestClass)
++       && sym.allOverriddenSymbols.contains(TypeTest_unapply)
++

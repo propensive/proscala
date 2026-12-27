@@ -1,0 +1,38 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Sun, 27 Dec 2026 19:02:11 +0100
+
+Know the type test of a pattern when its instance has a class of its own
+
+A type pattern for a type which cannot be tested at runtime, `case text: Text`
+for an opaque or abstract `Text`, is typed as a call of the `unapply` of a
+`TypeTest` instance in scope, and three places must know such a pattern for
+what it is. They compared the method called with `TypeTest.unapply`. That is
+the method selected where the instance has the type `TypeTest[S, T]`, as a
+parameter or an alias given does. Where the instance is of a class of its
+own, as a given with a body is,
+
+    given typeable: Typeable[Text]:
+      def unapply(value: Any): Option[value.type & Text] = ...
+
+the method selected is that class's `unapply`, which overrides it, and the
+pattern was taken for an ordinary extractor which may not match:
+
+  - the exhaustivity check did not take the pattern to cover `Text`, and
+    warned that the match "would fail on pattern case: _: Text";
+  - nor did it take two uses of an instance which is not a stable value, such
+    as a given with type parameters, to be the same extractor;
+  - a match typed against a match type crashed the compiler with a
+    `MatchError` in `Typer.isMatchTypeShaped`, which has cases for a typed
+    pattern and for a type test, and none for any other extractor.
+
+`Definitions.isTypeTestUnapply` now says whether a method is
+`TypeTest.unapply` or implements it, and the three places ask it. The type
+tested for is read from the instance's `TypeTest` base type, since the
+instance's own type need not be an applied `TypeTest`.
+
+The second symptom of propensive/proscala issue 51.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: typetestgiven
