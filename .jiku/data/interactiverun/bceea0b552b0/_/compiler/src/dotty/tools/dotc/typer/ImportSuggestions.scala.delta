@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 0 1 0 00edbc86d518164f0225c65e5f1c7120
++             ctx.run.nn.importSuggestionTimedOut = true
+
+@ 0 1 0 0e66879705ad16630747c6c2e270af3b
++             assert(!run.importSuggestionTimedOut)
+
+@ 0 2 0 00f4d1d9e29e550f1ccebec2b4a6f968
++             while !run.importSuggestionTimedOut do () // wait until timer task has run to completion
++             run.importSuggestionTimedOut = false

@@ -1,0 +1,39 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 29 Dec 2026 22:43:44 +0100
+
+Let an interactive driver be extended, a run of it be cancelled, and a run say how it ended
+
+`InteractiveDriver` keeps a compiler between runs and types one file at a
+time, which is what an editor's language server wants beneath it. But a tool
+built on it had to copy it, since
+
+ - its compiler could not be replaced, so no phase could be added to it;
+ - nothing could stop a run: only `Run.isCancelled` ends typing within a
+   file, and the run was out of reach of another thread;
+ - `run` stored the file's tree whatever had happened, and answered a fatal
+   error with no diagnostics, as it does for a file with nothing wrong;
+ - import suggestions borrowed `isCancelled` for their own timeout, and set
+   it back to `false`, so that a cancellation during one would be lost, or
+   fail their assertion.
+
+The driver's compiler is now made by `newCompiler`, which `Driver` has
+already and a subclass may override; its initial context and progress
+callback are protected, and a subclass may replace the current context.
+`cancel()` cancels the run in progress, from any thread. `compile` is `run`
+with an answer which says how the run ended, `Finished`, `Cancelled` or
+`Failed`, and keeps nothing of a run which did not finish. `run` is written
+in terms of it and does what it did.
+
+Import suggestions have a flag of their own, `Run.importSuggestionTimedOut`,
+and typing ends on either (`Run.isHalted`). `isCancelled` is no longer set
+back by anything.
+
+Nothing changes for a driver which is not extended and whose `cancel` is not
+called.
+
+Fixes propensive/proscala issue 167.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: interactiverun

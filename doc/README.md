@@ -98,6 +98,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [inlinetraittrace](inlinetraittrace/inlinetraittrace.md) | Give the inline calls expanded in an inline trait's child their call traces | 3.10 | bug fix (crash) | yes | always on |
 | [inlineupdate](inlineupdate/inlineupdate.md) | Propagate update classification to inline accessors | 3.9, 3.10 | bug fix | yes | always on |
 | [integratemap](integratemap/integratemap.md) | Evaluate IntegrateMap symbols in the spliced run context | 3.10 | bug fix (crash) | yes | always on |
+| [interactiverun](interactiverun/interactiverun.md) | Let `InteractiveDriver` be extended with a compiler of its own, a run of it be cancelled from another thread, and a run say whether it finished, was cancelled or failed | 3.9, 3.10 | feature | yes | always on |
 | [keepreader](keepreader/keepreader.md) | Keep a capture set read-only where a capturing type is formed over it again | 3.9 | bug fix | yes | always on |
 | [lazycycle](lazycycle/lazycycle.md) | Guard against cyclic LazyRef graphs in capture-checking Setup | 3.9 | bug fix (crash) | FIXME (not triggered by current Soundness) | always on |
 | [literate](literate/literate.md) | Re-type literals through a `Literate` instance in scope | 3.9, 3.10 | feature | yes | `-Zliterate-literals` |

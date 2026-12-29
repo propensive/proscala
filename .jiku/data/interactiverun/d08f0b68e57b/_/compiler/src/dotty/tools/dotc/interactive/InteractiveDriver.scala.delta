@@ -1,0 +1,95 @@
+jiku 2 patch
+
+@ 0 2 0 0ca33e2295f928b71c668223eaae90a0
++   /** The run in progress, if `compile` is in one: what `cancel` cancels. */
++   @volatile private var myRun: Run | Null = null
+
+@ 0 1 0 053e7c796eb5f258059421c81d569bfd
++   protected val myProgressCallback: ProgressCallback = new ProgressCallback:
++     override def isCancelled(): Boolean =
++       Thread.interrupted() || { val run = myRun; run != null && run.isCancelled }
++
++   protected val myInitCtx: Context = {
+
+@ 1 0 0 102fc57ee77dceee12f2b06e5dedf616
++   protected def currentCtx_=(ctx: Context): Unit = myCtx = ctx
+
+@ 0 1 0 0388ab416d36946910f26cc5d74d41cc
++   /** The compiler every run of this driver is made by. A subclass may give another:
++    *  one with a phase of its own after the parser, or with more phases than the typer's.
++    *  It is called once, while this driver is constructed, so it can use the parameters
++    *  of the subclass's constructor and none of its other fields.
++    */
++   override protected def newCompiler(using Context): Compiler = new InteractiveCompiler
+
+@ 2 0 0 0dcd05b876865cda1d80446baceece0f
++   private val compiler: Compiler = newCompiler(using myInitCtx)
++
+
+@ 0 1 0 122e21b3e183c71f18027fa83e5cd854
++   def run(uri: URI, source: SourceFile): List[Diagnostic] =
++     compile(uri, source) match
++       case InteractiveDriver.Outcome.Finished(diagnostics) => diagnostics
++       case InteractiveDriver.Outcome.Cancelled => Nil
++       case InteractiveDriver.Outcome.Failed(_) =>
++         close(uri)
++         Nil
++
++   /** Cancel the run in progress, if there is one: its typing ends soon after, no
++    *  further phase is begun, and `compile` returns `Cancelled`. It may be called from
++    *  any thread. Between runs it does nothing, so it does not cancel the next run.
++    */
++   def cancel(): Unit =
++     val run = myRun
++     if run != null then run.isCancelled = true
++
++   def compile(uri: URI, sourceCode: String): InteractiveDriver.Outcome =
++     compile(uri, SourceFile.virtual(uri, sourceCode))
++
++   /** Compile `source` as the file `uri`, as `run` does, and say how the run ended.
++    *  Unless it finished, nothing of it is kept: the file's source, trees and compilation
++    *  unit, and the current context, are what they were before.
++    */
++   def compile(uri: URI, source: SourceFile): InteractiveDriver.Outcome = {
+
+@ 1 0 0 090176f369ba27b718c0abb86e00e080
++       myRun = run
+
+@ 0 2 0 1a991ce11fa99cbc0756f77bbf4b00ec
+
+@ 0 8 0 1d1969a65138ac1611b9d33a74df774a
++       if run.isCancelled then
++         myCtx = previousCtx
++         InteractiveDriver.Outcome.Cancelled
++       else
++         run.printSummary()
++         val ctxRun = ctx.run.nn
++         val unit = if ctxRun.units.nonEmpty then ctxRun.units.head else ctxRun.suspendedUnits.head
++         val t = unit.tpdTree
++         cleanup(t)
++         myOpenedFiles(uri) = source
++         myOpenedTrees(uri) = topLevelTrees(t, source)
++         myCompilationUnits(uri) = unit
++         myCtx = myCtx.fresh.setPhase(myInitCtx.base.typerPhase)
+
+@ 0 1 0 09972315267278e90d258dd9c039604f
++         InteractiveDriver.Outcome.Finished(reporter.removeBufferedMessages)
+
+@ 0 3 0 1fa7d8125177876907c5c5eb894d1783
++         InteractiveDriver.Outcome.Failed(ex)
++     } finally myRun = null
+
+@ 2 0 0 12a8f015fd7eac3f09dc2629384da3dd
++
++ object InteractiveDriver:
++
++   /** How a run of an `InteractiveDriver` ended. */
++   enum Outcome:
++     /** The run finished, reporting `diagnostics`; the file's trees are those it typed. */
++     case Finished(diagnostics: List[Diagnostic])
++
++     /** The run was cancelled, by `InteractiveDriver.cancel`, before it finished. */
++     case Cancelled
++
++     /** The run met `error`, and could not go on. */
++     case Failed(error: FatalError)
