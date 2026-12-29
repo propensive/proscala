@@ -62,6 +62,9 @@ support and a release are each an ordinary commit (or tag) on `main`.
 - **`doc/`** — per-patch documentation (below); **`bin/`** — the tooling;
   **`mk/scalajs-ir/`**, **`library-js-aux/`**,
   **`project/ScalaLibraryFilesToCopy.scala`** — build inputs overlaid into a tree.
+- **`rep/`** — reproductions of the capture-checking and separation-checking failures
+  Soundness has met, with the scripts which run them against the compiler Soundness pins
+  (`rep/README.md`). They need a Soundness checkout, and nothing else here depends on them.
 
 Which patches apply to a target is decided by **ancestry** between upstream
 commits, so the tools need upstream history: from `PROSCALA_SINCE` (2026-05-01,
