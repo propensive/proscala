@@ -172,6 +172,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [macrosummon](macrosummon/macrosummon.md) | Count what a macro finds by implicit search as a use of the import which brought it into scope | 3.9, 3.10 | bug fix (spurious warning) | yes | always on |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
+| [stalechain](stalechain/stalechain.md) | Do not let a stale symbol keep the denotation of the symbol which replaced it, so a kept `InteractiveDriver` does not hold every version of a source it has typed | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9 | bug fix | yes | always on |

@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 0 1 0 1fd0613954b9739c10b1e19ae4687ec3
++       if newd.exists && (newd.symbol ne this) then
++         // This symbol is stale, and was brought forward to the symbol which a later run
++         // made in its place: `newd` is that symbol's denotation. It is not kept here, as a
++         // denotation keeps its symbol alive, and that symbol, once it is replaced in its
++         // turn and asked for, would keep the next: one reference to an old symbol would
++         // then hold every version there has been since, each with its members and their
++         // trees. The symbol which stands in this one's place is looked up again each time.
++         checkedPeriod = Nowhere
++       else if newd.exists || lastd.initial.validFor.firstPhaseId <= ctx.phaseId then
