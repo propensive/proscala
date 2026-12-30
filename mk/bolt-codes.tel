@@ -1816,6 +1816,9 @@ project p proscala
     error 264
       source dotc/typer/Typer.scala
       template  {} is hidden by -Zbare-equality, as a hash agrees with one equality only; |call scala.Universal.{} for the hash it gave
+    error 265
+      source dotc/typer/Checking.scala
+      template  non-private {} refers to private {}\n{}
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging
@@ -2119,6 +2122,9 @@ project p proscala
     error 54
       source dotc/cc/SepCheck.scala
       template  Separation failure: Illegal access to {} which is hidden by a value |of type {} that is matched in a pattern. |This type hides capabilities {}{}
+    error 55
+      source dotc/cc/CheckCaptures.scala
+      template  toplevel {} {} to be put in an object
 
   subdivision 10 transform
     summary  the transformation phases
