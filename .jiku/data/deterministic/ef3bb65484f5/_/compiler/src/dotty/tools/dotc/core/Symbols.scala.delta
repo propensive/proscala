@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 0 3 0 071e022de93c6c94037f731898960502
++           compilationUnitInfo.tastyInfo.flatMap(_.attributes.sourceFile) match
++             case Some(path) => mySource = ctx.getSourceFromTasty(path)
++             case _ =>
