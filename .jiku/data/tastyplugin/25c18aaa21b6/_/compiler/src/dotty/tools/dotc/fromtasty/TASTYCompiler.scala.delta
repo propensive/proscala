@@ -1,0 +1,29 @@
+jiku 2 patch
+
+@ 1 0 0 0ddc4ee279a390e81491694e90d5a176
++ import transform.PostTyper
++ import typer.TyperPhase
+
+@ 0 1 0 0dd8bfc8de83529d098e589902f8df02
++     List(new ReadTasty) ::
++     List(new TASTYCompiler.Passed(TyperPhase.name)) ::
++     List(new TASTYCompiler.Passed(PostTyper.name)) ::
++     Nil
+
+@ 1 0 0 000000000000007f000000000000007f
++
++ object TASTYCompiler {
++
++   /** The place in the plan of a phase of the standard compiler which a class read from
++    *  TASTy does not go through, as it is typed already. Nothing runs there. It is what a
++    *  compiler plugin's phase is ordered against (`runsAfter`, `runsBefore`), so that
++    *  the phase is put where it is in an ordinary compilation: without it, scheduling a
++    *  plugin which names the phase fails, as the plan has no phase of that name.
++    */
++   private class Passed(name: String) extends Phase {
++     def phaseName: String = name
++     override def isRunnable(using Context): Boolean = false
++     override def runOn(units: List[CompilationUnit])(using Context): List[CompilationUnit] = units
++     protected def run(using Context): Unit = ()
++   }
++ }

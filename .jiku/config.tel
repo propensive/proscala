@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent typetestgiven
+    parent interactiverun
   value
     name accessorcap
     parent anonrecheck
@@ -444,10 +444,20 @@ axis
   value
     name typetestgiven
     parent hugemethods
+  value
+    name tastyplugin
+    parent typetestgiven
+  value
+    name interactiverun
+    parent tastyplugin
 axis
   name upstream
   kind git
   prefer own
+  value
+    name bceea0b552b0
+    parent 17b5a9f7d4ee
+    commit bceea0b552b07fd519abb5b1eadbe06278d466a6
   value
     name 73957e0a02a6
     parent 08768bb3bcca

@@ -1,0 +1,15 @@
+jiku 2 patch
+
+@ 2 0 0 1923784a2875856711ec971535ac2660
++   /** Set while a test made for an import suggestion has outlasted its time, by the
++    *  timer which says so, and unset when the test has returned. It ends typing as
++    *  `isCancelled` does, and is kept apart from it so that a cancellation which
++    *  arrives during a suggestion is not unset with it.
++    */
++   @volatile var importSuggestionTimedOut = false
++
++   /** Should typing return at once: is the run cancelled, or a test made for an
++    *  import suggestion out of time?
++    */
++   def isHalted: Boolean = isCancelled || importSuggestionTimedOut
++

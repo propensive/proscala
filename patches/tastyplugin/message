@@ -1,0 +1,24 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Tue, 29 Dec 2026 22:36:24 +0100
+
+Give the TASTy compiler's plan a place for the phases a class read from TASTy does not go through
+
+The compiler which reads TASTy (`-from-tasty`) replaces the frontend with a
+phase which reads each class, so its plan has no `typer` and no `posttyper`.
+A compiler plugin's phase is ordered against phases by name, and most are put
+after one of those: scheduling the plugin failed with "key not found:
+posttyper" before anything was compiled. So no class could be compiled from
+TASTy with a plugin in the settings, the Scala Native plugin among them.
+
+The plan now has a place for `typer` and `posttyper` after the phase which
+reads the class, where nothing runs. A plugin's phase is put where it is in an
+ordinary compilation, and is given the class's tree.
+
+This is what was done for the staging compiler (issue 160).
+
+Fixes propensive/proscala issue 165.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: tastyplugin

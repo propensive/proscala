@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 06f14bc4ce40067206a5d83cf0dc8b0a
++     if ctx.run.nn.isHalted then NoMatchingImplicitsFailure

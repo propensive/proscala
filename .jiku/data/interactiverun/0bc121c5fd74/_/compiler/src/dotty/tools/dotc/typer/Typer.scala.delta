@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 0 1 0 0a4ca5a35ebed0d807ff0abb8adee2ff
++       else if ctx.run.nn.isHalted then
