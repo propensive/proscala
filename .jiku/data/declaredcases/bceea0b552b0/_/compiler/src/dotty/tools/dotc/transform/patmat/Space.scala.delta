@@ -1,0 +1,171 @@
+jiku 2 patch
+
+@ 0 1 0 01bfcf0f1a879f911ae2a61fc7f89aa5
++   def signature(unapp: TermRef, scrutineeTp0: Type, argLen: Int)(using Context): List[Type] = trace(i"signature($unapp, $scrutineeTp0, $argLen)") {
++     // what marks a declared case which is an extractor would keep type arguments from being inferred
++     val scrutineeTp = DeclaredCases.unmarked(scrutineeTp0)
+
+@ 2 0 0 1b583e81f73ed6c31a7b4eca5225c8d8
++     || {
++       // A declared case which is an extractor is all that the extractor matches.
++       val extractor = DeclaredCases.extractorOf(scrutineeTp)
++       extractor.exists && unapp.prefix.termSymbol == extractor.termSymbol && unapp.prefix =:= extractor
++     }
+
+@ 1 0 0 02b1694c8f72eadf03edc249bca1d6d0
++       case DeclaredCases(parts) => parts
+
+@ 2 0 0 1dc050ce129c070a047b6b567cec15a4
++   /** Under `-Zdeclared-cases`, the cases which a type is declared to consist of.
++    *
++    *  A sealed class says what it consists of by its children. A type which is not a class,
++    *  an opaque type above all, cannot, and its cases need not be types at all: a value, and
++    *  whatever an extractor matches. So the companion of such a type says it, in a type
++    *  member `Cases` which takes the parameters of the type:
++    *
++    *      opaque type List[+A] = ...
++    *      val Nil: List[Nothing] = ...
++    *      object `::` { def unapply[A](list: List[A]): ... }
++    *      object List { type Cases[A] = Nil.type | ::.type }
++    *
++    *  `Cases`, applied to the arguments of the type and normalized (it may be a match type,
++    *  for a type whose cases depend on its arguments), is a union, and each type of it is
++    *  one case:
++    *
++    *   - a proper subtype of the type itself, for the values of that subtype; or
++    *   - the singleton type of an extractor, for the values which it matches.
++    *
++    *  The declaration is taken on trust: nothing can check that the cases are all there is.
++    *
++    *  A case which is an extractor has no type of its own, and is the type itself refined by
++    *  a type member, named as no member can be, which is an alias of the extractor's type.
++    *  An extractor covers that type (see `covers`), and nothing else is known of it.
++    */
++   object DeclaredCases:
++     val Cases: TypeName = typeName("Cases")
++     private val Extractor: TypeName = typeName("<extractor>")
++
++     def unapply(tp: Type)(using Context): PartsExtractor =
++       val parts = apply(tp)
++       PartsExtractor(if parts.isEmpty then ListOfNoType else parts)
++
++     /** The extractor which `tp` is a declared case of, or NoType */
++     def extractorOf(tp: Type)(using Context): Type =
++       if !config.Proscala.enabled(config.Proscala.DeclaredCases) then NoType
++       else tp.member(Extractor).info match
++         case TypeAlias(extractor: TermRef) => extractor
++         case _ => NoType
++
++     /** The type which `tp` is a declared case of, if it is one which is an extractor, and
++      *  `tp` otherwise. Where the case is one part of an intersection, the other parts are
++      *  dropped with what marks it: the type arguments of an extractor are inferred from
++      *  the type it is applied to, which an intersection would leave undetermined.
++      */
++     def unmarked(tp: Type)(using Context): Type = tp match
++       case RefinedType(parent, Extractor, _) => parent
++       case AndType(tp1, tp2) =>
++         val unmarked1 = unmarked(tp1)
++         if unmarked1 ne tp1 then unmarked1
++         else
++           val unmarked2 = unmarked(tp2)
++           if unmarked2 ne tp2 then unmarked2 else tp
++       case _ => tp
++
++     /** The type member `Cases` of the companion of the type `tycon` refers to, or NoType */
++     def declaration(tycon: TypeRef)(using Context): Type =
++       val sym = tycon.symbol
++       // A top-level type which is not a class is a member of a package object, and its
++       // companion a member of the package.
++       val prefix = if sym.owner.isPackageObject then sym.owner.owner.thisType else tycon.prefix
++       if !sym.exists || sym.is(TypeParam) || (prefix eq NoPrefix) then NoType
++       else
++         val companion = prefix.member(sym.name.toTermName).suchThat(_.is(Module))
++         if !companion.exists then NoType
++         else
++           val cases = prefix.select(companion.symbol).member(Cases).suchThat(_.isAliasType)
++           if cases.exists then prefix.select(companion.symbol).select(cases.symbol) else NoType
++
++     /** The types in the union `tp`, which may be an alias of one */
++     def disjuncts(tp: Type)(using Context): List[Type] = tp.dealias match
++       case OrType(tp1, tp2) => disjuncts(tp1) ::: disjuncts(tp2)
++       case _ => tp :: Nil
++
++     /** Is `tp` the singleton type of an extractor? */
++     def isExtractor(tp: Type)(using Context): Boolean = tp match
++       case tp: TermRef =>
++         tp.isStable && (tp.member(nme.unapply).exists || tp.member(nme.unapplySeq).exists)
++       case _ => false
++
++     /** Is `part` a case of `tp` which is a type: a subtype of it, and not `tp` itself,
++      *  which would consist of itself?
++      */
++     def isSubtypeCase(part: Type, tp: Type)(using Context): Boolean =
++       part <:< tp && !(tp <:< part)
++
++     /** Warn of a case which `sym` declares, if it is a declaration of cases, and which is
++      *  neither kind of case: such a declaration declares nothing. What a match type
++      *  declares is not looked at, as its cases are cases only of the types it matches.
++      */
++     def checkDeclaration(sym: Symbol, pos: SrcPos)(using Context): Unit =
++       if config.Proscala.enabled(config.Proscala.DeclaredCases)
++         && sym.name == Cases && sym.isAliasType && sym.owner.is(ModuleClass)
++       then
++         val module = sym.owner.sourceModule
++         val tycon = module.owner.thisType.member(module.name.toTypeName).symbol
++         if tycon.exists && declaration(tycon.typeRef).typeSymbol == sym then
++           val (tp, body) = sym.info.hiBound match
++             case lambda: HKTypeLambda => (tycon.typeRef.appliedTo(lambda.paramRefs), lambda.resType)
++             case body => (tycon.typeRef, body)
++           if sym.typeRef.typeParams.length != tycon.typeRef.typeParams.length then
++             report.warning(
++               em"The cases of $tycon are not declared: ${sym.showLocated} must take the parameters of $tycon.",
++               pos)
++           else if !body.dealias.isInstanceOf[MatchType] then
++             for part <- disjuncts(body) if !isSubtypeCase(part, tp) && !isExtractor(part) do
++               report.warning(
++                 em"The cases of $tycon are not declared: $part is neither a proper subtype of $tp nor the singleton type of an extractor.",
++                 pos)
++
++     /** The cases `tp` is declared to consist of, or Nil if none are declared, or what is
++      *  declared is not understood: a match type which does not reduce, or a type which is
++      *  neither kind of case.
++      */
++     def apply(tp: Type)(using Context): List[Type] =
++       if !config.Proscala.enabled(config.Proscala.DeclaredCases) then Nil
++       else
++         val (tycon, args) = tp match
++           case AppliedType(tycon: TypeRef, args) => (tycon, args)
++           case tp: TypeRef => (tp, Nil)
++           case _ => (NoType, Nil)
++         tycon match
++           case tycon: TypeRef =>
++             val cases = declaration(tycon)
++             if !cases.exists || cases.typeParams.length != args.length then Nil
++             else
++               val parts = disjuncts(cases.appliedTo(args).dealias.normalized).map: part =>
++                 if part.isInstanceOf[MatchType] || part.isError then NoType
++                 else if isSubtypeCase(part, tp) then part
++                 else if isExtractor(part) then RefinedType(tp, Extractor, TypeAlias(part))
++                 else NoType
++               if parts.forall(_.exists) then parts else Nil
++           case _ => Nil
++   end DeclaredCases
++
+
+@ 1 0 0 0b43aea4cf043f211eef308a34677c7f
++       case Typ(tp, _) if DeclaredCases.extractorOf(tp).exists =>
++         // a declared case which is an extractor: what it matches, as far as its arity is known
++         val extractor = DeclaredCases.extractorOf(tp).asInstanceOf[TermRef]
++         val arity = extractor.member(nme.unapply) match
++           case unapply: Denotations.SingleDenotation if unapply.exists =>
++             signature(extractor.select(unapply.symbol).asInstanceOf[TermRef], tp, 1) match
++               case Nil => 0
++               case getTp :: Nil => productSelectorTypes(getTp, NoSourcePosition).length.max(1)
++               case sig => sig.length
++           case _ => -1
++         extractor.symbol.typeRef.show
++         + (if arity < 0 then "(_*)" else List.fill(arity)("_").mkString("(", ", ", ")"))
+
+@ 1 1 0 0eb0c106742b581515731f6b3d12a9c3
++       }) ||
++       DeclaredCases(tpw).nonEmpty

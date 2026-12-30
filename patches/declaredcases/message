@@ -1,0 +1,53 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 30 Dec 2026 10:56:44 +0100
+
+Check a match against the cases a type's companion declares it to consist of
+
+The exhaustivity check knows what a type consists of where the language says
+it: the children of a sealed class, the parts of a union, the values of an
+enum. A type which is not a class says nothing, and an opaque type is the
+case which matters: its cases need not be types at all, but a value and
+whatever an extractor matches,
+
+    opaque type List[+A] = ...
+    val Nil: List[Nothing] = ...
+    object `::` { def unapply[A](list: List[A]): ... }
+
+so that a match with `case Nil` and `case _ :: _` is all there is, and the
+check, where `-Ycheck-all-patmat` has it look at all, reports that it would
+fail on `_: List[A]`.
+
+Under `-Zdeclared-cases` the companion of a type says what it consists of,
+in a type member `Cases` which takes the parameters of the type:
+
+    object List { type Cases[A] = Nil.type | ::.type }
+
+Applied to the arguments of the type matched on, and normalized, it is a
+union, of which each type is one case: a proper subtype of the type, for the
+values of that subtype, or the singleton type of an extractor, for the values
+the extractor matches. Being an ordinary type it may be a match type, for a
+type whose cases depend on its arguments; one which does not reduce declares
+nothing.
+
+`SpaceEngine.decompose` takes the cases for the parts of such a type, after
+everything it knew already, and a match on the type is checked as one on a
+sealed class is, without `-Ycheck-all-patmat`. A case which is an extractor
+has no type, and the parts are types: it is the type itself, refined by a
+type member which no source can name and which is an alias of the
+extractor's type. `covers` takes the extractor to cover that type, as an
+irrefutable extractor covers the type it is applied to, and what was already
+there subtracts the patterns which use the extractor from it. `signature`
+drops the mark, which would keep the extractor's type arguments from being
+inferred, and a counter-example shows such a case as the extractor applied.
+
+The declaration is taken on trust, as nothing can check that the cases are
+all there is. PostTyper warns of one which is not understood, and so
+declares nothing: one which does not take the type's parameters, or names
+what is neither kind of case.
+
+The third symptom of propensive/proscala issue 51.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: declaredcases

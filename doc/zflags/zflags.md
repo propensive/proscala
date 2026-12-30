@@ -70,6 +70,7 @@ The names, one per gated patch:
 | `-Zbare-patterns` | [bareany-equality-patterns](../bareany-equality-patterns/bareany-equality-patterns.md) | a stable-identifier pattern matched by the `==` in scope where it is written, in place of `equals` |
 | `-Zbolt-codes` | [boltcodes](../boltcodes/boltcodes.md) | every error and warning labelled with its bolt code |
 | `-Zcheck-inlined-closures` | [inlinedclosures](../inlinedclosures/inlinedclosures.md) | bodies of closures inlined from compiled code capture-checked |
+| `-Zdeclared-cases` | [declaredcases](../declaredcases/declaredcases.md) | a match checked for exhaustivity against the cases a type's companion declares |
 | `-Zdeterministic` | [deterministic](../deterministic/deterministic.md) | output independent of source order, working directory and other compilations in the JVM |
 | `-Zdiagnostic-givens` | [searchdiag](../searchdiag/searchdiag.md) | an `@internal.diagnostic` given's errors become the search-failure message |
 | `-Zdistinct-unions` | [distinctunion](../distinctunion/distinctunion.md) | a warning where a union is formed of types which cannot be told apart |

@@ -2534,6 +2534,12 @@ project p proscala
     error 135
       source dotc/transform/CheckDistinctUnions.scala
       template  {} and {} cannot be told apart at runtime as members of a union: {}
+    error 136
+      source dotc/transform/patmat/Space.scala
+      template  The cases of {} are not declared: {} must take the parameters of {}.
+    error 137
+      source dotc/transform/patmat/Space.scala
+      template  The cases of {} are not declared: {} is neither a proper subtype of {} nor the singleton type of an extractor.
 
   subdivision 11 backend
     summary  the JVM backend
