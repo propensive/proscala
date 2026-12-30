@@ -102,9 +102,9 @@ is given the wildcard for its type, and the code which asked for the type may no
 expect that: an application whose function was left untyped throws
 `java.lang.Error: unexpected type` (`Applications.handleUnexpectedFunType`),
 about once in fifty cancellations of the reproduction's file. `compile` takes
-whatever a cancelled run throws, short of a `VirtualMachineError`, for the
-cancellation, and answers `Cancelled`; what a run which was not cancelled throws
-is thrown as before.
+whatever a cancelled run throws, unless it is fatal (`scala.util.control.NonFatal`),
+for the cancellation, and answers `Cancelled`; what a run which was not cancelled
+throws is thrown as before.
 
 A cancelled run leaves the compiler fit for the next: the reproduction types the
 same file again in the same driver, with no errors, and does so after sixty runs
