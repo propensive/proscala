@@ -1,0 +1,32 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 30 Dec 2026 14:27:59 +0100
+
+Parse capture sets and `with` types without the definitions, and say which sources could not be outlined
+
+`LogicalPackagesProvider` outlines every source on the source path, to learn
+which packages there are, while the compiler's context is being set up: the
+platform asks for the package before the definitions are initialized. Three
+helpers which the parser calls asked the definitions for a symbol all the
+same: `makeRetainsAnnot` for `Nothing`, which stands for the empty capture
+set of `T^{}`; `makeOrType` for the union which joins the references of
+`T^{a, b}`; `makeAndType` for the intersection which `A with B` is. Each
+threw a `NullPointerException` there, and the provider caught every exception
+and said nothing. So a source with one of those in a signature was left out,
+and every other source which named a class of it had "Not found".
+
+The helpers now write `_root_.scala.Nothing`, `_root_.scala.|` and
+`_root_.scala.&`, as the parser's other helpers write what they mean, and the
+typer finds the same symbols.
+
+The provider keeps what it could not outline, with what was thrown
+(`failures`), and gives one warning which names each source. That shows at
+once what is left: no Java source can be outlined before the definitions are
+ready, as the Java parser asks them for the types of `int`, `void` and
+`Object`. That is as it was, and is not mended here.
+
+propensive/proscala issue 172.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: outlineparse

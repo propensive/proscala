@@ -1,0 +1,32 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 30 Dec 2026 14:27:59 +0100
+
+Fail plainly when a compiler has no run left, and say how many it has
+
+A period keeps the number of its run in a fixed number of bits: sixteen since
+upstream #27006, so that the last run is number 65,535, and seventeen before
+it. `Compiler.nextRunId` counted past them. Since #27006 the run after the
+last was given a number which reads back as `NoRunId`, and threw a
+`NullPointerException` from `NamedType.stableInRunSymbol`; every run after
+that threw an `AssertionError` from `SingleDenotation.updateValidity`. Before
+it the numbers ran on into the sign of the period, and it was the run after
+number 262,143 which threw. Neither error says that the runs are used up, and
+neither is a `FatalError`, so an `InteractiveDriver` which is kept for long
+enough, as a language server keeps one, passed them to its caller.
+
+`nextRunId` now throws `Compiler.RunsExhausted`, a `FatalError` which says
+what happened, in place of numbering a run past `Periods.MaxPossibleRunId`.
+It leaves the count where it was, so each later run fails the same way, and
+it is handled wherever a `FatalError` is: `InteractiveDriver.compile` returns
+`Failed` with it.
+
+`Compiler.runsLeft` and `InteractiveDriver.runsLeft` say how many runs can
+still be made, so that whoever keeps a driver can replace it in time without
+a count of their own.
+
+propensive/proscala issue 171.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: runsleft

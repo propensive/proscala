@@ -1,0 +1,25 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 30 Dec 2026 14:27:59 +0100
+
+Empty the compiler's map of magic headers between runs
+
+`ContextBase.magicHeaderCache` (upstream #25706) remembers, for each source,
+whether it has a `-Ymagic-offset-header` line. A source is added the first
+time a position in it is asked for, whether or not the option is given, and
+nothing took one out: `ContextBase.reset()`, which `Compiler.newRun` calls
+before every run but the first, empties `sources` and `files`, which are
+declared beside the map, and not the map.
+
+So a compiler which is kept between runs, as an `InteractiveDriver`'s is,
+held every source it had given a position in, each with its text: every
+version of a file which a language server had typed.
+
+`reset()` now empties the map too. An entry is made again when it is next
+asked for, from the source's text and the option alone.
+
+propensive/proscala issue 170.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: headercache
