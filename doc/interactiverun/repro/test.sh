@@ -16,6 +16,7 @@ with_feature() {
     'the cancelled run says it was cancelled' \
     "the file's trees are those of the run before" \
     'the same file then finished without errors' \
+    'runs cancelled at any moment were cancelled or had finished' \
     'a run which met a fatal error says so' \
     'a run cancelled during an import suggestion says it was cancelled'
   do printf '%s\n' "$OUTPUT" | grep -qx "ok: $line" || fail "not shown: $line"

@@ -97,8 +97,18 @@ Import suggestions have a flag of their own, `Run.importSuggestionTimedOut`, and
 the typer and implicit search end on either, `Run.isHalted`. Nothing sets
 `isCancelled` back.
 
+A cancelled run throws nothing. What the typer has not reached when it is halted
+is given the wildcard for its type, and the code which asked for the type may not
+expect that: an application whose function was left untyped throws
+`java.lang.Error: unexpected type` (`Applications.handleUnexpectedFunType`),
+about once in fifty cancellations of the reproduction's file. `compile` takes
+whatever a cancelled run throws, short of a `VirtualMachineError`, for the
+cancellation, and answers `Cancelled`; what a run which was not cancelled throws
+is thrown as before.
+
 A cancelled run leaves the compiler fit for the next: the reproduction types the
-same file again in the same driver, with no errors.
+same file again in the same driver, with no errors, and does so after sixty runs
+cancelled at different moments.
 
 ## What it does not do
 

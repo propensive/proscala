@@ -43,6 +43,11 @@ jiku 2 patch
 +     val run = myRun
 +     if run != null then run.isCancelled = true
 +
++   /** Is a run in progress, and cancelled? */
++   private def isCancelledRun: Boolean =
++     val run = myRun
++     run != null && run.isCancelled
++
 +   def compile(uri: URI, sourceCode: String): InteractiveDriver.Outcome =
 +     compile(uri, SourceFile.virtual(uri, sourceCode))
 +
@@ -77,6 +82,13 @@ jiku 2 patch
 
 @ 0 3 0 1fa7d8125177876907c5c5eb894d1783
 +         InteractiveDriver.Outcome.Failed(ex)
++       // What typing has not reached when a run is cancelled is given the wildcard for
++       // its type, which the code that asked for it may not expect, and may throw on
++       // (as `Applications.handleUnexpectedFunType` does). Whatever a cancelled run
++       // throws is therefore taken for the cancellation.
++       case ex: Throwable if isCancelledRun && !ex.isInstanceOf[VirtualMachineError] =>
++         myCtx = previousCtx
++         InteractiveDriver.Outcome.Cancelled
 +     } finally myRun = null
 
 @ 2 0 0 12a8f015fd7eac3f09dc2629384da3dd
