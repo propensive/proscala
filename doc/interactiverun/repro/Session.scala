@@ -108,9 +108,21 @@ object Repro:
     check("the file's trees are those of the run before")(session.openedTrees(file) eq trees)
     check("the file's source is that of the run before")(session.openedFiles(file) eq source)
 
-    val again = session.compile(file, slow("Slow", size))
+    val (again, warm) = timed(session.compile(file, slow("Slow", size)))
     check("the same file then finished without errors")(again == Outcome.Finished(Nil))
     check("and its trees are new")(session.openedTrees(file) ne trees)
+
+    // 2a. runs cancelled wherever typing has got to. What a cancelled typer has not
+    // reached has the wildcard for its type, and the code which asked for it may throw
+    // on that (`java.lang.Error: unexpected type`, from an application whose function
+    // was not typed): such a run is cancelled too, and throws nothing. A run the
+    // cancellation comes too late for has finished.
+    val outcomes = (0 until 60).map: n =>
+      session.cancelled(file, slow("Slow", size), (n*7919L)%(warm/3 + 1))(0)
+    println(s"of 60 runs cancelled at different moments, ${outcomes.count(_ == Outcome.Cancelled)} were cancelled")
+    check("runs cancelled at any moment were cancelled or had finished"):
+      outcomes.forall(outcome => outcome == Outcome.Cancelled || outcome == Outcome.Finished(Nil))
+    check("and the file then finished without errors")(session.compile(file, slow("Slow", size)) == Outcome.Finished(Nil))
 
     // 3. a run which meets a fatal error
     session.failing = true

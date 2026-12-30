@@ -27,6 +27,9 @@ ok: the file's trees are those of the run before
 ok: the file's source is that of the run before
 ok: the same file then finished without errors
 ok: and its trees are new
+of 60 runs cancelled at different moments, 60 were cancelled
+ok: runs cancelled at any moment were cancelled or had finished
+ok: and the file then finished without errors
 unhandled exception while running parsed on /Slow.scala
 ok: a run which met a fatal error says so
 ok: and the file's trees are those of the run before
@@ -40,6 +43,15 @@ Without the patch `Session.scala` does not compile: `InteractiveDriver` has no
 `compile`, no `cancel` and no `Outcome`, and the `newCompiler` it inherits is
 not what makes its compiler. So there is nothing to run against upstream's
 compiler, and the spec has no `without_feature`.
+
+The sixty runs are cancelled at different moments because what a cancelled run
+does depends on where typing has got to. Without the patch's handling of it, about
+one in fifty of them ends the program:
+
+```
+java.lang.Error: unexpected type.
+	at dotty.tools.dotc.typer.Applications.handleUnexpectedFunType(Applications.scala:1606)
+```
 
 The last check is of the patch's change to import suggestions. With the rest of
 the patch and without that change, the run fails there:

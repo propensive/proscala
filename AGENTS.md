@@ -536,7 +536,9 @@ compiler instead (fetched with `cs`), which must show the bug: it proves that a
 reproduction reproduces, and, run against a newer upstream, reveals a patch that
 upstream has made unnecessary. The release workflow runs `bin/proscala-test` on
 every target before releasing anything, and the Coverage workflow on its builds
-of upstream `main` and `lts-3.9`.
+of upstream `main` and `lts-3.9`. Both build with JDK 21 and run the tests on
+JDK 25: a reproduction may need a newer JDK than the build does (`permitlazy`'s
+needs 25), and skips itself on an older one.
 
 ### Bolt codes: `bin/proscala-bolt`
 
