@@ -85,8 +85,8 @@ jiku 2 patch
 +       // What typing has not reached when a run is cancelled is given the wildcard for
 +       // its type, which the code that asked for it may not expect, and may throw on
 +       // (as `Applications.handleUnexpectedFunType` does). Whatever a cancelled run
-+       // throws is therefore taken for the cancellation.
-+       case ex: Throwable if isCancelledRun && !ex.isInstanceOf[VirtualMachineError] =>
++       // throws, unless it is fatal, is therefore taken for the cancellation.
++       case scala.util.control.NonFatal(_) if isCancelledRun =>
 +         myCtx = previousCtx
 +         InteractiveDriver.Outcome.Cancelled
 +     } finally myRun = null
