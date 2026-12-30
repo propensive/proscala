@@ -166,11 +166,16 @@ jobs:
           path: ~/.cache/burdock
           key: jiku-${{ hashFiles('etc/jiku-version') }}
 
+      # Two JDKs: the distribution is built with 21, the last named and so the default;
+      # the patches are tested on 25, which some reproductions need (they are skipped
+      # on anything older).
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: |
+            25
+            21
 
       # The commit, not the spec: `main` may have moved on since the tag was cut.
       - name: Build the source tree
@@ -215,7 +220,7 @@ jobs:
       # Every patch's executable reproduction and its own tests, against the
       # compiler just built: a target whose patches misbehave is not released.
       - name: Test the patches
-        run: bin/proscala-test worktrees/dist
+        run: PATH="$JAVA_HOME_25_X64/bin:$PATH" bin/proscala-test worktrees/dist
 
       - uses: actions/upload-artifact@v4
         with:
