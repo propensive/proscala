@@ -1,0 +1,40 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Wed, 30 Dec 2026 15:54:29 +0100
+
+Do not let a stale symbol keep the denotation of the symbol which replaced it
+
+In a compiler which is kept between runs, as an `InteractiveDriver`'s is, a
+source which is typed again gets new symbols, and a symbol of the version
+before is stale. When a stale symbol is asked for its denotation it is
+brought forward: `SingleDenotation.bringForward` finds the symbol of the same
+name which its owner has now, and answers with that symbol's denotation.
+
+`Symbol.recomputeDenot` stored the answer as the stale symbol's own
+`lastDenot`. A denotation holds its symbol, so the stale symbol then held the
+one which replaced it; and that symbol, replaced in its turn by the next run
+and asked for once, held the one after. It is asked for in every run. A type
+which names a class nested in an object, in the signature of a definition of
+another source, has the class as the last run left it, and to see whether
+that is still valid it asks the class's owner, the object of the version
+before, for its denotation. So the chain had a link for every run.
+Whatever held a symbol of one early version, and a type in the
+tree of another source is enough, held every version typed since, each with
+its members and, under `-Yretain-trees`, their trees: 1.5 KB for each line of
+the source, each run, until the driver was let go.
+
+A denotation which belongs to another symbol is no longer stored. The stale
+symbol keeps its own, and looks up what stands in its place each time it is
+asked, so it answers as before and holds nothing newer than itself.
+
+Only a symbol which has been replaced is affected, which there is only where
+stale symbols are accepted: in interactive mode and under `-Ytest-pickler`.
+One answer changes: `isDefinedInCurrentRun` was true of a replaced symbol
+once it had been asked for its denotation, and is now false, as
+`isValidInCurrentRun` always was.
+
+propensive/proscala issue 173.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: stalechain

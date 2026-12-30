@@ -1,0 +1,10 @@
+jiku 2 patch
+
+@ 0 1 0 1aae94e2b0e5bef90e2b993b79c17250
++           scalaDot(tpnme.Nothing)
+
+@ 0 1 0 080b7204994aab2907d2caa5b68578ab
++     AppliedTypeTree(scalaDot(tpnme.AND), left :: right :: Nil)
+
+@ 0 1 0 0c88de2e39a577160812e1a14291b0b2
++     AppliedTypeTree(scalaDot(tpnme.OR), left :: right :: Nil)

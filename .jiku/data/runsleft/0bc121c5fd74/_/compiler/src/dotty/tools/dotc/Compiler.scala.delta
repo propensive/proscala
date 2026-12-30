@@ -1,0 +1,12 @@
+jiku 2 patch
+
+@ 1 0 0 000000000000007f000000000000007f
++
++ object Compiler:
++
++   /** Thrown by `Compiler.newRun` when the compiler has no run left to make: a period keeps
++    *  the number of its run in `Periods.RunWidth` bits. The compiler is as it was, and every later
++    *  `newRun` throws the same; a new compiler, or a new driver, has all its runs.
++    */
++   class RunsExhausted extends FatalError(
++     s"this compiler has used up its runs: a compiler numbers its runs up to ${Periods.MaxPossibleRunId}, and a new compiler is needed for another")

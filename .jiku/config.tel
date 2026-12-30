@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent declaredcases
+    parent stalechain
   value
     name accessorcap
     parent anonrecheck
@@ -453,6 +453,18 @@ axis
   value
     name declaredcases
     parent interactiverun
+  value
+    name headercache
+    parent declaredcases
+  value
+    name runsleft
+    parent headercache
+  value
+    name outlineparse
+    parent runsleft
+  value
+    name stalechain
+    parent outlineparse
 axis
   name upstream
   kind git

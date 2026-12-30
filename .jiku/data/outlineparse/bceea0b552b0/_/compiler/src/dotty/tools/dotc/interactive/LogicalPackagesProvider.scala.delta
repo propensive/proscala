@@ -1,0 +1,49 @@
+jiku 2 patch
+
+@ 1 0 0 048fcbc3d01f55e402caf1f50a55a5a2
++ import dotty.tools.dotc.core.Decorators.em
+
+@ 1 0 0 1850975e54aa134f0f707a4a90d64970
++ import dotty.tools.dotc.report
+
+@ 1 0 0 0c72f0c2c6dda1d606649788fba424e8
++   import LogicalPackagesProvider.Failure
++
++   private var myFailures: List[Failure] = Nil
++
++   /** The sources which `root` could not outline, and so left out of the package it made,
++    *  each with what its parser threw. A source of which nothing is known is not found
++    *  when another source names a class of it.
++    */
++   def failures: List[Failure] = myFailures
++
++   private def failed(sourceFile: SourceFile, error: Exception): Unit =
++     myFailures = myFailures :+ Failure(sourceFile, error)
++
+
+@ 1 0 0 1ef2ebaf166e0f6a1c2cd509bcb37701
++    * A source which cannot be parsed is left out, and is among `failures`; one warning names
++    * them all.
+
+@ 1 0 0 0fc9027af55465d207a2321d03aa6738
++     myFailures = Nil
+
+@ 0 2 0 0f2f8fb599bed1470762c2be2a4ec8a3
++         case e: Exception => failed(sourceFile, e)
++     if myFailures.nonEmpty then
++       val sources = myFailures.map(failure => s"\n  ${failure.source.path}: ${failure.error}").mkString
++       report.warning(
++         em"Sources which could not be outlined are left out of the source path, and nothing they define will be found:$sources")
+
+@ 4 2 0 1218e1c55e3ad506153088d71cb34120
++       case e: Exception => failed(sourceFile, e)
+
+@ 4 2 0 14ffba6d31844828056e513c817d263c
++       case e: Exception => failed(sourceFile, e)
+
+@ 1 0 0 000000000000007f000000000000007f
++
++ object LogicalPackagesProvider:
++
++   /** A source which could not be outlined, with what its parser threw. */
++   final case class Failure(source: SourceFile, error: Exception)

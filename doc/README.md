@@ -76,6 +76,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [fuelslots](fuelslots/fuelslots.md) | Give an uninitialized `ContextBase` the default fuel for recursive operations | 3.10 | bug fix (crash) | yes | always on |
 | [givencache](givencache/givencache.md) | Keep given aliases cached when capture checking is enabled | 3.9 | bug fix (crash) | yes | always on |
 | [givenprefix](givenprefix/givenprefix.md) | Seal package-object prefixes on implicit candidate references | 3.9, 3.10 | bug fix | yes | `-Zgiven-prefixes` |
+| [headercache](headercache/headercache.md) | Empty the compiler's map of magic headers between runs, so a kept compiler does not hold every source it has given a position in | 3.9, 3.10 | bug fix | yes | always on |
 | [hugemethods](hugemethods/hugemethods.md) | `-Zhuge-methods`: warn of each method whose bytecode is too long for HotSpot to compile | 3.9, 3.10 | feature | yes | `-Zhuge-methods` |
 | [iarraypure](iarraypure/iarraypure.md) | Treat `IArray` as pure under capture checking | 3.9, 3.10 | bug fix | yes | `-Zpure-iarrays` |
 | [iarraypure-mutalias](iarraypure-mutalias/iarraypure-mutalias.md) | Classify opaque aliases over mutable types under capture checking | 3.9, 3.10 | bug fix | yes | `-Zopaque-mutability` |
@@ -111,6 +112,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [movestatics](movestatics/movestatics.md) | Test a symbol's owner before its annotations in `MoveStatics` | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [nullreceiver](nullreceiver/nullreceiver.md) | Widen bottom-typed call receivers to Object in the backend | 3.9 | bug fix (crash) | yes | always on |
 | [opaqueself](opaqueself/opaqueself.md) | Keep the implied capture set out of an opaque alias seen in its scope | 3.9, 3.10 | bug fix | yes | always on |
+| [outlineparse](outlineparse/outlineparse.md) | Keep a source with `T^{}`, `T^{a, b}` or `A with B` in a signature on the logical source path, and warn of the sources which could not be outlined | 3.9, 3.10 | bug fix | yes | always on |
 | [overridevars](overridevars/overridevars.md) | Unify the capture variables of an overriding method's parameters | 3.9, 3.10 | bug fix | yes (2: `repro`, `repro-sam`) | always on |
 | [parenarrow](parenarrow/parenarrow.md) | Forget a parenthesized type's elements once it is not a parameter list | 3.9 | bug fix (crash) | yes | always on |
 | [permitlazy](permitlazy/permitlazy.md) | Lazy resolution of permitted subclasses in classfile parsing | 3.9 | bug fix | yes | always on |
@@ -127,6 +129,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [retainbounds](retainbounds/retainbounds.md) | Sanitize `TypeBounds` in `@retains` arguments to the top capability | 3.9, 3.10 | bug fix | yes | `-Zretains-bounds` |
 | [returnavoid](returnavoid/returnavoid.md) | Avoid only pattern-bound term symbols in rechecked returns | 3.9 | bug fix | yes | always on |
 | [rootclassify](rootclassify/rootclassify.md) | Give a differently-classified fresh capability its own root | 3.9 | bug fix | yes | always on |
+| [runsleft](runsleft/runsleft.md) | Refuse the run after the last a compiler can number with an error which says so, and let a compiler and an `InteractiveDriver` say how many runs are left | 3.9, 3.10 | bug fix (crash) | yes | always on |
 | [sambox](sambox/sambox.md) | Capability-implied captures on SAM anonymous-class type members | 3.9, 3.10 | bug fix | yes | always on |
 | [samcheck](samcheck/samcheck.md) | Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for | 3.9 | bug fix | yes | `-Zcheck-sam-closures` |
 | [samstateful](samstateful/samstateful.md) | Read-only views of constant method-result capture sets | 3.9 | bug fix | yes | always on |
@@ -169,6 +172,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [macrosummon](macrosummon/macrosummon.md) | Count what a macro finds by implicit search as a use of the import which brought it into scope | 3.9, 3.10 | bug fix (spurious warning) | yes | always on |
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
+| [stalechain](stalechain/stalechain.md) | Do not let a stale symbol keep the denotation of the symbol which replaced it, so a kept `InteractiveDriver` does not hold every version of a source it has typed | 3.9, 3.10 | bug fix | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9 | bug fix | yes | always on |

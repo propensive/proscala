@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 2 0 0 06a039e0c16d192602eea31b7f7bb452
++   /** The number of runs which this driver can still make. With none left, `compile`
++    *  returns `Failed` with a `Compiler.RunsExhausted`, and a new driver is needed.
++    */
++   def runsLeft: Int = compiler.runsLeft
++

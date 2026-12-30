@@ -369,6 +369,9 @@ project p proscala
     error 38
       source dotc/semanticdb/TypeOps.scala
       text  Internal error in extracting SemanticDB while compiling {}: {}
+    error 39
+      source dotc/interactive/LogicalPackagesProvider.scala
+      template  Sources which could not be outlined are left out of the source path, and nothing they define will be found:{}
 
   subdivision 4 parsing
     summary  scanners and parsers
