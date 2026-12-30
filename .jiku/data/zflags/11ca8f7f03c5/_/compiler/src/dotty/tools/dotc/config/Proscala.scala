@@ -29,6 +29,8 @@ object Proscala:
       "Capture-check the bodies of closures inlined from compiled code.")
     case SamClosures extends Feature("check-sam-closures", "samcheck",
       "Capture-check a lambda for a single-abstract-method trait as the anonymous class it stands for.")
+    case DeclaredCases extends Feature("declared-cases", "declaredcases",
+      "Check a match on a type for exhaustivity against the cases its companion declares it to consist of, as its type member Cases.")
     case Deterministic extends Feature("deterministic", "deterministic",
       "Make the output independent of the order of the sources, the working directory and other compilations in the JVM.")
     case DiagnosticGivens extends Feature("diagnostic-givens", "searchdiag",

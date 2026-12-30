@@ -1,0 +1,4 @@
+jiku 2 patch
+
+@ 1 0 0 1859e0218e04c1da13324e2fb757da50
++             patmat.SpaceEngine.DeclaredCases.checkDeclaration(sym, tree.srcPos)

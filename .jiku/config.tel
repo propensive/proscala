@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent interactiverun
+    parent declaredcases
   value
     name accessorcap
     parent anonrecheck
@@ -450,6 +450,9 @@ axis
   value
     name interactiverun
     parent tastyplugin
+  value
+    name declaredcases
+    parent interactiverun
 axis
   name upstream
   kind git
