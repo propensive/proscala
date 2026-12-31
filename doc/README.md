@@ -59,7 +59,6 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [boxcycle](boxcycle/boxcycle.md) | Guard against cyclic types in `boxDeeply` | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [castbox](castbox/castbox.md) | Box opaque-external type arguments in cast type applications | 3.9 | bug fix | yes | always on |
 | [classifiermeet](classifiermeet/classifiermeet.md) | Accept a declared meet of two unrelated classifiers | 3.9, 3.10 | feature | yes | always on |
-| [cleanuppackage](cleanuppackage/cleanuppackage.md) | Leave packages as they are when an `InteractiveDriver` cleans up after a run, so a driver with `SpecializeInlineTraits` does not lose the empty package | 3.10 | bug fix (crash) | yes | always on |
 | [closurerecheck](closurerecheck/closurerecheck.md) | Do not recheck a closure its completer has checked | 3.10 | bug fix | FIXME | always on |
 | [ctxresult](ctxresult/ctxresult.md) | Context-result closures level-checked at the method's level | 3.9, 3.10 | bug fix | yes | always on |
 | [cyclicctx](cyclicctx/cyclicctx.md) | Render an escaped type error in the context it was raised in | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
@@ -175,6 +174,9 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [warmsetup](warmsetup/warmsetup.md) | Have capture checking's `Setup` transform a library symbol which an earlier run of the same compiler, without capture checking, had already taken past it | 3.9, 3.10 | bug fix | yes | always on |
 | [warmretains](warmretains/warmretains.md) | Keep the capture sets written in a library method's signature when a run without capture checking is the first to use it | 3.9, 3.10 | bug fix | yes | always on |
 | [stalechain](stalechain/stalechain.md) | Do not let a stale symbol keep the denotation of the symbol which replaced it, so a kept `InteractiveDriver` does not hold every version of a source it has typed | 3.9, 3.10 | bug fix | yes | always on |
+| [cleanupsource](cleanupsource/cleanupsource.md) | Give an error only to a definition of the source when an `InteractiveDriver` cleans up after a run, so a symbol no source defines, such as `scala.Unit` or the empty package, is not lost for the life of the driver | 3.9, 3.10 | bug fix (crash) | yes (2: `repro`, `repro2`) | always on |
+| [replacedsource](replacedsource/replacedsource.md) | Have a version of a source which has been typed again let go of what it holds, so a kept `InteractiveDriver` does not hold every version of two sources which refer to each other | 3.9, 3.10 | bug fix | yes | always on |
+| [interactiverun-stoppedrun](interactiverun-stoppedrun/interactiverun-stoppedrun.md) | Put back what a run of an `InteractiveDriver` which did not finish replaced in its packages, so a cancelled run does not give other sources errors they do not have | 3.9, 3.10 | bug fix (spurious error) | yes | always on |
 | [staleread](staleread/staleread.md) | Tolerate reading newer denotations from stale run contexts | 3.9 | bug fix (crash) | yes | always on |
 | [tastybackquote](tastybackquote/tastybackquote.md) | Mark the stable identifiers of a pattern read from TASTy as backquoted | 3.9, 3.10 | bug fix | yes | always on |
 | [tastyattrs](tastyattrs/tastyattrs.md) | Compile a unit read from TASTy with the language settings it was compiled with | 3.9 | bug fix | yes | always on |

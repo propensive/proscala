@@ -1,0 +1,11 @@
+jiku 2 patch
+
+@ 2 0 0 1923784a2875856711ec971535ac2660
++   /** Where an interactive driver has asked for it, by giving a buffer, what this run has
++    *  taken out of a package and what it has entered in one, in the order it did so. The
++    *  driver undoes them if the run does not finish. Each is the package's class, the
++    *  symbol taken out and the symbol entered, either of which may be absent, and the
++    *  completer the entered symbol had then.
++    */
++   private[dotc] var packageChanges: mutable.ArrayBuffer[(Symbol, Symbol, Symbol, Types.Type)] | Null = null
++

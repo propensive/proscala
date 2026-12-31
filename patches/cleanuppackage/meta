@@ -1,1 +1,0 @@
-needed-from   439b249b1e2629e22c0bab7c4a2c13d1850c3714   # upstream #27612 (Trait Specialization MegaPhase) made `SpecializeInlineTraits` put a unit within `package <empty>`, which is what leaves the reference `cleanup` spoils

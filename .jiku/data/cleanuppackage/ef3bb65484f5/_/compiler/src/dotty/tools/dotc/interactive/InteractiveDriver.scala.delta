@@ -1,8 +1,0 @@
-jiku 2 patch
-
-@ 0 1 0 16d7edc334932c5a0b5d563ad356c780
-+         // A package is left as it is. It is no definition of the source, and its completer
-+         // holds no run; an error in its place would be the package's info for as long as
-+         // the driver lives. A phase can leave a reference to a package which nothing has
-+         // completed, as `SpecializeInlineTraits` does to the empty package.
-+         if (t.symbol.exists && t.hasType && !t.symbol.is(Flags.Package)) {

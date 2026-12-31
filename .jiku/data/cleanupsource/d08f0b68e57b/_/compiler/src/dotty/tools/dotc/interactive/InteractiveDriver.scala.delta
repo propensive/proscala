@@ -1,0 +1,19 @@
+jiku 2 patch
+
+@ 3 0 0 18d728afa703092d1642a8ca05c41b98
++   /** Is `completer` one which the typer gave to a definition of a source? */
++   private def isOfSource(completer: Type): Boolean = completer match
++     case _: typer.Namer#Completer | _: typer.Namer#SuspendCompleter => true
++     case _ => false
++
+
+@ 0 2 0 0996aa1e8dc5333b0f0c1d5ee9c7ba71
++           val sym = t.symbol
++           // Only a definition of a source has a completer which holds the run it was made
++           // in: the one the typer gave it. A symbol of the classpath which the tree names
++           // and nothing has completed, as `scala.Unit` is named by every constructor, or
++           // a package, keeps its completer: an error in its place would be its info for
++           // as long as the driver lives. Nor is it completed here, which looking at its
++           // annotations would do.
++           if (!sym.isCompleted && isOfSource(sym.infoOrCompleter)) sym.info = UnspecifiedErrorType
++           if (sym.isCompleted) sym.annotations.foreach { annot =>
