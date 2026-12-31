@@ -1,0 +1,67 @@
+jiku 2 patch
+
+@ 2 0 0 06a039e0c16d192602eea31b7f7bb452
++   /** For each file, the symbols its tree defines: each definition at the top level, with
++    *  every symbol defined in it. See `release`.
++    */
++   private val myDefinitions = new mutable.LinkedHashMap[URI, List[(Symbol, Array[Symbol])]]
++
+
+@ 1 0 0 162c908941bfc5880562915a11bd2ca5
++         val replaced = myDefinitions.getOrElse(uri, Nil)
+
+@ 1 0 0 1352a03aa65fc35814d292aa47189ff1
++         myDefinitions(uri) = definitions(t)
++         release(replaced)
+
+@ 1 0 0 055a3201e6e3aa151abf8e98ddab9788
++     myDefinitions.remove(uri)
+
+@ 3 0 0 18d728afa703092d1642a8ca05c41b98
++   /** The symbols which `tree`, the tree of a source typed in this run, defines: each
++    *  definition at the top level, with every symbol defined in it.
++    */
++   private def definitions(tree: tpd.Tree)(using Context): List[(Symbol, Array[Symbol])] = tree match
++     case PackageDef(_, stats) => stats.flatMap(definitions)
++     case tree: tpd.MemberDef if tree.symbol.exists =>
++       val defined = new mutable.ArrayBuffer[Symbol]
++       tree.foreachSubTree:
++         case tree: (tpd.MemberDef | tpd.Bind) if tree.symbol.exists => defined += tree.symbol
++         case _ =>
++       (tree.symbol, defined.toArray) :: Nil
++     case _ => Nil
++
++   /** Have the definitions of a version of a source which has been typed again let go of
++    *  what they hold: the tree each retains, its annotations and its info, which becomes
++    *  an error.
++    *
++    *  The symbols of a version which has been replaced are stale, and a tree of another
++    *  source which was typed against that version still names them. Asked for its
++    *  denotation, a stale symbol answers with that of the symbol which stands in its
++    *  place, so its own info is not asked for again; but its info, and the tree it
++    *  retains, name the symbols of the other sources as they were when it was typed,
++    *  and those, replaced since, name the version before of this one. Two sources which
++    *  refer to each other, typed in turn, would so hold every version of both.
++    *
++    *  A definition at the top level which is still entered in its package is left as it
++    *  is, with everything in it: nothing has replaced it. The symbols were noted in the
++    *  run which typed them, since nothing here may ask one for its denotation, or look
++    *  at its tree: that would bring a stale symbol forward into this run.
++    */
++   private def release(definitions: List[(Symbol, Array[Symbol])])(using Context): Unit =
++     def entered(sym: Symbol): Boolean =
++       val denot = sym.lastKnownDenotation
++       (denot.symbol ne sym)
++       || denot.maybeOwner.lastKnownDenotation.unforcedDecls.lookupAll(denot.name).contains(sym)
++
++     for (top, defined) <- definitions if !entered(top) do
++       for sym <- defined do
++         val denot = sym.lastKnownDenotation
++         if denot.symbol eq sym then
++           denot.info = UnspecifiedErrorType
++           denot.annotations = Nil
++         sym.defTree = tpd.EmptyTree
++         sym match
++           case cls: ClassSymbol => cls.rootTreeOrProvider = tpd.EmptyTree
++           case _ =>
++

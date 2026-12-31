@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent cleanuppackage
+    parent interactiverun-stoppedrun
   value
     name accessorcap
     parent anonrecheck
@@ -469,8 +469,14 @@ axis
     name selfcycle
     parent stalechain
   value
-    name cleanuppackage
+    name cleanupsource
     parent selfcycle
+  value
+    name replacedsource
+    parent cleanupsource
+  value
+    name interactiverun-stoppedrun
+    parent replacedsource
 axis
   name upstream
   kind git

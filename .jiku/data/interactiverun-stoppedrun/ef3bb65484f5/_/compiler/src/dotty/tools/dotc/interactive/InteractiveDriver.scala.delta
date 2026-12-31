@@ -1,0 +1,71 @@
+jiku 2 patch
+
+@ 0 1 0 1e8bf7a16bc269b108e76cb88f497249
++    *  unit are what they were before, and so is what the packages hold of it. The current
++    *  context is then that of a new run, in which nothing is compiled: see `unwind`.
+
+@ 1 0 0 16c509b2e84142260b3774f13fbc19c8
++     var started: Run | Null = null
++     var finished = false
+
+@ 1 0 0 090176f369ba27b718c0abb86e00e080
++       run.packageChanges = new mutable.ArrayBuffer
++       started = run
+
+@ 1 0 0 1213181451d03e541bf14444f27b3028
++         finished = true
+
+@ 0 1 0 1c58c5c239fc580a09819e461c2f6061
++     } finally {
++       myRun = null
++       val stopped = started
++       if !finished && stopped != null then unwind(stopped, previousCtx)
++     }
+
+@ 3 0 0 0f80752d550c34461c7387e01dec6874
++   /** Undo what `stopped`, a run which did not finish, did to the packages, and make the
++    *  current context one in which they are as they were.
++    *
++    *  A run enters the definitions of its source in their packages before it types any,
++    *  in place of those of the run before. If it is stopped they are left there, not
++    *  typed, with completers which a later run may not use: another source which names
++    *  one is then given an error it does not have. So the symbols the run entered for its
++    *  sources are taken out, and those it took out are entered again, last first: the
++    *  packages hold the source as its last finished run left it.
++    *
++    *  The run has also brought forward whatever it asked for, which the context of the
++    *  run before can then no longer ask for. The current context becomes that of a new
++    *  run in which nothing is compiled, if the compiler has one left, and `previous`
++    *  otherwise.
++    */
++   private def unwind(stopped: Run, previous: Context): Unit = {
++     import typer.ImportInfo.*
++     myCtx = previous
++     try
++       val changes = stopped.packageChanges
++       stopped.packageChanges = null
++       if changes != null then
++         given Context = stopped.runContext
++         for (pkg, removed, entered, completer) <- changes.reverseIterator do
++           // Only the typer's completers are of a source of the run: what was entered with
++           // another is of the classpath, and stays.
++           val ofSource = completer match
++             case _: typer.Namer#Completer | _: typer.Namer#SuspendCompleter => true
++             case _ => false
++           if !entered.exists || ofSource then
++             val denot = pkg.denot.asClass
++             if entered.exists then denot.delete(entered)
++             if removed.exists then
++               val scope = denot.unforcedDecls.openForMutations
++               val name = removed.lastKnownDenotation.name
++               if !scope.lookupAll(name).contains(removed) then scope.enter(name, removed)
++     catch case scala.util.control.NonFatal(_) => ()
++
++     // A compiler which has no run left throws, and the context stays `previous`.
++     try
++       val reporter = new StoreReporter(null) with UniqueMessagePositions with HideNonSensicalMessages
++       val run = compiler.newRun(using myInitCtx.fresh.setReporter(reporter))
++       myCtx = run.runContext.withRootImports.fresh.setPhase(myInitCtx.base.typerPhase)
++     catch case scala.util.control.NonFatal(_) => ()
++   }
++

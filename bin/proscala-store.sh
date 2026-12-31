@@ -316,9 +316,18 @@ store_put() {
   local f c changed=() w="$VIEW/work"
   o checkout "$p" "$v" --direct --force >/dev/null 2>"$VIEW/put.err" \
     || store_fail "jiku cannot check out $p at $v: $(cat "$VIEW/put.err")"
+  c="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$v" '$1 == n { print $3 }')"
+  store_documents "$VIEW" > "$VIEW/put.docs"
   while IFS= read -r f; do
     if [ -f "$src/$f" ]; then
-      if ! cmp -s "$src/$f" "$w/$f"; then mkdir -p "$(dirname "$w/$f")"; cp "$src/$f" "$w/$f"; changed+=("$f"); fi
+      if ! cmp -s "$src/$f" "$w/$f"; then
+        # A file which is not a document yet, and is as upstream has it, has nothing to
+        # check in: no patch up to this one changes it. Checking it in all the same asks
+        # Jiku to derive it at every point of the store, once for each patch which is put.
+        if [ ! -e "$w/$f" ] && ! grep -qxF -- "$f" "$VIEW/put.docs" \
+           && g cat-file blob "$c:$f" 2>/dev/null | cmp -s - "$src/$f"; then continue; fi
+        mkdir -p "$(dirname "$w/$f")"; cp "$src/$f" "$w/$f"; changed+=("$f")
+      fi
     elif [ -f "$w/$f" ]; then
       rm -f "$w/$f"; changed+=("$f")
     fi
@@ -326,8 +335,6 @@ store_put() {
   # A file of upstream's which no patch has touched is not a document yet, so the loop
   # above did not see it. To take one away it is first taken up, as upstream has it.
   if [ -n "${PUT_ABSENT:-}" ]; then
-    c="$(store_values "$VIEW/.jiku/config.tel" | awk -v n="$v" '$1 == n { print $3 }')"
-    store_documents "$VIEW" > "$VIEW/put.docs"
     while IFS= read -r f; do
       [ -n "$f" ] && [ ! -e "$src/$f" ] && [ ! -e "$w/$f" ] && g cat-file -e "$c:$f" 2>/dev/null || continue
       # one which is a document, and not there, an earlier patch has taken away already
