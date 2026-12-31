@@ -1,0 +1,42 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Thu, 31 Dec 2026 10:39:56 +0100
+
+Map the self type of a class which was not capture checked when it is asked for
+
+Capture checking gives a class which was not capture checked a denotation in
+which the types at invariant positions have fluid capture sets, and its self
+type is such a position. `Setup.fluidify` mapped the self type as it made the
+denotation. To know whether a type needs a capture set it asks whether its
+class is pure, which asks for that class's base classes.
+
+A class can be a base class of its own self type:
+
+    trait Info { self: Run => }
+    class Run extends Info
+
+Computing the base classes of `Run` asks each parent for its denotation. As
+of capture checking, `Info`'s is the one `fluidify` makes, which asked for the
+base classes of `Run`: the ones being computed. The compiler stopped with
+`CyclicReference: Cyclic reference involving class Run`. It did so only where
+capture checking was the first to want those base classes, as it is for a
+field of a class which is instantiated: `new Driver`, where `Driver` has a
+field of type `Run` and nothing in the source names `Run`. An argument of the
+self type did the same (`self: Holder[Run] =>`).
+
+`dotty.tools.dotc.Run` is such a class, of `ImplicitRunInfo` and
+`ConstraintRunInfo`, so a capture-checked source could not make an
+`InteractiveDriver` once the driver had a field of that type.
+
+The base classes of a class do not depend on a self type. The denotation now
+has a self symbol whose info is mapped when it is first asked for, as a class
+has while it is typed, so the mapping is no part of computing base classes.
+The self type is what it was. A class with no self type, and a module class,
+whose self type is the module's own reference, keep their denotations as
+before.
+
+propensive/proscala issue 178.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: selfcycle

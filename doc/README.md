@@ -59,6 +59,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [boxcycle](boxcycle/boxcycle.md) | Guard against cyclic types in `boxDeeply` | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
 | [castbox](castbox/castbox.md) | Box opaque-external type arguments in cast type applications | 3.9 | bug fix | yes | always on |
 | [classifiermeet](classifiermeet/classifiermeet.md) | Accept a declared meet of two unrelated classifiers | 3.9, 3.10 | feature | yes | always on |
+| [cleanuppackage](cleanuppackage/cleanuppackage.md) | Leave packages as they are when an `InteractiveDriver` cleans up after a run, so a driver with `SpecializeInlineTraits` does not lose the empty package | 3.10 | bug fix (crash) | yes | always on |
 | [closurerecheck](closurerecheck/closurerecheck.md) | Do not recheck a closure its completer has checked | 3.10 | bug fix | FIXME | always on |
 | [ctxresult](ctxresult/ctxresult.md) | Context-result closures level-checked at the method's level | 3.9, 3.10 | bug fix | yes | always on |
 | [cyclicctx](cyclicctx/cyclicctx.md) | Render an escaped type error in the context it was raised in | 3.9, 3.10 | bug fix (crash) | FIXME | always on |
@@ -85,6 +86,7 @@ remain on 3.9 until `lts-3.9` backports those fixes.
 | [exportresult](exportresult/exportresult.md) | Do not compare an export forwarder's body with its result type | 3.10 | bug fix | yes | always on |
 | [quotecaps](quotecaps/quotecaps.md) | Give a quote's type capture set variables | 3.10 | bug fix | yes | always on |
 | [closureparams](closureparams/closureparams.md) | Relate a closure's parameter types to those expected before its body | 3.10 | bug fix | yes | always on |
+| [selfcycle](selfcycle/selfcycle.md) | Map the self type of a class which was not capture checked when it is asked for, so capture checking does not fail with a cyclic reference on a class which is a base class of its own self type | 3.9, 3.10 | bug fix (crash) | yes | always on |
 | [selfref](selfref/selfref.md) | Keep the path of a parameterless method which returns a reference | 3.10 | bug fix | yes | always on |
 | [javaobject](javaobject/javaobject.md) | Keep Java's `Object` free of a capture set variable in an inferred type | 3.10 | bug fix | yes | always on |
 | [javaenumctor](javaenumctor/javaenumctor.md) | Give java.lang.Enum its no-argument constructor whichever root loads it | 3.9, 3.10 | bug fix | yes | always on |

@@ -1,0 +1,44 @@
+jiku 2 patch
+
+@ 0 1 0 1f1a49f92144f0b618cde0f3755fce39
++   private def fluidify(using Context) = new Fluidify
++
++   private class Fluidify(using Context) extends TypeMap:
++
++     /** The self type `tp` of a class, which is at an invariant position */
++     def selfType(tp: Type): Type = atVariance(0)(this(tp))
++
+
+@ 0 5 0 17ca1a894b32b5fa0a39399d324cf8d2
++         val cls = cinfo.cls
++         val givenSelf = cls.givenSelfType
++         if !givenSelf.exists || cls.is(Module) then
++           // No self type, or the module's own reference, in which there is nothing to map
++           cinfo
++         else
++           // The self type is mapped when it is first asked for, and not here. Whether
++           // a type in it needs a capture set depends on the base classes of its class,
++           // and those can be the base classes which are being computed, and which have
++           // asked for this class's denotation because it is one of them:
++           //
++           //     trait Info { self: Run => }
++           //     class Run extends Info
++           //
++           // The base classes of a class do not depend on a self type, so a self symbol
++           // which completes later, as a class has while it is typed, takes the mapping
++           // out of that computation. The context of this transform is not to be kept:
++           // the completer maps in the context it is given, at this phase.
++           val selfName = cinfo.selfInfo match
++             case self: Symbol => self.name.asTermName
++             case _ => nme.WILDCARD
++           val completer = new LazyType:
++             def complete(denot: SymDenotation)(using Context): Unit =
++               denot.info = inContext(ctx.withPhase(thisPhase).withOwner(cls)):
++                 (new Fluidify).selfType(givenSelf)
++           // The symbol is made as of the next phase, at which the class has this info,
++           // so that it is not itself brought forward over this transform.
++           val level = ctx.nestingLevel
++           val selfSym = inContext(ctx.withPhase(thisPhase.next)):
++             newSymbol(cls, selfName, SelfSymFlags, completer, coord = cls.coord,
++               nestingLevel = level)
++           cinfo.derivedClassInfo(selfInfo = selfSym)
