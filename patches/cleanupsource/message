@@ -1,0 +1,33 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Thu, 31 Dec 2026 10:39:57 +0100
+
+Give an error only to a definition of the source when an interactive driver cleans up after a run
+
+After a run, `InteractiveDriver.cleanup` walks the tree it keeps, and gives an
+error for its info to every symbol named there which is not completed, so
+that no completer of a definition of the source holds the run which made it.
+
+It did the same to a symbol which is no definition of the source, and that
+symbol then had the error for as long as the driver lived:
+
+- `scala.Unit` is the class of the result of every constructor, and nothing
+  in `object A` completes it. A new driver which typed that first left `Unit`
+  with no base classes, and a later run which joined `Unit` with another type
+  failed the assertion in `TypeOps.dominators`. Upstream 3.10.1 does the
+  same.
+- Since upstream #27612, `SpecializeInlineTraits` makes the tree of a unit
+  with a specialization again within `package <empty>`. The empty package
+  then had no module class, and the next run failed an assertion in
+  `MegaPhase`.
+
+Only the completers the typer makes (`Namer.Completer` and
+`Namer.SuspendCompleter`) hold a run. `cleanup` now replaces those and no
+others: a symbol of the classpath, or a package, keeps the completer it has.
+It is not completed either, which looking at its annotations would have done.
+
+propensive/proscala issues 179 and 181.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: cleanupsource

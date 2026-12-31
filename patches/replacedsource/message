@@ -1,0 +1,36 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Thu, 31 Dec 2026 12:12:32 +0100
+
+Have a version of a source which has been typed again let go of what it holds
+
+An `InteractiveDriver` which types two sources in turn, each referring to a
+class of the other, held every version of both it had typed: 3.2 MB a run
+for two sources of 300 short methods each.
+
+A source which is typed again gets new symbols, and those of the version
+before are stale. The tree of another source, typed against that version,
+still names them. A stale symbol holds two things which name the symbols of
+other sources as they were when it was typed: the tree it retains (the
+driver sets `-Yretain-trees`), and the info of its last denotation, with its
+members' signatures. Those symbols, replaced since, hold the same of the
+version before of the first source, and so on back to the first run.
+`stalechain` ended the chain a stale symbol made by keeping the denotation
+of its successor; this one runs through what it legitimately held.
+
+When a source has been typed again, the driver now has every definition of
+the version before let go: the tree it retains, its annotations, and its
+info, which becomes an error. A stale symbol which is asked for its
+denotation answers with that of the symbol which stands in its place, so its
+own info is not what is read. A definition at the top level which is still
+entered in its package, because nothing replaced it, is left whole.
+
+The driver notes the symbols a tree defines in the run which typed it. To
+find them later in the old tree would ask them for their denotations in the
+new run, which brings them forward and holds what was to be let go.
+
+propensive/proscala issue 182.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: replacedsource

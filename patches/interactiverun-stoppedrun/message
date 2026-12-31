@@ -1,0 +1,35 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Thu, 31 Dec 2026 12:14:21 +0100
+
+Put back what a run of an interactive driver which did not finish replaced in its packages
+
+A run enters the definitions of its source in their packages before it types
+any of them, in place of those of the run before. A run of an
+`InteractiveDriver` which was stopped, by `cancel` or by an exception, left
+them there: not typed, with the typer's completers, which a later run may not
+use (`Namer.Completer.complete` gives an error to a symbol whose completer was
+made in an earlier run). Until that source was typed again to its end, another
+source which named one of its definitions was given `unspecified error`, an
+error it does not have, and a server shows it in a file nobody was editing.
+
+A run now notes, where a driver asks it to, what it takes out of a package
+and what it enters in one (`Run.packageChanges`, written by
+`PackageClassDenotation`). When a run does not finish, whatever ended it, the
+driver undoes them, last first: the symbols the typer entered are taken out,
+and those which were taken out are entered again. The packages then hold the
+source as its last finished run left it, which is what the driver's trees of
+it are.
+
+The current context after such a run was that of the run before. The stopped
+run has brought forward whatever it asked for, which a context of an earlier
+run cannot then ask for (`denotation … invalid in run`). It is now the context
+of a new run in which nothing is compiled, so a stopped run takes two of the
+runs a compiler has. The patch builds on `interactiverun`, whose `compile` is
+what knows that a run did not finish.
+
+propensive/proscala issue 180.
+
+Written with the help of an LLM (Claude Code).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: interactiverun-stoppedrun

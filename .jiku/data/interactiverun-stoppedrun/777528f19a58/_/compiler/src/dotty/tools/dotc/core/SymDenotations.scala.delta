@@ -1,0 +1,30 @@
+jiku 2 patch
+
+@ 1 0 0 0a3b9f5061c7e86712b606b86a066df9
++       var removed: Symbol = NoSymbol
+
+@ 1 0 0 095347a4ae06ca2d0e3c6f2fcd3298a7
++         removed = entry.sym
+
+@ 2 0 0 0c14bfe0e15bb77f039ce53a0918fbca
++       changed(removed, sym)
+
+@ 4 0 0 1d07c45c59557dc91f899e4b4b0ee7fd
++     /** Note that `removed` was taken out of this package and `entered` entered in it,
++      *  either of which may be absent, if the run keeps note: see `Run.packageChanges`.
++      */
++     private def changed(removed: Symbol, entered: Symbol)(using Context): Unit =
++       val run = ctx.run
++       if run != null then
++         val changes = run.packageChanges
++         if changes != null then
++           val completer = if entered.exists then entered.lastKnownDenotation.infoOrCompleter else NoType
++           changes += ((symbol, removed, entered, completer))
++
+
+@ 0 1 0 012e6b2bc83be99c1e31f3bc890f828b
++         if (sym.defRunId != ctx.runId && sym.isClass && sym.asClass.compUnitInfo != null && sym.asClass.compUnitInfo.nn.associatedFile.path == file.path) {
+
+@ 1 0 0 19abdc29dd65ce670ea871c4372fb05c
++           changed(sym, NoSymbol)
++         }
