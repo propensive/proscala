@@ -4,4 +4,4 @@ extension (text: String)
 
 object Shadow:
   def main(args: Array[String]): Unit =
-    println(s"${"abc".length} ${"abc".charAt(0)}")
+    println("" + "abc".length + " " + "abc".charAt(0))

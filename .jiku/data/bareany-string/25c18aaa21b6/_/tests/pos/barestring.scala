@@ -26,6 +26,21 @@ def extensions(text: String, maybe: String | Null) =
 
 def bounded[T <: String](value: T): Int = value.length
 
+// as are those of `StringContext`'s interpolators
+class Shown(val text: String)
+given Conversion[String, Shown] = Shown(_)
+
+extension (context: StringContext)
+  def s(arguments: Shown*): String = Primitive.s(context, arguments.map(_.text)*)
+  def raw(arguments: Shown*): String = Primitive.raw(context, arguments.map(_.text)*)
+
+  def f(arguments: Shown*): String = context.parts.mkString
+
+def interpolated(text: String) =
+  val joined: String = s"$text!"
+  val unescaped: String = raw"$text\n"
+  val plain: String = f"$text and $text"
+
 // The escape hatch reaches the hidden members
 def hatch(text: String) =
   val length: Int = Primitive.length(text)
@@ -37,6 +52,9 @@ def hatch(text: String) =
   val index: Int = Primitive.indexOf(text, 'x')
   val index2: Int = Primitive.indexOf(text, "x", 1)
   val formatted: String = Primitive.formatted("%s is %d", text, 1)
+  val interpolated: String = Primitive.s(StringContext("", "!"), text)
+  val unescaped: String = Primitive.raw(StringContext("", "\\n"), text)
+  val padded: String = Primitive.f(StringContext("", "%10s and ", "%5d"), text, 1)
 
 // What is not hidden: the constructors, `+`, the static methods, and the
 // universal members, which are `-Zbare-any`'s and `-Zbare-equality`'s to hide
@@ -45,7 +63,6 @@ def kept(text: String) =
   val made: String = new String(Array('a', 'b'))
   val applied: String = String("abc")
   val number: String = String.valueOf(1)
-  val interpolated: String = s"$text!"
   val same: Boolean = text == "x" || text.equals("x")
   val hash: Int = text.hashCode
   val string: String = text.toString
@@ -76,10 +93,5 @@ case class Name(first: String, last: String) derives CanEqual
 
 def written(text: String, name: Name) =
   val colour: Colour = Colour.valueOf("Red")
-  val padded: String = f"$text%10s and ${name.first}%s"
-  val raw: String = raw"$text\n"
-  val rest: String = text match
-    case s"prefix-$rest" => rest
-    case _               => text
   val copied: Name = name.copy(last = text)
   val label: String = compiletime.constValue["label"]

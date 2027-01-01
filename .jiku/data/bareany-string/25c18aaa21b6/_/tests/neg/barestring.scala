@@ -33,3 +33,13 @@ extension (text: String) def indexOf(other: String): Option[Int] = None
 def overloads(text: String) =
   text.indexOf("x")
   text.indexOf('x', 3) // error
+
+// nor are `StringContext`'s interpolators found, in an expression or a pattern
+def interpolators(text: String, count: Int) =
+  s"$text!" // error
+  raw"$text\n" // error
+  f"$text%10s and $count%5d" // error
+  StringContext("a", "b").s(text) // error
+  text match
+    case s"prefix-$rest" => rest // error
+    case _               => text

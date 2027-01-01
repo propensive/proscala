@@ -7,7 +7,9 @@ characters where `String.length` counts UTF-16 code units, and a `charAt`
 which is an `Option` where `String.charAt` throws. It calls them on a text of
 two characters, the second of which takes two code units. `direct.scala`
 calls `substring`; `views.scala` uses a `String` as a collection of
-characters, three ways; `kept.scala` uses what is not hidden.
+characters, three ways; `anything.scala` interpolates an `Object` into a
+string, and `interpolate.scala` gives `StringContext` an `s` which takes only
+strings; `kept.scala` uses what is not hidden.
 
 ## To reproduce
 
@@ -48,6 +50,18 @@ and so is each line of `views.scala`:
     Found:    (text : String)
     Required: Seq[Char]
 
-Without it both compile. `kept.scala` compiles either way, and prints
+Without it both compile. So does `anything.scala`, which `-Zbare-string`
+rejects,
+
+    s is an interpolator of StringContext, which -Zbare-string hides;
+    call scala.Primitive.s instead
+
+while
+
+    scalac -Zbare-string -experimental -d e interpolate.scala
+    java -cp e:<the compiler's classpath> Interpolate
+
+prints `hello world`: the literal means the extension method, which would not
+have taken the `Object`. `kept.scala` compiles either way, and prints
 `abc 3 true`: a constructor, `+`, a static method, `==` and the `length` of a
 `CharSequence` are not hidden.

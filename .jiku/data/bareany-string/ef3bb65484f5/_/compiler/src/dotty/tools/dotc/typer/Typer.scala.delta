@@ -14,7 +14,7 @@ jiku 2 patch
 +     val string = strings && config.Proscala.enabled(config.Proscala.BareString)
 
 @ 1 0 0 06f05d3ca3fc526d1381a340d4b36125
-+       && !(string && defn.isHiddenString(alt.symbol))
++       && !(string && (defn.isHiddenString(alt.symbol) || defn.isHiddenInterpolator(alt.symbol)))
 
 @ 2 0 0 1851757b089e2acf1c18bf881bdd06c3
 +   /** Does `tpe` refer to members of `String` which `-Zbare-string` hides, and to
@@ -22,13 +22,19 @@ jiku 2 patch
 +    */
 +   def isHiddenString(tpe: Type)(using Context): Boolean = tpe match
 +     case tpe: NamedType if tpe.isTerm && config.Proscala.enabled(config.Proscala.BareString) =>
-+       tpe.denot.exists && tpe.denot.alternatives.forall(alt => defn.isHiddenString(alt.symbol))
++       tpe.denot.exists && tpe.denot.alternatives.forall: alt =>
++         defn.isHiddenString(alt.symbol) || defn.isHiddenInterpolator(alt.symbol)
 +     case _ => false
 +
 +   /** The error for a reference to the member `name` of `String` which `-Zbare-string` hides */
 +   def hiddenStringError(name: Name)(using Context): Message =
-+     em"""$name is a member of String, which -Zbare-string hides;
-+         |call scala.Primitive.$name instead"""
++     // `String` has no member of an interpolator's name
++     if name == nme.s || name == nme.raw_ || name == nme.f then
++       em"""$name is an interpolator of StringContext, which -Zbare-string hides;
++           |call scala.Primitive.$name instead"""
++     else
++       em"""$name is a member of String, which -Zbare-string hides;
++           |call scala.Primitive.$name instead"""
 +
 
 @ 1 0 0 1e6977583e0a9d8904c0a823716ed7fa

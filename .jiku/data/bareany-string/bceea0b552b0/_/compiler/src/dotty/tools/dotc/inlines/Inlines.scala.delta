@@ -1,0 +1,17 @@
+jiku 2 patch
+
+@ 3 0 0 184ab2958cbcaa53099650ac7cfcd9f8
++     // `Primitive.s(context, arguments*)` is `context.s(arguments*)` itself, and
++     // likewise `raw` and `f`: the interpolator is known by its symbol where its
++     // call is turned into the code which makes the string.
++     if defn.isPrimitiveInterpolator(symbol0) then
++       tree0 match
++         case Apply(fn, context :: arguments :: Nil) =>
++           val interpolator = defn.StringContextClass.requiredMethod(symbol0.name)
++           val targs = fn match
++             case TypeApply(_, targs) => targs
++             case _ => Nil
++           return context.select(interpolator).appliedToTypeTrees(targs).appliedTo(arguments)
++             .withSpan(tree0.span)
++         case _ =>
++

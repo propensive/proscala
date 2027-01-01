@@ -1828,6 +1828,9 @@ project p proscala
     error 267
       source dotc/typer/Typer.scala
       template  {} is a member of {}, which -Zbare-primitives hides; |call scala.Primitive.{} instead
+    error 268
+      source dotc/typer/Typer.scala
+      template  {} is an interpolator of StringContext, which -Zbare-string hides; |call scala.Primitive.{} instead
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging

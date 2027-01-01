@@ -16,6 +16,12 @@ with_feature() {
   fails_with 'value head is not a member of String' $ZFLAG -d b views.scala
   fails_with 'parameter text does not take parameters' $ZFLAG -d b views.scala
   fails_with 'Required: Seq\[Char\]' $ZFLAG -d b views.scala
+  # nor are StringContext's interpolators, whose names are free in the same way
+  fails_with 's is an interpolator of StringContext, which -Zbare-string hides' $ZFLAG -d b anything.scala
+  fails_with 'call scala.Primitive.s instead' $ZFLAG -d b anything.scala
+  mkdir -p e
+  compiles $ZFLAG -experimental -Werror -d e interpolate.scala
+  runs 'hello world' e Interpolate
   # constructors, +, static methods, equality and the members of CharSequence stay
   compiles $ZFLAG -d c kept.scala
   runs 'abc 3 true' c Kept
@@ -28,6 +34,7 @@ without_feature() {
   runs '3 a' d Shadow
   compiles -d b direct.scala
   compiles -d b views.scala
+  compiles -d b anything.scala
   compiles -d c kept.scala
   runs 'abc 3 true' c Kept
 }

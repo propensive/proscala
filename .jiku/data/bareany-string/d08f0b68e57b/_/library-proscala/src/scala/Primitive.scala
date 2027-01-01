@@ -31,6 +31,32 @@ import scala.annotation.{experimental, nowarn}
 @experimental
 object Primitive:
 
+  /** `context.s(arguments*)`, which is what `s"..."` means without
+   *  `-Zbare-string`: the parts of `context`, with their escapes processed, and
+   *  between them each argument as its `toString` gives it.
+   */
+  inline def s(inline context: StringContext, inline arguments: Any*): String =
+    context.s(arguments*)
+
+  /** `context.raw(arguments*)`, which is what `raw"..."` means without
+   *  `-Zbare-string`: as `s`, with the escapes in the parts left as they are.
+   */
+  inline def raw(inline context: StringContext, inline arguments: Any*): String =
+    context.raw(arguments*)
+
+  /** `context.f(arguments*)`, which is what `f"..."` means without
+   *  `-Zbare-string`: as `s`, with each argument formatted by the specifier
+   *  which follows it. Both `context` and the arguments must be written out
+   *  where this is called, as the compiler checks each specifier against its
+   *  argument.
+   *
+   *  Proscala's compiler puts the interpolator's own call in place of a call of
+   *  each of the three, so that it makes the same code as the interpolated
+   *  string did.
+   */
+  inline def f[A >: Any](inline context: StringContext, inline arguments: A*): String =
+    compiletime.error("scala.Primitive.f is an interpolator which only Proscala's compiler expands")
+
   /** `value.length`: the number of UTF-16 code units in `value`. */
   inline def length(inline value: String): Int = value.length
 

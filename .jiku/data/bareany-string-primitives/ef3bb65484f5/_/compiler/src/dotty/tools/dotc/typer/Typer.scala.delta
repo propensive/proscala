@@ -10,10 +10,10 @@ jiku 2 patch
 @ 1 0 0 1b04763acd127c3d02bee73560732184
 +     val primitive = strings && config.Proscala.enabled(config.Proscala.BarePrimitives)
 
-@ 1 0 0 048263d7bba315ce17424b51e7f582e5
+@ 1 0 0 0491a8f65e6c1e520117bc60d37f131b
 +       && !(primitive && defn.isHiddenPrimitive(alt.symbol))
 
-@ 2 0 0 0455a1673fe26a5f0dbdf06786340f66
+@ 2 0 0 0847e33f7a106d2d14e37f2d29df63fd
 +   /** The primitive class whose members `tpe` refers to, if `-Zbare-primitives`
 +    *  hides them, and it refers to nothing else
 +    */

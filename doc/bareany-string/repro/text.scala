@@ -10,4 +10,4 @@ extension (text: String)
 object Test:
   def main(args: Array[String]): Unit =
     val text = "a\uD83D\uDE00"
-    println(s"${text.length} ${text.charAt(0)} ${text.charAt(9)}")
+    println("" + text.length + " " + text.charAt(0) + " " + text.charAt(9))
