@@ -1825,6 +1825,9 @@ project p proscala
     error 266
       source dotc/typer/Typer.scala
       template  {} is a member of String, which -Zbare-string hides; |call scala.Primitive.{} instead
+    error 267
+      source dotc/typer/Typer.scala
+      template  {} is a member of {}, which -Zbare-primitives hides; |call scala.Primitive.{} instead
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging
@@ -1963,6 +1966,9 @@ project p proscala
     error 45
       source dotc/staging/CrossStageSafety.scala
       text  Cannot have a quote in an annotation
+    error 46
+      source dotc/inlines/Inlines.scala
+      template  scala.Primitive.{} is not an operation of a primitive class on {}
 
   subdivision 9 captures
     summary  capture checking

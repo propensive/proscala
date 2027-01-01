@@ -1,0 +1,63 @@
+jiku 2 patch
+
+@ 0 1 0 054eeddd48f1e2480661073cb27c4e21
++       || config.Proscala.enabled(config.Proscala.BareString)
++       || config.Proscala.enabled(config.Proscala.BarePrimitives))
+
+@ 0 1 0 1389b39657460ad903d7dd151dc5ed6e
++    *  if `strings` is set, hidden members of `String` or of a primitive class
+
+@ 1 0 0 1b04763acd127c3d02bee73560732184
++     val primitive = strings && config.Proscala.enabled(config.Proscala.BarePrimitives)
+
+@ 1 0 0 048263d7bba315ce17424b51e7f582e5
++       && !(primitive && defn.isHiddenPrimitive(alt.symbol))
+
+@ 2 0 0 0455a1673fe26a5f0dbdf06786340f66
++   /** The primitive class whose members `tpe` refers to, if `-Zbare-primitives`
++    *  hides them, and it refers to nothing else
++    */
++   def hiddenPrimitive(tpe: Type)(using Context): Symbol = tpe match
++     case tpe: NamedType if tpe.isTerm && config.Proscala.enabled(config.Proscala.BarePrimitives)
++         && tpe.denot.exists && tpe.denot.alternatives.forall(alt => defn.isHiddenPrimitive(alt.symbol)) =>
++       tpe.denot.alternatives.head.symbol.owner
++     case _ => NoSymbol
++
++   /** The error for a reference to the member `name` of the primitive class
++    *  `owner` which `-Zbare-primitives` hides
++    */
++   def hiddenPrimitiveError(name: Name, owner: Symbol)(using Context): Message =
++     // a method `unary_-` may not have a parameter, so the three have other names
++     val method =
++       if name == nme.UNARY_+ then "positive"
++       else if name == nme.UNARY_- then "negative"
++       else if name == nme.UNARY_~ then "complement"
++       else name.toString
++     em"""$name is a member of ${owner.name}, which -Zbare-primitives hides;
++         |call scala.Primitive.$method instead"""
++
+
+@ 1 0 0 16ead8aed17b0355192d623f43b943fb
++     var hiddenImportOfPrimitive: Symbol = NoSymbol
+
+@ 1 0 0 0f10c0a84c2f4e8a08645690b6cd5146
++               hiddenImportOfPrimitive = hiddenPrimitive(found)
+
+@ 1 0 0 177ce81a721e9fe2145a3e70c1c67764
++         else if hiddenImportOfPrimitive.exists then hiddenPrimitiveError(hiddenImport, hiddenImportOfPrimitive)
+
+@ 1 0 0 011fbe7bc2aa5f9f17b5eadb61cb0a1d
++               else if hiddenPrimitive(accessible).exists then
++                 hiddenPrimitiveError(selName, hiddenPrimitive(accessible))
+
+@ 0 1 0 0054410641c066d110baa86a8d2abb6c
++         // A method of `scala.Primitive` which stands for an operation of a primitive
++         // class is that operation wherever it is typed, and has its type: also in
++         // an inline method, where a call of an inline method is not expanded.
++         val primitive =
++           if defn.isPrimitiveOperation(meth) && tree.isInstanceOf[Apply] && Inlines.inInlineMethod
++             && ctx.phase == Phases.typerPhase
++           then Inlines.primitiveOperation(tree)
++           else tree
++         if primitive ne tree then readaptSimplified(primitive)
++         else if meth.isAllOf(DeferredInline) && !Inlines.inInlineMethod then

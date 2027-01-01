@@ -23,6 +23,8 @@ object Proscala:
       "Hide ==, !=, hashCode and ## from selection, on every type and on the primitive types which define their own, and forbid overriding equals and hashCode, so that == means an extension method which is in scope; scala.Universal.equal is the comparison they made.")
     case BarePatterns extends Feature("bare-patterns", "bareany-equality-patterns",
       "Match a stable-identifier pattern by the == which is in scope where it is written, as -Zbare-equality checks it, in place of equals.")
+    case BarePrimitives extends Feature("bare-primitives", "bareany-string-primitives",
+      "Hide the members of Int, Long, Short, Byte, Double, Float, Char and Boolean from selection, but for equality and Boolean's &&, || and !, with the conversions of Predef which stand in for them, so that each name means an extension method which is in scope; scala.Primitive has the hidden operations.")
     case BareString extends Feature("bare-string", "bareany-string",
       "Hide the members of String from selection, with the conversions of Predef which stand in for them, so that each name means an extension method which is in scope; scala.Primitive reaches the hidden members.")
     case BoltCodes extends Feature("bolt-codes", "boltcodes",

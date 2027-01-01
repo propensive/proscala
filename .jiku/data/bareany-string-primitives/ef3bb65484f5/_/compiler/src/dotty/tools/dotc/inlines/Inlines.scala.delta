@@ -1,0 +1,59 @@
+jiku 2 patch
+
+@ 2 0 0 137eddf4b549294f1d86ea7221b03749
++   /** The operation of a primitive class which a call of a method of
++    *  `scala.Primitive` stands for: `left + right` for `Primitive.+(left, right)`,
++    *  `value.toLong` for `Primitive.toLong(value)`. It is the alternative of the
++    *  first operand's class which takes the class of the second, as overloading
++    *  resolution would choose it, and a constant is folded as it would be had
++    *  the operation been written.
++    */
++   def primitiveOperation(call: Tree)(using Context): Tree = call match
++     case Apply(_, operands) if operands.nonEmpty => primitiveOperation(call, operands)
++     case _ => call
++
++   private def primitiveOperation(call: Tree, operands: List[Tree])(using Context): Tree =
++     // a method `unary_-` may not have a parameter, so the three have other names
++     val name = call.symbol.name.toTermName.toString match
++       case "positive" => nme.UNARY_+
++       case "negative" => nme.UNARY_-
++       case "complement" => nme.UNARY_~
++       case _ => call.symbol.name.toTermName
++     def classOf(operand: Tree): Symbol = operand.tpe.widen.dealias.classSymbol
++     // an argument which was itself an inline parameter's is ascribed the type
++     // of that parameter, which is `AnyVal`
++     def bare(operand: Tree): Tree =
++       if classOf(operand).isPrimitiveValueClass then operand
++       else stripInlined(operand) match
++         case Typed(expr, _) => bare(expr)
++         case Block(Nil, expr) => bare(expr)
++         case _ => operand
++     val receiver = bare(operands.head)
++     val arguments = operands.tail.map(bare)
++     val owner = classOf(receiver)
++     val operation =
++       if !owner.isPrimitiveValueClass || owner == defn.UnitClass then NoSymbol
++       else
++         receiver.tpe.widen.member(name).alternatives.map(_.symbol).find: alt =>
++           alt.owner == owner && alt.is(Method)
++           && alt.info.firstParamTypes.map(_.classSymbol) == arguments.map(classOf)
++         .getOrElse(NoSymbol)
++     if !operation.exists && inInlineMethod && ctx.phase == Phases.typerPhase then
++       // the operands may be parameters of the inline method, of which more is
++       // known where it is expanded
++       call
++     else if !operation.exists then
++       val types = (receiver :: arguments).map(operand => operand.tpe.widen.show).mkString(" and ")
++       report.error(em"scala.Primitive.${call.symbol.name} is not an operation of a primitive class on $types", call.srcPos)
++       tpd.ref(defn.Predef_undefined).withSpan(call.span)
++     else arguments match
++       case Nil => ConstFold.Select(receiver.select(operation).asInstanceOf[Select]).withSpan(call.span)
++       case _ => ConstFold.Apply(tpd.Apply(receiver.select(operation), arguments)).withSpan(call.span)
++
+
+@ 3 0 0 184ab2958cbcaa53099650ac7cfcd9f8
++     // A method of `scala.Primitive` which stands for an operation of a primitive
++     // class is that operation itself, for the same reason.
++     if defn.isPrimitiveOperation(symbol0) then
++       return primitiveOperation(tree0)
++

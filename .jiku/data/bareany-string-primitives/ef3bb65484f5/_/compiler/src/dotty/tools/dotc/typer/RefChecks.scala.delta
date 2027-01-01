@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 0a733493ad34654609b669c88788f9fa
++               // nor one of a primitive class which `-Zbare-primitives` hides
++               && !(config.Proscala.enabled(config.Proscala.BarePrimitives)
++                   && defn.isHiddenPrimitive(member.symbol))

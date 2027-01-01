@@ -1,0 +1,69 @@
+jiku 2 patch
+
+@ 2 0 0 10cff5b53c4a221909ea5499573d4f5d
++   /** The module `scala.Primitive`, which has the members that `-Zbare-string`
++    *  and `-Zbare-primitives` hide. Looked up leniently: a library without it
++    *  has no call of its methods.
++    */
++   @tu lazy val PrimitiveModule: Symbol = getModuleIfDefined("scala.Primitive")
++
++   /** Is `sym` a method of `scala.Primitive` which stands for an operation of a
++    *  primitive class, as `Primitive.+` does for the `+` of each? Those are its
++    *  methods whose first parameter is an `AnyVal`; the compiler puts the
++    *  operation itself in place of a call.
++    */
++   def isPrimitiveOperation(sym: Symbol)(using Context): Boolean =
++     PrimitiveModule.exists && sym.is(Method) && sym.maybeOwner == PrimitiveModule.moduleClass
++     && sym.info.firstParamTypes.match
++       case first :: _ => first.isRef(AnyValClass)
++       case Nil => false
++
++   /** Is `sym` a member of a primitive class which `-Zbare-primitives` hides
++    *  from selection? Every method which `Int`, `Long`, `Short`, `Byte`,
++    *  `Double`, `Float`, `Char` or `Boolean` declares is, but for `==` and `!=`,
++    *  which `-Zbare-equality` hides; `getClass`, which is a universal member; and
++    *  `&&`, `||` and `!`, by which the compiler knows what a condition has
++    *  established where its second operand, or the branch it guards, is typed.
++    */
++   def isHiddenPrimitive(sym: Symbol)(using Context): Boolean =
++     val owner = sym.maybeOwner
++     owner.isPrimitiveValueClass
++     && owner != UnitClass
++     && sym.is(Method)
++     && !sym.isConstructor
++     && sym.name != nme.EQ
++     && sym.name != nme.NE
++     && sym.name != nme.getClass_
++     && sym != Boolean_&&
++     && sym != Boolean_||
++     && sym != Boolean_!
++
++   /** The conversions of `Predef` which give a primitive value the members of
++    *  `RichInt` and the like, and so stand in for the members which
++    *  `-Zbare-primitives` hides: `n.toLong` and `n.abs`, `n max m`, `0 until n`.
++    */
++   @tu lazy val hiddenPrimitiveViews: Set[Symbol] =
++     Set("byteWrapper", "shortWrapper", "intWrapper", "charWrapper", "longWrapper", "floatWrapper",
++         "doubleWrapper", "booleanWrapper").flatMap: name =>
++       ScalaPredefModule.info.member(termName(name)).alternatives.map(_.symbol)
++
++   /** The conversions of `Predef` from a primitive value to its box in Java,
++    *  which give it the members of `java.lang.Integer` and the like. Under
++    *  `-Zbare-primitives` they do not provide a member; they still convert a
++    *  value where its box is expected.
++    */
++   @tu lazy val hiddenPrimitiveBoxings: Set[Symbol] =
++     Set("byte2Byte", "short2Short", "char2Character", "int2Integer", "long2Long", "float2Float",
++         "double2Double", "boolean2Boolean").flatMap: name =>
++       ScalaPredefModule.info.member(termName(name)).alternatives.map(_.symbol)
++
++   /** Is `sym` the companion of a primitive class whose members
++    *  `-Zbare-primitives` hides, or a conversion which that companion defines?
++    *  The companion has extension methods for its class, `n.abs` and `n max m`,
++    *  and conversions from it to the wider classes, each of which would provide
++    *  a member where one is sought.
++    */
++   def isPrimitiveCompanionView(sym: Symbol)(using Context): Boolean =
++     val cls = if sym.is(Module) then sym.companionClass else sym.maybeOwner.linkedClass
++     cls.isPrimitiveValueClass && cls != UnitClass
++
