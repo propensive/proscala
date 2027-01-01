@@ -1,0 +1,33 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 1 Jan 2027 11:42:35 +0100
+
+-Zbare-primitives: hide the members of the primitive classes, so that each means an extension method
+
+`Int`, `Long`, `Short`, `Byte`, `Double`, `Float`, `Char` and `Boolean` have
+the operations of the JVM as their members: a `+` which overflows in silence,
+a `/` which throws for zero, a `toInt` which drops the bits that do not fit,
+a `<` which is false for every comparison with NaN. A member always wins, so
+no extension method can give one of those names a safer meaning.
+
+Under `-Zbare-primitives` a reference in source no longer finds them, as
+`-Zbare-string` hides the members of `String` and by the same means. Every
+method which the eight classes declare is hidden, but for `==` and `!=`,
+which are `-Zbare-equality`'s to hide; `getClass`; and `&&`, `||` and `!`, by
+which the compiler knows what a condition has established where the second
+operand, or the branch it guards, is typed. Where a member is sought, neither
+`Predef`'s views of a primitive value as a `RichInt` or as its box, nor the
+extension methods and widening conversions of its companion, are tried. A
+literal's sign, the widening of a number where a wider one is expected, and
+the conversion of a value to its box where that is expected are as before.
+
+`scala.Primitive` has a method for each operation, `Primitive.+(left, right)`
+and `Primitive.toLong(value)`. The compiler puts the operation itself in place
+of a call as soon as it has typed it, also in the body of an inline method:
+the alternative of the first operand's class which takes the class of the
+second, as overloading resolution would choose it. So a call has that
+operation's type, and a constant is folded, also through a transparent inline
+extension method. An extension method of a hidden name does not get the
+warning that it can never be selected.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bareany-string-primitives

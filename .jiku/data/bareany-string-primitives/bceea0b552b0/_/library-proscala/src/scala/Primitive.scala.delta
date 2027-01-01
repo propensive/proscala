@@ -1,0 +1,92 @@
+jiku 2 patch
+
+@ 0 1 0 185a5675efc6fd7405e05b162b3a94b9
++ /** The members of `String` which `-Zbare-string` hides, and those of the
++  *  primitive classes which `-Zbare-primitives` hides, for the code which does
+
+@ 2 0 0 0af238f31e7072e10939e90cc7def280
++   // The operations of `Int`, `Long`, `Short`, `Byte`, `Double`, `Float`, `Char` and
++   // `Boolean`, which `-Zbare-primitives` hides. Proscala's compiler puts the
++   // operation itself in place of a call, as soon as it has typed it: the `+` of
++   // the class of `left` which takes the class of `right`, as it would have been
++   // chosen had `left + right` been written, so that the result has that
++   // operation's type and a constant is folded. No body here is ever expanded.
++
++   private inline def operation(inline name: String): Nothing =
++     compiletime.error("scala.Primitive." + name + " is an operation which only Proscala's compiler expands")
++
++   /** `left + right`: the sum of the two. */
++   transparent inline def +(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("+")
++
++   /** `left - right`: the difference of the two. */
++   transparent inline def -(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("-")
++
++   /** `left * right`: the product of the two. */
++   transparent inline def *(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("*")
++
++   /** `left / right`: the quotient of the two, which for two integers is rounded towards zero, and an `ArithmeticException` if `right` is zero. */
++   transparent inline def /(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("/")
++
++   /** `left % right`: the remainder of that division. */
++   transparent inline def %(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("%")
++
++   /** `left < right`: whether `left` is less than `right`. */
++   transparent inline def <(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("<")
++
++   /** `left <= right`: whether `left` is less than or equal to `right`. */
++   transparent inline def <=(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("<=")
++
++   /** `left > right`: whether `left` is greater than `right`. */
++   transparent inline def >(inline left: AnyVal, inline right: AnyVal): AnyVal = operation(">")
++
++   /** `left >= right`: whether `left` is greater than or equal to `right`. */
++   transparent inline def >=(inline left: AnyVal, inline right: AnyVal): AnyVal = operation(">=")
++
++   /** `left & right`: the bits, or the truth, which both have. */
++   transparent inline def &(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("&")
++
++   /** `left | right`: the bits, or the truth, which either has. */
++   transparent inline def |(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("|")
++
++   /** `left ^ right`: the bits, or the truth, which just one of them has. */
++   transparent inline def ^(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("^")
++
++   /** `left << right`: `left` with its bits moved `right` places to the left. */
++   transparent inline def <<(inline left: AnyVal, inline right: AnyVal): AnyVal = operation("<<")
++
++   /** `left >> right`: `left` with its bits moved `right` places to the right, and its sign kept. */
++   transparent inline def >>(inline left: AnyVal, inline right: AnyVal): AnyVal = operation(">>")
++
++   /** `left >>> right`: `left` with its bits moved `right` places to the right, and zeros brought in. */
++   transparent inline def >>>(inline left: AnyVal, inline right: AnyVal): AnyVal = operation(">>>")
++
++   /** `+value`: `value`, as an `Int` if it is shorter than one. */
++   transparent inline def positive(inline value: AnyVal): AnyVal = operation("positive")
++
++   /** `-value`: `value` negated. */
++   transparent inline def negative(inline value: AnyVal): AnyVal = operation("negative")
++
++   /** `~value`: `value` with every bit inverted. */
++   transparent inline def complement(inline value: AnyVal): AnyVal = operation("complement")
++
++   /** `value.toByte`: `value` as a `Byte`, its lowest eight bits. */
++   transparent inline def toByte(inline value: AnyVal): Byte = operation("toByte")
++
++   /** `value.toShort`: `value` as a `Short`, its lowest sixteen bits. */
++   transparent inline def toShort(inline value: AnyVal): Short = operation("toShort")
++
++   /** `value.toChar`: `value` as a `Char`, its lowest sixteen bits. */
++   transparent inline def toChar(inline value: AnyVal): Char = operation("toChar")
++
++   /** `value.toInt`: `value` as an `Int`, its lowest 32 bits, or the integer nearest to zero from a fraction. */
++   transparent inline def toInt(inline value: AnyVal): Int = operation("toInt")
++
++   /** `value.toLong`: `value` as a `Long`, the integer nearest to zero from a fraction. */
++   transparent inline def toLong(inline value: AnyVal): Long = operation("toLong")
++
++   /** `value.toFloat`: `value` as a `Float`, the nearest `Float`, which may not be exact. */
++   transparent inline def toFloat(inline value: AnyVal): Float = operation("toFloat")
++
++   /** `value.toDouble`: `value` as a `Double`, the nearest `Double`, which for a `Long` may not be exact. */
++   transparent inline def toDouble(inline value: AnyVal): Double = operation("toDouble")
++

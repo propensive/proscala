@@ -1,0 +1,17 @@
+jiku 2 patch
+
+@ 1 0 0 04194f9e103ce90a1a799c2db689ef86
++         if !argument.isEmpty && config.Proscala.enabled(config.Proscala.BarePrimitives) && hidesUniversals then
++           // `Predef`'s views of a primitive value as a `RichInt` or the like stand in
++           // for its hidden members, and so, where a member is sought, do those of it
++           // as its box, and the extension methods and widening conversions of its
++           // companion.
++           val forMember = pt.stripTypeVar match
++             case _: SelectionProto | ViewProto(_, _: SelectionProto) => true
++             case _ => false
++           preEligible =
++             preEligible.filterConserve: candidate =>
++               val view = candidate.implicitRef.underlyingRef.symbol
++               !defn.hiddenPrimitiveViews.contains(view)
++               && !(forMember
++                   && (defn.hiddenPrimitiveBoxings.contains(view) || defn.isPrimitiveCompanionView(view)))

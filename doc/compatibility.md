@@ -224,6 +224,13 @@ method which is in scope, where there is one of the name. Nothing that is
 pickled differs but for that call. The body of an inline method calls what it
 called where it was compiled, wherever it is inlined.
 
+[bareany-string-primitives](bareany-string-primitives/bareany-string-primitives.md)
+adds the operations of the primitive classes to that object, each of which
+the compiler replaces with the operation itself where it is called, so that
+no reference to the object is left. `-Zbare-primitives` changes which programs
+are accepted, and which method an operator on a primitive value calls;
+nothing that is pickled differs but for that call.
+
 Those classes do not live in Proscala's `scala3-library`. The fork's four
 standard-library additions — `scala.Spreadable`,
 `scala.Gatherable`, `scala.caps.SharedUnscoped` and
