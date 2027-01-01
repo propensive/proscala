@@ -2,7 +2,7 @@
 
 Adds `scala.caps.SharedUnscoped`, the shared counterpart of `caps.Unscoped`, so that a capability may be both freely aliased (exempt from separation checking) and created at any level (exempt from the scoping check that `Unscoped` exempts exclusive capabilities from).
 
-Always on: the patch adds a library trait and widens the classifier tests to recognise it; code that does not mention the trait is unaffected. The trait ships in the supplementary `proscala-library` jar (beside `Spreadable` and `Literate`), not in `scala-library`, which stays byte-identical to upstream's; the compiler looks it up leniently (`getClassIfDefined`), so a classpath without the jar simply has no capability classified this way.
+Always on: the patch adds a library trait and widens the classifier tests to recognise it; code that does not mention the trait is unaffected. The trait ships in the supplementary `proscala-library` jar (beside `Spreadable`), not in `scala-library`, which stays byte-identical to upstream's; the compiler looks it up leniently (`getClassIfDefined`), so a classpath without the jar simply has no capability classified this way.
 
 ## Context
 
