@@ -1822,6 +1822,9 @@ project p proscala
     error 265
       source dotc/typer/Checking.scala
       template  non-private {} refers to private {}\n{}
+    error 266
+      source dotc/typer/Typer.scala
+      template  {} is a member of String, which -Zbare-string hides; |call scala.Primitive.{} instead
 
   subdivision 8 metaprogramming
     summary  inlining, quotes, splices and staging

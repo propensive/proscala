@@ -1,0 +1,29 @@
+Author: Jon Pretty <jon.pretty@propensive.com>
+Date: Fri, 1 Jan 2027 00:25:34 +0100
+
+-Zbare-string: hide the members of String, so that each means an extension method
+
+A `String` is Java's class, and every value of it has Java's members: `charAt`
+and `substring`, which throw for an index out of range; `length`, which counts
+UTF-16 code units; `toLowerCase` and `getBytes`, which depend on the default
+locale and charset; `split` and `replaceAll`, which take a regular expression.
+A member always wins, so no extension method can give one of those names a
+better meaning, and a library which wants to has to wrap the string in a type
+of its own.
+
+Under `-Zbare-string` a reference in source no longer finds them, as
+`-Zbare-any` hides the universal members and by the same means: the selection
+goes on to extension methods as it would for a name which is no member. Every
+method which `String` declares is hidden, whatever the JDK declares, but for
+the constructors, `+`, and `equals`, `hashCode` and `toString`, which are the
+other flags' to hide. `Predef`'s views of a `String` as a collection of
+characters, `augmentString` and `wrapString`, are not tried under the flag
+either, as `text(0)` and `text.head` would otherwise stand in for `charAt`.
+
+`scala.Primitive` has an inline method for each hidden member, as
+`scala.Universal` has for the universal ones. An extension method of a hidden
+member's name does not get the warning that it can never be selected, and a
+conversion from `String` may still provide a member of such a name.
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Proscala-Patch: bareany-string
