@@ -1,6 +1,6 @@
 # Hide the members of `String`
 
-Stops source code from finding the methods which `java.lang.String` declares, and the views in `Predef` which make a `String` a collection of characters, leaving their names free for extension methods, with `scala.Primitive` as the explicit way to call them.
+Stops source code from finding the methods which `java.lang.String` declares, the views in `Predef` which make a `String` a collection of characters, and the interpolators `s`, `raw` and `f` of `StringContext`, leaving their names free for extension methods, with `scala.Primitive` as the explicit way to call them.
 
 Enabled by `-Zbare-string` ([zflags](../zflags/zflags.md)); without it, upstream's code runs at every site this patch touches. It hides by the same means as [bareany](../bareany/bareany.md), whose hooks it shares. `scala.Primitive` ships in the supplementary `proscala-library` jar, not in `scala3-library`; see [compatibility.md](../compatibility.md).
 
@@ -20,6 +20,9 @@ def encode(name: String) = name.getBytes                // in whichever charset 
 `Predef` adds more, by converting a `String` to a collection of characters
 wherever a member is missing: `name.head` and `name(0)` throw as `charAt`
 does, and `name.toInt` throws for text which is not a number.
+
+And `s"$value"` makes a `String` of anything at all, by its `toString`: an
+`Option`, an array, a password.
 
 None of this can be put right by a library, because a member always takes
 precedence: an extension method `length` on `String` is never called, and the
@@ -52,7 +55,7 @@ extension (text: String)
     else Some(Primitive.charAt(text, index))
 
 val text = "a\uD83D\uDE00"
-println(s"${text.length} ${text.charAt(0)} ${text.charAt(9)}")
+println("" + text.length + " " + text.charAt(0) + " " + text.charAt(9))
 ```
 
 With `-Zbare-string` this prints `2 Some(a) None`. Without it the members are
@@ -65,6 +68,17 @@ extension method is an error under the flag, which says where it went:
   |                                   ^^^^^^^^^^^^^^
   |               substring is a member of String, which -Zbare-string hides;
   |               call scala.Primitive.substring instead
+```
+
+An interpolated string is an error in the same way, until an extension method
+of `StringContext` gives it a meaning:
+
+```
+-- Error: anything.scala:1:38 --------------------------------------------------
+1 |def describe(value: Object): String = s"value: $value"
+  |                                      ^^^^^^^^^^^^^^^^
+  |         s is an interpolator of StringContext, which -Zbare-string hides;
+  |         call scala.Primitive.s instead
 ```
 
 ## The solution
@@ -101,8 +115,16 @@ and [`-Zbare-equality`](../bareany-equality/bareany-equality.md) hide.
 denot.filterWithPredicate: alt =>
   !(universals && defn.isHiddenUniversal(alt.symbol))
   && !(equality && defn.isHiddenEquality(alt.symbol))
-  && !(string && defn.isHiddenString(alt.symbol))
+  && !(string && (defn.isHiddenString(alt.symbol) || defn.isHiddenInterpolator(alt.symbol)))
 ```
+
+`isHiddenInterpolator` holds for the members `s`, `raw` and `f` of
+`StringContext`, which includes the object `s` whose `unapplySeq` a pattern
+`case s"$key=$value"` calls. `s"..."` is typed as the selection
+`StringContext("...").s`, so nothing more is needed for the literal to mean
+an extension method of that name, which may take arguments of a narrower type
+than `Any`, or be a macro. The other members of `StringContext` (`parts`,
+and what a case class has) stay.
 
 Hiding `charAt` would achieve little while `text(0)` compiled, so the two
 conversions of `Predef` which stand in for the members, `augmentString` (to
@@ -131,13 +153,21 @@ is the receiver itself:
 inline def charAt(inline value: String, inline index: Int): Char = value.charAt(index)
 ```
 
+`Primitive.s`, `Primitive.raw` and `Primitive.f` take the `StringContext` and
+its arguments. The compiler knows an interpolator by its symbol, to check the
+format of `f` and to make a concatenation of `s`, and it does so before it
+inlines; so `Inlines` puts `context.s(arguments*)` in the place of a call of
+`Primitive.s`, as it does for `Universal.cast`, and the three make the code
+which the literal made.
+
 What is not hidden:
 
 - **The static methods**, `String.valueOf` and `String.format`, which are
   members of the companion.
 - **Members of a supertype.** A `String` which is passed as a `CharSequence`
   has that type's `length` and `charAt`.
-- **Implicit `toString`**: `"" + value` and `s"$value"` are as before.
+- **Implicit `toString`** by `"" + value`, as `+` is the compiler's own.
+- **Interpolators of other names**, which are extension methods already.
 - **Code compiled without the flag.** There the members win, so an extension
   method of a member's name means one thing to a module compiled with the
   flag and another to one compiled without it. A library which defines such

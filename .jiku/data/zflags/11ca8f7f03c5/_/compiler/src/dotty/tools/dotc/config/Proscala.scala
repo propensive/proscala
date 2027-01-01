@@ -26,7 +26,7 @@ object Proscala:
     case BarePrimitives extends Feature("bare-primitives", "bareany-string-primitives",
       "Hide the members of Int, Long, Short, Byte, Double, Float, Char and Boolean from selection, but for equality and Boolean's &&, || and !, with the conversions of Predef which stand in for them, so that each name means an extension method which is in scope; scala.Primitive has the hidden operations.")
     case BareString extends Feature("bare-string", "bareany-string",
-      "Hide the members of String from selection, with the conversions of Predef which stand in for them, so that each name means an extension method which is in scope; scala.Primitive reaches the hidden members.")
+      "Hide the members of String and the interpolators s, raw and f of StringContext from selection, with the conversions of Predef which stand in for String's, so that each name means an extension method which is in scope; scala.Primitive reaches the hidden members.")
     case BoltCodes extends Feature("bolt-codes", "boltcodes",
       "Label every error and warning with its bolt code, as in [↯/p.1.7].")
     case InlinedClosures extends Feature("check-inlined-closures", "inlinedclosures",

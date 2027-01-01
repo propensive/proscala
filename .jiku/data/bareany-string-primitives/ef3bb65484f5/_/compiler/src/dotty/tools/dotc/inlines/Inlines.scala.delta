@@ -51,7 +51,7 @@ jiku 2 patch
 +       case _ => ConstFold.Apply(tpd.Apply(receiver.select(operation), arguments)).withSpan(call.span)
 +
 
-@ 3 0 0 184ab2958cbcaa53099650ac7cfcd9f8
+@ 3 0 0 187e0c5cbf001fed0b114782c57520d3
 +     // A method of `scala.Primitive` which stands for an operation of a primitive
 +     // class is that operation itself, for the same reason.
 +     if defn.isPrimitiveOperation(symbol0) then

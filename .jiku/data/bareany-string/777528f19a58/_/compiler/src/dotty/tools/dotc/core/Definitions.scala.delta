@@ -17,6 +17,29 @@ jiku 2 patch
 +     && sym.name != nme.hashCode_
 +     && sym.name != nme.toString_
 +
++   /** Is `sym` an interpolator of `StringContext` which `-Zbare-string` hides
++    *  from selection: `s`, `raw` or `f`, each of which makes a `String` of any
++    *  argument by its `toString`, or the `s` which a pattern matches by? An
++    *  interpolated string is a selection of its interpolator from a
++    *  `StringContext`, so `s"..."` then means an extension method `s` which is in
++    *  scope, as it does for an interpolator which `StringContext` does not have.
++    */
++   def isHiddenInterpolator(sym: Symbol)(using Context): Boolean =
++     sym.isTerm && sym.maybeOwner == StringContextClass
++     && (sym.name == nme.s || sym.name == nme.raw_ || sym.name == nme.f)
++
++   /** Is `sym` a method of `scala.Primitive` which stands for an interpolator of
++    *  `StringContext`: `Primitive.s`, `raw` or `f`? The compiler puts the call of
++    *  the interpolator itself in place of a call, as what then makes a `String`
++    *  of it, and checks the format of an `f`, knows it by its symbol and by the
++    *  parts and arguments which were written.
++    */
++   def isPrimitiveInterpolator(sym: Symbol)(using Context): Boolean =
++     val module = getModuleIfDefined("scala.Primitive")
++     module.exists && sym.is(Method) && sym.maybeOwner == module.moduleClass
++     && sym.info.finalResultType.isRef(StringClass)
++     && (sym.name == nme.s || sym.name == nme.raw_ || sym.name == nme.f)
++
 +   /** The conversions of `Predef` which give a `String` the members of a
 +    *  collection of characters, and so stand in for the members which
 +    *  `-Zbare-string` hides: `text(0)` and `text.head` for `text.charAt(0)`.

@@ -219,8 +219,9 @@ inlined.
 `scala.Primitive` (`@experimental`) to the same library, with an inline
 method for each member of `String`, so that code which uses it has no
 reference to it once compiled. `-Zbare-string` changes which programs are
-accepted, and which method a selection on a `String` calls: an extension
-method which is in scope, where there is one of the name. Nothing that is
+accepted, and which method a selection on a `String`, or an interpolated
+string `s"..."`, `raw"..."` or `f"..."`, calls: an extension method which is
+in scope, where there is one of the name. Nothing that is
 pickled differs but for that call. The body of an inline method calls what it
 called where it was compiled, wherever it is inlined.
 
