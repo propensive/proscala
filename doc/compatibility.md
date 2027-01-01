@@ -122,14 +122,14 @@ dependencies are resolved through while it expands. Each module chooses
 these freely.
 
 **Recorded in the module's own artifacts, but complete there.**
-`literate-literals` and `spreadable-varargs` change how a literal, a
+`spreadable-varargs` changes how a
 splice or a sequence pattern is typed at its use site, `gatherable-varargs` how the body of a
 method receives its repeated parameters, and `gatherable-patterns` how a
 sequence pattern binds the rest of a sequence; the result is pickled into that
 module's TASTy like any other typed tree, and a consumer needs the library
-types (`scala.Literate`, `scala.Spreadable`, `scala.Gatherable`), not the
+types (`scala.Spreadable`, `scala.Gatherable`), not the
 flag. Inline methods
-are no exception: a literal inside an inlined body is never re-typed at the
+are no exception: a splice inside an inlined body is never re-typed at the
 expansion site, so what a consumer expands is what the defining module
 compiled.
 
@@ -224,8 +224,8 @@ method which is in scope, where there is one of the name. Nothing that is
 pickled differs but for that call. The body of an inline method calls what it
 called where it was compiled, wherever it is inlined.
 
-Those classes do not live in Proscala's `scala3-library`. The fork's five
-standard-library additions — `scala.Literate`, `scala.Spreadable`,
+Those classes do not live in Proscala's `scala3-library`. The fork's four
+standard-library additions — `scala.Spreadable`,
 `scala.Gatherable`, `scala.caps.SharedUnscoped` and
 `scala.annotation.internal.diagnostic` — are
 built from `library-proscala/src`

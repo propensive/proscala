@@ -1,6 +1,6 @@
 jiku 2 patch
 
-@ 0 336 0 16fc340acc5b83100f9a6da4ba9bd6e6
+@ 0 335 0 0a5434108e05768d09f1eb44b31ee154
 +     val AnnotatedType        = "AnnotatedType".N
 +     val AppliedTypeTree      = "AppliedTypeTree".N
 +     val ArrayAnnotArg        = "ArrayAnnotArg".N
@@ -107,7 +107,6 @@ jiku 2 patch
 +     val conforms_            = "$conforms".N
 +     val consume              = "consume".N
 +     val contents             = "contents".N
-+     val convert              = "convert".N
 +     val copy                 = "copy".N
 +     val create               = "create".N
 +     val currentMirror        = "currentMirror".N

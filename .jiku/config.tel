@@ -61,11 +61,8 @@ axis
     name lazycycle
     parent integratemap
   value
-    name literate
-    parent lazycycle
-  value
     name nullreceiver
-    parent literate
+    parent lazycycle
   value
     name permitlazy
     parent nullreceiver

@@ -6,7 +6,7 @@ import core.Contexts.*
 /** Proscala's optional behaviours.
  *
  *  Each is a patch on upstream Scala that is enabled by its own flag, `-Z<name>`
- *  (`-Zliterate-literals`, `-Zunion-captures`), in the style of `-X` and `-Y`;
+ *  (`-Zbare-any`, `-Zunion-captures`), in the style of `-X` and `-Y`;
  *  where a feature is not enabled the compiler runs upstream's code at every
  *  site the patch touches. A bare `-Z` prints the synopsis of the names. The
  *  documentation of each patch lives on Proscala's `main` branch under
@@ -45,8 +45,6 @@ object Proscala:
       "Emit JSR-45 SourceDebugExtension (SMAP) attributes mapping inlined code back to its source files.")
     case IsolatedMacros extends Feature("isolated-macros", "macroloader",
       "Resolve a macro's classes from the compilation classpath, sharing only scala.* and dotty.* with the compiler's own class loader.")
-    case LiterateLiterals extends Feature("literate-literals", "literate",
-      "Re-type literals through a scala.Literate instance in scope.")
     case OpaqueMutability extends Feature("opaque-mutability", "iarraypure-mutalias",
       "Classify opaque aliases over mutable types as mutable under capture checking.")
     case PureIArrays extends Feature("pure-iarrays", "iarraypure",

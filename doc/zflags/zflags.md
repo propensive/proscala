@@ -1,7 +1,7 @@
 # `-Z`: enable Proscala's optional behaviours by name
 
 Adds a family of compiler settings, `-Z<name>`, through which a build enables
-each of the fork's opt-in behaviours by name — `-Zliterate-literals`,
+each of the fork's opt-in behaviours by name — `-Zbare-any`,
 `-Zunion-captures` — in the style of upstream's `-X` and `-Y` options; where a
 name is not given, the compiler runs upstream's code at every site the
 corresponding patch touches. A bare `-Z` prints the synopsis of the names, as
@@ -34,8 +34,8 @@ plus the bare `-Z` synopsis flag:
 ```scala
 object Proscala:
   enum Feature(val name: String, val patch: String, val help: String):
-    case LiterateLiterals extends Feature("literate-literals", "literate",
-      "Re-type literals through a scala.Literate instance in scope.")
+    case SpreadableVarargs extends Feature("spreadable-varargs", "spreadable",
+      "Splice any value with a scala.Spreadable instance into a vararg position.")
     ...
   def enabled(feature: Feature)(using Context): Boolean =
     ctx.settings.Zfeature(feature).value
@@ -83,7 +83,6 @@ The names, one per gated patch:
 | `-Zhuge-methods` | [hugemethods](../hugemethods/hugemethods.md) | a warning for each method whose bytecode is too long for HotSpot to compile |
 | `-Zinline-source-maps` | [smap](../smap/smap.md) | JSR-45 SMAP attributes for inlined code |
 | `-Zisolated-macros` | [macroloader](../macroloader/macroloader.md) | a macro's classes resolved from the compilation classpath, not the compiler's host |
-| `-Zliterate-literals` | [literate](../literate/literate.md) | literals re-typed through `Literate` instances |
 | `-Zopaque-mutability` | [iarraypure-mutalias](../iarraypure-mutalias/iarraypure-mutalias.md) | opaque aliases over mutable types classified as mutable |
 | `-Zpure-iarrays` | [iarraypure](../iarraypure/iarraypure.md) | `IArray` treated as pure |
 | `-Zrecorded-options` | [tastyoptions](../tastyoptions/tastyoptions.md) | the options a recompilation from TASTy needs recorded in a TASTy section of their own |
@@ -113,8 +112,8 @@ plain replacements.
 
 ## Choosing flags for a module
 
-Enable the features a module's source needs (`literate-literals` where it
-relies on `Text` literals, say) and, for a capture-checked module, the
+Enable the features a module's source needs (`spreadable-varargs` where it
+splices a value which is not a `Seq`, say) and, for a capture-checked module, the
 capture-set features consistently across every module that shares TASTy: the
 flags in the `pure-iarrays` to `union-captures` group change the capture
 annotations pickled into a module's artifacts, and a downstream module reading

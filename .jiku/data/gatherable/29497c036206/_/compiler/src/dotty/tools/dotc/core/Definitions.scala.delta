@@ -4,4 +4,3 @@ jiku 2 patch
 +   // Looked up leniently, like Spreadable: only a method with a repeated parameter
 +   // compiled under `-Zgatherable-varargs` refers to it, and reports its absence.
 +   @tu lazy val GatherableModule: Symbol = getModuleIfDefined("scala.Gatherable")
-+
