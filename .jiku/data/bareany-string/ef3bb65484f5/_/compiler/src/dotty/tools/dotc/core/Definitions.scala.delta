@@ -1,0 +1,27 @@
+jiku 2 patch
+
+@ 7 0 0 165ef1723ed5b91704cd975dc3b6bf49
++   /** Is `sym` a member of `String` which `-Zbare-string` hides from selection?
++    *  Every method which `String` declares is, whatever the JDK it is read from
++    *  declares, but for the constructors, `+`, and `equals`, `hashCode` and
++    *  `toString`, which are universal members and are hidden as those. What
++    *  `String` inherits from `CharSequence` and `Comparable` it overrides, so
++    *  those are its own too. They are reached through `scala.Primitive`.
++    */
++   def isHiddenString(sym: Symbol)(using Context): Boolean =
++     sym.maybeOwner == StringClass
++     && sym.is(Method)
++     && !sym.isConstructor
++     && sym != String_+
++     && sym.name != nme.equals_
++     && sym.name != nme.hashCode_
++     && sym.name != nme.toString_
++
++   /** The conversions of `Predef` which give a `String` the members of a
++    *  collection of characters, and so stand in for the members which
++    *  `-Zbare-string` hides: `text(0)` and `text.head` for `text.charAt(0)`.
++    */
++   @tu lazy val hiddenStringViews: Set[Symbol] =
++     Set("augmentString", "wrapString").flatMap: name =>
++       ScalaPredefModule.info.member(termName(name)).alternatives.map(_.symbol)
++

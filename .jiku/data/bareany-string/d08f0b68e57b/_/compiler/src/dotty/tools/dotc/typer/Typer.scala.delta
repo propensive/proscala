@@ -1,0 +1,59 @@
+jiku 2 patch
+
+@ 0 1 0 0c19266d255da77b0fc5a50ad62af34a
++       || config.Proscala.enabled(config.Proscala.BareEquality)
++       || config.Proscala.enabled(config.Proscala.BareString))
+
+@ 0 2 0 08278baac736bf791677e9b37f50e87d
++   /** `denot` without its alternatives which are hidden universal members, or,
++    *  if `strings` is set, hidden members of `String`
++    */
++   def withoutHiddenUniversals(denot: Denotation, strings: Boolean = true)(using Context): Denotation =
+
+@ 1 0 0 17af317a4beb11d307df1271a2b8d921
++     val string = strings && config.Proscala.enabled(config.Proscala.BareString)
+
+@ 1 0 0 06f05d3ca3fc526d1381a340d4b36125
++       && !(string && defn.isHiddenString(alt.symbol))
+
+@ 2 0 0 1851757b089e2acf1c18bf881bdd06c3
++   /** Does `tpe` refer to members of `String` which `-Zbare-string` hides, and to
++    *  nothing else?
++    */
++   def isHiddenString(tpe: Type)(using Context): Boolean = tpe match
++     case tpe: NamedType if tpe.isTerm && config.Proscala.enabled(config.Proscala.BareString) =>
++       tpe.denot.exists && tpe.denot.alternatives.forall(alt => defn.isHiddenString(alt.symbol))
++     case _ => false
++
++   /** The error for a reference to the member `name` of `String` which `-Zbare-string` hides */
++   def hiddenStringError(name: Name)(using Context): Message =
++     em"""$name is a member of String, which -Zbare-string hides;
++         |call scala.Primitive.$name instead"""
++
+
+@ 1 0 0 1e6977583e0a9d8904c0a823716ed7fa
++     var hiddenImportOfString = false
+
+@ 0 1 0 146c42af4e29a0f70d034322ab3fdd33
++             case found: NamedType =>
++               hiddenImport = found.name
++               hiddenImportOfString = isHiddenString(found)
+
+@ 0 1 0 0cbd48b3b3c72016184a7572c06936a8
++       errorTree(tree,
++         if hiddenImportOfString then hiddenStringError(hiddenImport)
++         else hiddenUniversalError(hiddenImport))
+
+@ 0 1 0 02e29a972e574d9c046a434143b526fd
++             val accessible = accessibleType(rawType, superAccess)
++             errorType(
++               if isHiddenString(accessible) then hiddenStringError(selName)
++               else hiddenUniversalError(selName),
++               tree.srcPos)
+
+@ 0 1 0 123e4eebb001711b0a38e0159cab4a12
++     // conversion would seem to provide it. A hidden member of `String` is a
++     // member of that type alone, and a conversion from it may provide another.
+
+@ 0 1 0 031c3db00565aef413814ae08d84703f
++       denot.exists && !withoutHiddenUniversals(denot, strings = false).exists

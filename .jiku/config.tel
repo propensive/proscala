@@ -320,7 +320,7 @@ axis
     parent arraycapset
   value
     name keepreader
-    parent interactiverun-stoppedrun
+    parent bareany-string
   value
     name accessorcap
     parent anonrecheck
@@ -477,6 +477,9 @@ axis
   value
     name interactiverun-stoppedrun
     parent replacedsource
+  value
+    name bareany-string
+    parent interactiverun-stoppedrun
 axis
   name upstream
   kind git

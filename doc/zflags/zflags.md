@@ -68,6 +68,7 @@ The names, one per gated patch:
 | `-Zbare-any` | [bareany](../bareany/bareany.md) | `toString`, `equals`, `getClass`, `asInstanceOf`, `eq`, `ne`, `synchronized`, `wait`, `notify`, `notifyAll`, `clone` and `finalize` hidden from selection; `scala.Universal` reaches them; `toString`, `clone` and `finalize` may not be overridden |
 | `-Zbare-equality` | [bareany-equality](../bareany-equality/bareany-equality.md) | `==`, `!=`, `hashCode` and `##` hidden from selection, on every type and on the primitive types, and `equals` and `hashCode` not to be overridden, so that `==` is an extension method in scope; `scala.Universal.equal` is the comparison they made |
 | `-Zbare-patterns` | [bareany-equality-patterns](../bareany-equality-patterns/bareany-equality-patterns.md) | a stable-identifier pattern matched by the `==` in scope where it is written, in place of `equals` |
+| `-Zbare-string` | [bareany-string](../bareany-string/bareany-string.md) | the methods of `String` hidden from selection, with `Predef`'s views of it as a collection of characters, so that each name is an extension method in scope; `scala.Primitive` reaches them |
 | `-Zbolt-codes` | [boltcodes](../boltcodes/boltcodes.md) | every error and warning labelled with its bolt code |
 | `-Zcheck-inlined-closures` | [inlinedclosures](../inlinedclosures/inlinedclosures.md) | bodies of closures inlined from compiled code capture-checked |
 | `-Zdeclared-cases` | [declaredcases](../declaredcases/declaredcases.md) | a match checked for exhaustivity against the cases a type's companion declares |

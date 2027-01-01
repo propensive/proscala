@@ -1,0 +1,8 @@
+jiku 2 patch
+
+@ 1 0 0 01aed65932d387790b0b1523fc9dbbe3
++         if !argument.isEmpty && config.Proscala.enabled(config.Proscala.BareString) && hidesUniversals then
++           // `Predef`'s views of a `String` as a collection stand in for its hidden members.
++           preEligible =
++             preEligible.filterConserve: candidate =>
++               !defn.hiddenStringViews.contains(candidate.implicitRef.underlyingRef.symbol)

@@ -215,6 +215,15 @@ and makes it wherever it is inlined, whatever flags that code is compiled
 with; one compiled without the flag is matched by `equals` wherever it is
 inlined.
 
+[bareany-string](bareany-string/bareany-string.md) adds the object
+`scala.Primitive` (`@experimental`) to the same library, with an inline
+method for each member of `String`, so that code which uses it has no
+reference to it once compiled. `-Zbare-string` changes which programs are
+accepted, and which method a selection on a `String` calls: an extension
+method which is in scope, where there is one of the name. Nothing that is
+pickled differs but for that call. The body of an inline method calls what it
+called where it was compiled, wherever it is inlined.
+
 Those classes do not live in Proscala's `scala3-library`. The fork's five
 standard-library additions — `scala.Literate`, `scala.Spreadable`,
 `scala.Gatherable`, `scala.caps.SharedUnscoped` and

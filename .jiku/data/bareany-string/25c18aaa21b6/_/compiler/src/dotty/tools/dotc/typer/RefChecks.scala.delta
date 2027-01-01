@@ -1,0 +1,6 @@
+jiku 2 patch
+
+@ 1 0 0 19d7d063dc03b3ea0aa7c074b4ef06fa
++               // nor does a member of `String` which `-Zbare-string` hides
++               && !(config.Proscala.enabled(config.Proscala.BareString)
++                   && defn.isHiddenString(member.symbol))
